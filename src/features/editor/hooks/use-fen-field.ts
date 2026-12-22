@@ -2,18 +2,16 @@ import { useCallback, useState } from 'react';
 import { setupFromFen, type PositionSetup } from '@/lib/board-setup';
 import { STR } from '@/ui/strings';
 
-
 export interface FenField {
-  
   value: string;
-  
+
   error: string | null;
   onValueChange: (text: string) => void;
-  
+
   onApply: () => void;
-  
+
   onBlurOnly: () => void;
-  
+
   onReset: () => void;
 }
 
@@ -21,9 +19,8 @@ export function useFenField({
   fen,
   onLoad,
 }: {
-  
   fen: string;
-  
+
   onLoad: (setup: PositionSetup) => void;
 }): FenField {
   const [draft, setDraft] = useState<string | null>(null);
@@ -36,14 +33,13 @@ export function useFenField({
 
   const onValueChange = useCallback((text: string) => {
     setDraft(text);
-    
+
     setError(null);
   }, []);
 
   const onApply = useCallback(() => {
-    
     if (draft === null) return;
-    
+
     if (draft.trim() === '') {
       onReset();
       return;
@@ -54,11 +50,10 @@ export function useFenField({
       return;
     }
     onLoad(setup);
-    
+
     onReset();
   }, [draft, onLoad, onReset]);
 
-  
   const onBlurOnly = useCallback(() => {
     if (draft === null || draft.trim() === '') return;
     const setup = setupFromFen(draft);

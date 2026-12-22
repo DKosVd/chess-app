@@ -4,7 +4,6 @@ import { useThemeStore } from '@/features/theme/hooks/theme-store';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 export function TopThemeToggle() {
   const choice = useThemeStore((state) => state.choice);
   const setChoice = useThemeStore((state) => state.setChoice);

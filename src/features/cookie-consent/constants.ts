@@ -1,6 +1,4 @@
-
 export const COOKIE_CONSENT_STORAGE_KEY = 'ctp.cookie-consent';
-
 
 export const COOKIE_CHOICES = ['granted', 'declined'] as const;
 

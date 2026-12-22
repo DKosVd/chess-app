@@ -10,7 +10,6 @@ const MOOD_LABEL: Record<OtterMood, string> = {
   happy: STR.otter.happyAlt,
 };
 
-
 export function OtterActions({
   mood = 'base',
   className,

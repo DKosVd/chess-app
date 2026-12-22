@@ -6,8 +6,6 @@ import { reviewAnalysisHref } from '@/features/game-review/constants';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
-
 function GameReviewHeader() {
   return (
     <PageHeader

@@ -1,7 +1,6 @@
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { cn } from '@/lib/cn';
 
-
 export function PieceGlyph({ code, className }: { code: string; className?: string }) {
   const look = useBoardLook();
   const render = look.pieces[code];
@@ -15,7 +14,6 @@ export function PieceGlyph({ code, className }: { code: string; className?: stri
     </span>
   );
 }
-
 
 export function SplitPieceGlyph({
   left,

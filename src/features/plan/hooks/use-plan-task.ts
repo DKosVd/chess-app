@@ -9,16 +9,15 @@ export interface PlanTask {
   isLoading: boolean;
   isError: boolean;
   refetch: () => void;
-  
+
   missing: boolean;
-  
+
   node: PlanPathPositionedNode | null;
-  
+
   queue: Position[];
-  
+
   topicOf: (positionId: string) => string;
 }
-
 
 export function usePlanTask(positionId: string): PlanTask {
   const userId = useAuthStore((state) => state.user?.id);

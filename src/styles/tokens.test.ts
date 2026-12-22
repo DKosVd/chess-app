@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-
 const CSS = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8');
 
 type Tokens = Record<string, string>;
@@ -61,7 +60,6 @@ describe.each([
     expect(contrast(foreground!, background!)).toBeGreaterThanOrEqual(4.5);
   });
 });
-
 
 describe('Свечение страницы', () => {
   it('есть в обеих темах, и у светлой свой тон', () => {

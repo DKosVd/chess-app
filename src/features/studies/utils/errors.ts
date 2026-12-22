@@ -1,7 +1,6 @@
 import { ApiError } from '@/lib/api';
 import { STR } from '@/ui/strings';
 
-
 export function studyErrorMessage(error: unknown): string {
   if (!(error instanceof ApiError)) return STR.studies.form.serverError;
   switch (error.code) {
@@ -27,7 +26,6 @@ export function studyErrorMessage(error: unknown): string {
       return STR.studies.form.serverError;
   }
 }
-
 
 export function joinErrorKind(error: unknown): 'invalid' | 'revoked' | 'expired' | 'unknown' {
   if (!(error instanceof ApiError)) return 'unknown';

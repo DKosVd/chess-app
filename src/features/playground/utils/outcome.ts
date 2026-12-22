@@ -1,9 +1,6 @@
 import { Chess } from 'chess.js';
 import type { Side } from '@/features/board/utils/chess-utils';
 
-
-
-
 export type FightReason =
   | 'checkmate'
   | 'stalemate'
@@ -11,19 +8,15 @@ export type FightReason =
   | 'fifty'
   | 'material'
   | 'resign'
-  
   | 'time';
-
 
 export interface FightOutcome {
   kind: 'win' | 'loss' | 'draw';
   reason: FightReason;
 }
 
-
 export function outcomeOf(chess: Chess, playerSide: Side): FightOutcome | null {
   if (chess.isCheckmate()) {
-    
     return { kind: chess.turn() === playerSide ? 'loss' : 'win', reason: 'checkmate' };
   }
   if (chess.isStalemate()) return { kind: 'draw', reason: 'stalemate' };
@@ -32,7 +25,6 @@ export function outcomeOf(chess: Chess, playerSide: Side): FightOutcome | null {
   if (chess.isThreefoldRepetition()) return { kind: 'draw', reason: 'repetition' };
   return null;
 }
-
 
 export function outcomeOfLine(
   startFen: string,

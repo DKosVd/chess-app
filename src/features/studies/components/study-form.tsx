@@ -12,7 +12,6 @@ import { STUDY_DESCRIPTION_MAX, STUDY_TITLE_MAX } from '@/features/studies/const
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 export function StudyForm({
   mode,
   study,

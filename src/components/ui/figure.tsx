@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
-
 const TONES = {
   ink: 'text-ink',
   muted: 'text-ink-2',
@@ -14,14 +13,13 @@ const TONES = {
 export type FigureTone = keyof typeof TONES;
 
 type FigureProps = {
-  
   value: ReactNode;
-  
+
   label: string;
-  
+
   unit?: string;
   tone?: FigureTone;
-  
+
   size?: 'md' | 'lg';
   className?: string;
 };
@@ -31,9 +29,7 @@ const SIZES = {
   lg: 'text-[1.75rem]',
 } as const;
 
-
 export const FIGURE_CLASS = {
-  
   box: 'flex flex-col gap-1',
   value: 'figure leading-none font-semibold tracking-[-0.02em]',
   label: 'text-[15px] text-ink-3',

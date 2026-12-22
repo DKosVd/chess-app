@@ -1,6 +1,5 @@
 import { STR } from '@/ui/strings';
 
-
 export function ReviewReport({ text }: { text: string }) {
   return (
     <section className="flex flex-col gap-1.5">

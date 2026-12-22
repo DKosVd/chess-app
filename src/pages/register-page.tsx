@@ -12,7 +12,6 @@ import { Label } from '@/components/ui/label';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 function RegisterFooter() {
   return (
     <p className="mt-5 text-center">
@@ -25,13 +24,11 @@ function RegisterFooter() {
 
 type RegisterState = ReturnType<typeof useRegisterForm>;
 
-
 function CredentialsForm({ form }: { form: RegisterState }) {
   const reveal = usePasswordReveal();
 
   return (
     <form onSubmit={form.onSubmit} className="flex flex-col gap-5" noValidate>
-      
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="register-name">{STR.auth.displayNameLabel}</Label>
         <Input
@@ -118,7 +115,7 @@ function CredentialsForm({ form }: { form: RegisterState }) {
             />
           </span>
         </label>
-        
+
         <label className="flex items-start gap-2 text-[15px] text-ink-2">
           <input
             type="checkbox"
@@ -153,7 +150,6 @@ function CredentialsForm({ form }: { form: RegisterState }) {
   );
 }
 
-
 function RegisterCodeForm({ form }: { form: RegisterState }) {
   return (
     <EmailCodeForm
@@ -173,12 +169,10 @@ function RegisterCodeForm({ form }: { form: RegisterState }) {
   );
 }
 
-
 function RegisterBody() {
   const form = useRegisterForm();
   return form.challenge ? <RegisterCodeForm form={form} /> : <CredentialsForm form={form} />;
 }
-
 
 export function RegisterPage() {
   return (

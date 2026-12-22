@@ -6,10 +6,9 @@ import { STR } from '@/ui/strings';
 export interface LegalDocumentView {
   id: LegalDocId;
   document: LegalDocument;
-  
+
   dateLine: string;
 }
-
 
 export function useLegalDocument(): LegalDocumentView | null {
   const [location] = useLocation();

@@ -4,7 +4,6 @@ import { resetBoardSounds } from '@/features/board/utils/sound';
 import { useBoardSoundStore } from '@/features/board/hooks/sound-store';
 import { useOutcomeSound } from '@/features/board/hooks/use-outcome-sound';
 
-
 class FakeAudio {
   src: string;
   volume = 1;
@@ -45,7 +44,6 @@ afterEach(() => {
   resetBoardSounds();
   useBoardSoundStore.setState({ enabled: true });
 });
-
 
 describe('Звук победы и поражения', () => {
   it('победа берёт файл victory, поражение — defeat', () => {

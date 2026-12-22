@@ -6,52 +6,44 @@ import { linkFits } from '@/lib/share-link';
 import { STR } from '@/ui/strings';
 import { ANALYSIS_START_FEN } from '@/features/analysis/constants';
 
-
-
-
 export type PositionCopy = 'fen' | 'pgn' | 'link';
 
 export interface AnalysisPosition {
-  
   fenText: string;
-  
+
   pgnText: string;
   setFenText: (value: string) => void;
   setPgnText: (value: string) => void;
   error: string | null;
-  
+
   notices: string[];
-  
+
   copiedNotice: string | null;
-  
+
   isOpen: boolean;
   toggle: () => void;
-  
+
   loadFen: (text?: string) => void;
-  
+
   loadPgn: (text?: string) => void;
-  
+
   loadPgnFile: (file: File) => void;
-  
+
   loadStart: () => void;
   copyFen: () => void;
   copyPgn: () => void;
   copyLink: () => void;
 }
 
-
 const COPIED_FEEDBACK_MS = 2000;
 
-
 const PGN_FILE_MAX_BYTES = 2 * 1024 * 1024;
-
 
 const COPY_NOTICES: Record<PositionCopy, string> = {
   fen: STR.analysisBoard.copiedFen,
   pgn: STR.analysisBoard.copiedPgn,
   link: STR.analysisBoard.copiedLink,
 };
-
 
 const PGN_ERRORS: Record<PgnErrorId, string> = {
   empty: STR.analysisBoard.emptyPgn,
@@ -67,16 +59,14 @@ export function useAnalysisPosition({
   onLoadLine,
   onCopyLink,
 }: {
-  
   fen: string;
-  
+
   pgn: string;
   onLoadFen: (fen: string) => void;
   onLoadLine: (line: ParsedPgn) => void;
-  
+
   onCopyLink: () => string;
 }): AnalysisPosition {
-  
   const [fenDraft, setFenDraft] = useState<string | null>(null);
   const [pgnDraft, setPgnDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -88,7 +78,6 @@ export function useAnalysisPosition({
   const fenText = fenDraft ?? fen;
   const pgnText = pgnDraft ?? pgn;
 
-  
   useEffect(
     () => () => {
       window.clearTimeout(copiedTimer.current);
@@ -96,7 +85,6 @@ export function useAnalysisPosition({
     [],
   );
 
-  
   const clearFeedback = useCallback(() => {
     setError(null);
     setNotices([]);
@@ -118,7 +106,6 @@ export function useAnalysisPosition({
     [clearFeedback],
   );
 
-  
   const loadFen = useCallback(
     (text?: string) => {
       if (text !== undefined) setFenDraft(text);
@@ -134,14 +121,13 @@ export function useAnalysisPosition({
       }
       setError(null);
       setNotices([]);
-      
+
       setFenDraft(null);
       onLoadFen(normalized);
     },
     [fenText, onLoadFen],
   );
 
-  
   const applyPgn = useCallback(
     (text: string) => {
       const parsed = parsePgn(text.trim());
@@ -153,12 +139,12 @@ export function useAnalysisPosition({
 
       const line = parsed.value;
       setError(null);
-      
+
       setNotices([
         ...(line.droppedVariations > 0 ? [STR.analysisBoard.pgnVariationsDropped] : []),
         ...(line.games > 1 ? [STR.analysisBoard.pgnMultipleGames] : []),
       ]);
-      
+
       setPgnDraft(null);
       onLoadLine(line);
     },
@@ -167,7 +153,6 @@ export function useAnalysisPosition({
 
   const loadPgn = useCallback(
     (text?: string) => {
-      
       if (text !== undefined) setPgnDraft(text);
       applyPgn(text ?? pgnText);
     },
@@ -176,9 +161,6 @@ export function useAnalysisPosition({
 
   const loadPgnFile = useCallback(
     (file: File) => {
-      
-      
-      
       if (file.size > PGN_FILE_MAX_BYTES) {
         setError(STR.analysisBoard.pgnFileTooBig);
         setNotices([]);
@@ -202,8 +184,7 @@ export function useAnalysisPosition({
   const loadStart = useCallback(() => {
     setError(null);
     setNotices([]);
-    
-    
+
     setFenDraft(null);
     setPgnDraft(null);
     onLoadFen(ANALYSIS_START_FEN);
@@ -212,8 +193,6 @@ export function useAnalysisPosition({
   const copy = useCallback((what: PositionCopy, value: string) => {
     void (async () => {
       try {
-        
-        
         await copyToClipboard(value);
         setCopied(what);
         window.clearTimeout(copiedTimer.current);
@@ -227,8 +206,6 @@ export function useAnalysisPosition({
   const copyFen = useCallback(() => copy('fen', fen), [copy, fen]);
   const copyPgn = useCallback(() => copy('pgn', pgn), [copy, pgn]);
   const copyLink = useCallback(() => {
-    
-    
     if (!linkFits(pgn)) {
       setError(STR.analysisBoard.linkTooLong);
       return;

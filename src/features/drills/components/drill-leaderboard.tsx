@@ -8,7 +8,6 @@ import { formatTime } from '@/lib/format-time';
 import { STR } from '@/ui/strings';
 import { drillStormLeaderboardQueryOptions } from '@/features/drills/api/queries';
 
-
 function DrillLeaderboardHeader() {
   return (
     <CardHeader>
@@ -16,7 +15,6 @@ function DrillLeaderboardHeader() {
     </CardHeader>
   );
 }
-
 
 function DrillLeaderboardBody({ kind, myUserId }: { kind: DrillKind; myUserId?: string }) {
   const query = useQuery(drillStormLeaderboardQueryOptions(kind));
@@ -44,8 +42,7 @@ function DrillLeaderboardBody({ kind, myUserId }: { kind: DrillKind; myUserId?: 
             key={entry.userId}
             className={cn(
               RANK_ROW,
-              
-              
+
               isMe ? MINE_ROW : 'text-ink',
             )}
           >
@@ -65,7 +62,6 @@ function DrillLeaderboardBody({ kind, myUserId }: { kind: DrillKind; myUserId?: 
     </ol>
   );
 }
-
 
 export function DrillLeaderboard({ kind, myUserId }: { kind: DrillKind; myUserId?: string }) {
   return (

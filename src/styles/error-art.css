@@ -1,6 +1,3 @@
-
-
-
 @keyframes error-art-arrive {
   from {
     transform: translateY(-22px);
@@ -22,7 +19,6 @@
   }
 }
 
-
 @keyframes error-art-beam {
   0%,
   100% {
@@ -42,7 +38,6 @@
     transform: translateY(-7px) rotate(-2.5deg);
   }
 }
-
 
 @keyframes error-art-blink {
   0%,
@@ -66,7 +61,6 @@
     transform: translateY(-2px) scale(1.05);
   }
 }
-
 
 @keyframes error-art-walk {
   0%,
@@ -98,16 +92,13 @@
   }
 }
 
-
-
-
 .error-art-saucer-arrive {
   animation: error-art-arrive 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .error-art-saucer-hover {
   animation: error-art-hover 3.6s ease-in-out 0.9s infinite;
-  
+
   will-change: transform;
 }
 
@@ -149,8 +140,6 @@
   animation-delay: 0.3s;
 }
 
-
-
 .error-art-walk {
   animation: error-art-walk 1.6s ease-in-out infinite;
   transform-box: fill-box;
@@ -163,7 +152,6 @@
   transform-origin: 50% 100%;
   will-change: transform;
 }
-
 
 .error-art-loom-late {
   animation-delay: 1.1s;

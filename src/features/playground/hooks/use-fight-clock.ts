@@ -3,24 +3,21 @@ import type { Side } from '@/features/board/utils/chess-utils';
 import { baseClockMs, incrementMs, type TimeControl } from '@/features/playground/utils/clock';
 import { FIGHT_CLOCK_TICK_MS } from '@/features/playground/constants';
 
-
 export interface FightLeft {
   w: number;
   b: number;
 }
 
 export interface FightClock {
-  
   control: TimeControl | null;
   left: FightLeft;
-  
+
   runningSide: Side | null;
-  
+
   addIncrement: (mover: Side) => void;
-  
+
   reset: () => void;
 }
-
 
 export function useFightClock({
   control,
@@ -28,13 +25,12 @@ export function useFightClock({
   running,
   onFlag,
 }: {
-  
   control: TimeControl | null;
-  
+
   turn: Side;
-  
+
   running: boolean;
-  
+
   onFlag: (loser: Side) => void;
 }): FightClock {
   const startRef = useRef<FightLeft | null>(null);
@@ -42,13 +38,13 @@ export function useFightClock({
     const base = baseClockMs(control);
     startRef.current = { w: base, b: base };
   }
-  
+
   const leftRef = useRef<FightLeft>(startRef.current ?? { w: 0, b: 0 });
   const [left, setLeft] = useState<FightLeft>(leftRef.current);
-  
+
   const sideRef = useRef<Side>(turn);
   sideRef.current = turn;
-  
+
   const flaggedRef = useRef(false);
   const onFlagRef = useRef(onFlag);
   onFlagRef.current = onFlag;

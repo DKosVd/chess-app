@@ -9,11 +9,7 @@ import {
 import type { PieceCode, Square } from '@/lib/board-setup';
 import { squareFromPoint } from '@/features/editor/utils/palette-drag';
 
-
-
-
 const DRAG_THRESHOLD_PX = 4;
-
 
 interface DragPoint {
   piece: PieceCode;
@@ -21,16 +17,13 @@ interface DragPoint {
   y: number;
 }
 
-
 export interface PaletteDragState extends DragPoint {
-  
   square: Square | null;
 }
 
 export interface PaletteDrag {
-  
   drag: PaletteDragState | null;
-  
+
   startDrag: (piece: PieceCode) => (event: ReactPointerEvent<HTMLElement>) => void;
 }
 
@@ -39,18 +32,17 @@ export function usePaletteDrag({
   orientation,
   onDrop,
 }: {
-  
   boardRef: RefObject<HTMLElement | null>;
-  
+
   orientation: 'white' | 'black';
-  
+
   onDrop: (square: Square, piece: PieceCode) => void;
 }): PaletteDrag {
   const [drag, setDrag] = useState<PaletteDragState | null>(null);
-  
+
   const pressedRef = useRef<DragPoint | null>(null);
   const dragRef = useRef<PaletteDragState | null>(null);
-  
+
   const [pressed, setPressed] = useState(false);
 
   const apply = useCallback((next: PaletteDragState | null) => {
@@ -60,8 +52,6 @@ export function usePaletteDrag({
 
   const startDrag = useCallback(
     (piece: PieceCode) => (event: ReactPointerEvent<HTMLElement>) => {
-      
-      
       pressedRef.current = { piece, x: event.clientX, y: event.clientY };
       setPressed(true);
     },
@@ -71,7 +61,6 @@ export function usePaletteDrag({
   useEffect(() => {
     if (!pressed) return;
 
-    
     const squareAt = (x: number, y: number): Square | null => {
       const box = boardRef.current?.getBoundingClientRect();
       return box ? squareFromPoint(box, x, y, orientation) : null;
@@ -80,7 +69,7 @@ export function usePaletteDrag({
     const move = (event: PointerEvent) => {
       const start = pressedRef.current;
       if (!start) return;
-      
+
       if (!dragRef.current) {
         const moved =
           Math.abs(event.clientX - start.x) + Math.abs(event.clientY - start.y) >=
@@ -97,8 +86,7 @@ export function usePaletteDrag({
 
     const finish = (event: PointerEvent) => {
       const start = pressedRef.current;
-      
-      
+
       if (dragRef.current && start) {
         const square = squareAt(event.clientX, event.clientY);
         if (square) onDrop(square, start.piece);
@@ -108,7 +96,6 @@ export function usePaletteDrag({
       setPressed(false);
     };
 
-    
     const cancel = () => {
       pressedRef.current = null;
       apply(null);

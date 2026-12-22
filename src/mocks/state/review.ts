@@ -16,14 +16,10 @@ import { DEMO_POSITIONS, DEMO_POSITION_IDS } from '@/mocks/data/positions';
 import { registerSessionEffect, createSession } from './sessions';
 import { setReviewCounts } from './progress';
 
-
-
-
 const FIRST_STEP_DAYS = 7;
 const SECOND_STEP_DAYS = 14;
 const ERROR_DAYS = 2;
 const MASTER_SOLVES = 3;
-
 
 type ReviewStage = Exclude<ReviewStatus, 'READY'> | null;
 
@@ -59,7 +55,6 @@ function record(reviewStatus: ReviewStage, over: Partial<ReviewRecord> = {}): Re
   };
 }
 
-
 function liteProfile(): UserReviews {
   return {
     'aaaaaaaa-bbbb-4ccc-8ddd-111111111111': record('SCHEDULED', {
@@ -92,7 +87,6 @@ function liteProfile(): UserReviews {
   };
 }
 
-
 function proProfile(): UserReviews {
   return {
     'aaaaaaaa-bbbb-4ccc-8ddd-111111111111': record('SCHEDULED', {
@@ -111,15 +105,12 @@ function proProfile(): UserReviews {
 const LITE_ID = 'dd6146ad-4344-4893-b123-a5051e15102b';
 const PRO_ID = '0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a';
 
-
 const EMPTY_FEN = '8/8/8/8/8/8/8/8 w - - 0 1';
-
 
 const DRILL_LOG_TOPIC: Partial<Record<DrillKind, string>> = {
   INTUITION: 'мат в один ход',
   QUIET: 'улучшение позиции',
 };
-
 
 function seedReviewStore(): void {
   reviewStore[LITE_ID] = liteProfile();
@@ -129,7 +120,6 @@ function seedReviewStore(): void {
 }
 
 seedReviewStore();
-
 
 export function resetReviewState(): void {
   for (const key of Object.keys(reviewStore)) delete reviewStore[key];
@@ -145,17 +135,14 @@ function ensureUserRecords(userId: string): UserReviews {
   return reviewStore[userId];
 }
 
-
 function isDue(r: ReviewRecord): boolean {
   return r.nextReviewAt !== null && new Date(r.nextReviewAt).getTime() <= Date.now();
 }
-
 
 function statusOf(r: ReviewRecord): ReviewStatus | null {
   if (r.reviewStatus === 'SCHEDULED' && isDue(r)) return 'READY';
   return r.reviewStatus;
 }
-
 
 function stepDays(independentSolves: number): number {
   return independentSolves <= 1 ? FIRST_STEP_DAYS : SECOND_STEP_DAYS;
@@ -167,7 +154,7 @@ function toItem(positionId: string, r: ReviewRecord, log = false): ReviewItem {
   return {
     positionId,
     reviewStatus: statusOf(r),
-    
+
     boardSvg: fenToBoardSvg(fen) ?? '',
     nextReviewAt: r.nextReviewAt,
     masteredAt: r.masteredAt,
@@ -176,16 +163,16 @@ function toItem(positionId: string, r: ReviewRecord, log = false): ReviewItem {
     independentSolves: r.independentSolves,
     failures: r.failures,
     hintsUsed: r.hintsUsed,
-    
+
     fen,
     sideToMove: pos?.sideToMove ?? 'w',
-    category: null, 
+    category: null,
     topic: pos?.topic ?? '',
     questionTitle: pos?.questionTitle ?? '',
     editorialRating: pos?.editorialRating ?? 0,
     themeId: null,
     tags: [],
-    
+
     sourceType: log ? 'POSITION' : null,
     sessionType: log ? 'DAILY_PLAN' : null,
     drillKind: null,
@@ -195,7 +182,6 @@ function toItem(positionId: string, r: ReviewRecord, log = false): ReviewItem {
     score: null,
   };
 }
-
 
 function drillLogRow(card: DrillItem): ReviewItem {
   const fen = card.fen ?? EMPTY_FEN;
@@ -229,7 +215,6 @@ function drillLogRow(card: DrillItem): ReviewItem {
   };
 }
 
-
 function drillLogRows(): ReviewItem[] {
   const kinds: DrillKind[] = ['INTUITION', 'QUIET'];
   return kinds.flatMap((kind) => {
@@ -237,7 +222,6 @@ function drillLogRows(): ReviewItem[] {
     return card ? [drillLogRow(card)] : [];
   });
 }
-
 
 function matches(r: ReviewRecord, filter: ReviewFilter): boolean {
   switch (filter) {
@@ -250,13 +234,11 @@ function matches(r: ReviewRecord, filter: ReviewFilter): boolean {
   }
 }
 
-
 function duePositionIds(records: UserReviews): string[] {
   return Object.entries(records)
     .filter(([, r]) => statusOf(r) === 'READY')
     .map(([id]) => id);
 }
-
 
 export function learningQueueFor(userId: string): LearningQueueItem[] {
   const records = recordsFor(userId);
@@ -277,11 +259,9 @@ export function learningQueueFor(userId: string): LearningQueueItem[] {
   });
 }
 
-
 function syncReviewCounts(userId: string): void {
   setReviewCounts(userId, reviewCounts(userId), learningQueueFor(userId));
 }
-
 
 function applyReviewComplete(userId: string | null, attempts: SessionAttempt[]): void {
   if (!userId) return;
@@ -294,8 +274,6 @@ function applyReviewComplete(userId: string | null, attempts: SessionAttempt[]):
     if (a.hadError) rec.failures += 1;
     if (a.hintPieceUsed || a.hintMoveUsed) rec.hintsUsed += 1;
 
-    
-    
     if (rec.reviewStatus === 'SCHEDULED' && !isDue(rec)) continue;
 
     if (a.result === 'SOLVED') {
@@ -318,18 +296,15 @@ function applyReviewComplete(userId: string | null, attempts: SessionAttempt[]):
   syncReviewCounts(userId);
 }
 
-
 registerSessionEffect(({ userId, type, attempts }) => {
   if (type === 'REVIEW') applyReviewComplete(userId, attempts);
 });
-
 
 function kindMatches(item: ReviewItem, kind: ReviewKind): boolean {
   if (item.drillKind === kind) return true;
   if (kind === 'DAILY') return item.sessionType === 'DAILY_PLAN';
   return item.sessionType === kind;
 }
-
 
 export function listReviews(
   userId: string,
@@ -345,7 +320,6 @@ export function listReviews(
   return kind ? rows.filter((row) => kindMatches(row, kind)) : rows;
 }
 
-
 export function reviewCounts(userId: string): ReviewCounts {
   const rows = Object.values(recordsFor(userId));
   return {
@@ -353,7 +327,6 @@ export function reviewCounts(userId: string): ReviewCounts {
     scheduledCount: rows.filter((r) => statusOf(r) === 'SCHEDULED').length,
   };
 }
-
 
 export function submitReviewAttempt(userId: string | null, attempt: SessionAttempt): void {
   applyReviewComplete(userId, [attempt]);

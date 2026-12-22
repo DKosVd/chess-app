@@ -1,7 +1,6 @@
 import type { QuestCode, ShopCategory } from '@/api/gamification';
 import { ROUTES } from '@/routes';
 
-
 export const QUEST_KEY: Record<QuestCode, string> = {
   PLAN: 'plan',
   MASTER: 'master',
@@ -13,7 +12,6 @@ export const QUEST_KEY: Record<QuestCode, string> = {
   STUDIO: 'studio',
   ROTATION: 'rotation',
 };
-
 
 export const QUEST_HREF: Record<QuestCode, string> = {
   PLAN: ROUTES.home,

@@ -10,7 +10,6 @@ import { progressKeys } from '@/features/progress/api/queries';
 import { reviewKeys } from '@/features/review/api/queries';
 import { STR } from '@/ui/strings';
 
-
 function queueOf(session: Session | null): string[] {
   return session?.positionIds ?? [];
 }
@@ -18,10 +17,9 @@ function queueOf(session: Session | null): string[] {
 export interface SessionSummary {
   total: number;
   solved: number;
-  
+
   unresolved: number;
 }
-
 
 export function useReviewRun(sessionId: string | null) {
   const { user } = useAuth();
@@ -29,22 +27,22 @@ export function useReviewRun(sessionId: string | null) {
   const session = useQuery(sessionQueryOptions(sessionId));
 
   const [index, setIndex] = useState(0);
-  
+
   const [summary, setSummary] = useState<SessionSummary | null>(null);
-  
+
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
 
   const indexRef = useRef(0);
-  
+
   const attemptsRef = useRef<SessionAttempt[]>([]);
-  
+
   const lastAttemptRef = useRef<SolvedAttempt | null>(null);
-  
+
   const advanceRef = useRef(false);
-  
+
   const inflightRef = useRef<string | null>(null);
-  
+
   const finishFailedRef = useRef(false);
 
   const userIdRef = useRef(user?.id);
@@ -52,7 +50,6 @@ export function useReviewRun(sessionId: string | null) {
 
   const data = session.data ?? null;
 
-  
   const refresh = useCallback(async () => {
     const userId = userIdRef.current;
     if (!userId) return;
@@ -60,7 +57,6 @@ export function useReviewRun(sessionId: string | null) {
     await queryClient.invalidateQueries({ queryKey: progressKeys.detail(userId) });
   }, [queryClient]);
 
-  
   const finish = useCallback(async () => {
     if (!sessionId) return;
     setSending(true);
@@ -70,11 +66,10 @@ export function useReviewRun(sessionId: string | null) {
       await refresh();
       const total = attemptsRef.current.length;
       const solved = attemptsRef.current.filter((a) => a.result.startsWith('SOLVED')).length;
-      
+
       const unresolved = attemptsRef.current.filter((a) => !a.result.startsWith('SOLVED')).length;
       setSummary({ total, solved, unresolved });
     } catch {
-      
       finishFailedRef.current = true;
       setSendError(STR.review.finishError);
     } finally {
@@ -82,7 +77,6 @@ export function useReviewRun(sessionId: string | null) {
     }
   }, [sessionId, refresh]);
 
-  
   const advance = useCallback(() => {
     const nextIndex = indexRef.current + 1;
     if (nextIndex < queueOf(data).length) {
@@ -106,11 +100,9 @@ export function useReviewRun(sessionId: string | null) {
         finishFailedRef.current = false;
         await reviewApi.attempt({ positionId, ...attempt });
         attemptsRef.current = [...attemptsRef.current, { ...attempt, positionId }];
-        
-        
+
         if (advanceAfter) advance();
       } catch {
-        
         inflightRef.current = null;
         setSendError(STR.review.attemptError);
       } finally {
@@ -120,20 +112,18 @@ export function useReviewRun(sessionId: string | null) {
     [advance, data],
   );
 
-  
   const submitRef = useRef<(attempt: SolvedAttempt, advance: boolean) => void>(() => {});
   submitRef.current = (attempt, goNext) => void submit(attempt, goNext);
   const onAttempt = useCallback(
     (attempt: SolvedAttempt) => submitRef.current(attempt, attempt.result === 'SKIPPED'),
     [],
   );
-  
+
   const onRevealSolved = useCallback(
     (closed: SolvedAttempt) => submitRef.current(closed, false),
     [],
   );
 
-  
   const retry = useCallback(() => {
     if (finishFailedRef.current) {
       finishFailedRef.current = false;
@@ -144,13 +134,11 @@ export function useReviewRun(sessionId: string | null) {
     if (attempt) void submit(attempt, advanceRef.current);
   }, [finish, submit]);
 
-  
   const leave = useCallback(() => {
     void refresh();
   }, [refresh]);
 
   return {
-    
     status: !sessionId
       ? 'missing'
       : session.isPending
@@ -159,13 +147,13 @@ export function useReviewRun(sessionId: string | null) {
           ? 'missing'
           : 'ready',
     session: data,
-    
+
     queue: queueOf(data),
     index,
     total: queueOf(data).length,
-    
+
     summary,
-    
+
     sending,
     sendError,
     onAttempt,

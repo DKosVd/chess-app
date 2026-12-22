@@ -7,7 +7,6 @@ import {
 import { UNAUTHORIZED } from './helpers';
 import { userIdFromBearer } from './auth';
 
-
 export const challengeHandlers = [
   http.get('/api/v1/challenge', ({ request }) => {
     const userId = userIdFromBearer(request);

@@ -2,42 +2,39 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Move, type Square } from 'chess.js';
 import { playOn, turnOf, type Side } from '@/features/board/utils/chess-utils';
 
-
 export interface UseChessGameResult {
-  
   fen: string;
-  
+
   turn: Side;
-  
+
   sanHistory: string[];
-  
+
   moveHistory: Move[];
-  
+
   tryMove: (uci: string) => Move | null;
-  
+
   play: (uci: string) => Move | null;
-  
+
   currentFen: () => string;
-  
+
   currentSans: () => string[];
-  
+
   setPosition: (fen: string) => void;
-  
+
   setLine: (fen: string, moves: readonly string[]) => void;
-  
+
   truncateTo: (plies: number) => void;
-  
+
   revert: () => boolean;
-  
+
   playSequence: (ucis: readonly string[], gapMs: number, onDone?: () => void) => void;
-  
+
   cancelSequence: () => void;
-  
+
   legalTargetsFrom: (from: string) => string[];
-  
+
   pieceAt: (square: string) => { type: string; color: Side } | null;
 }
-
 
 function buildGame(startFen: string, moves: readonly string[] = []): Chess {
   const chess = new Chess(startFen);
@@ -47,7 +44,6 @@ function buildGame(startFen: string, moves: readonly string[] = []): Chess {
   return chess;
 }
 
-
 export function useChessGame(
   startFen: string,
   startMoves: readonly string[] = [],
@@ -55,14 +51,10 @@ export function useChessGame(
   const gameRef = useRef<Chess | null>(null);
   if (gameRef.current === null) gameRef.current = buildGame(startFen, startMoves);
 
-  
-  
   const [fen, setFen] = useState<string>(() => gameRef.current!.fen());
 
-  
   const startFenRef = useRef(startFen);
 
-  
   const sequenceRef = useRef<number | null>(null);
   const cancelSequence = useCallback(() => {
     if (sequenceRef.current !== null) {
@@ -80,10 +72,8 @@ export function useChessGame(
     setFen(gameRef.current.fen());
   }, [cancelSequence, startFen]);
 
-  
   const play = useCallback(
     (uci: string): Move | null => {
-      
       cancelSequence();
       const game = gameRef.current;
       if (!game) return null;
@@ -94,7 +84,6 @@ export function useChessGame(
     [cancelSequence],
   );
 
-  
   const playSequence = useCallback(
     (ucis: readonly string[], gapMs: number, onDone?: () => void) => {
       cancelSequence();
@@ -117,14 +106,12 @@ export function useChessGame(
     [cancelSequence],
   );
 
-  
   const tryMove = useCallback((uci: string): Move | null => {
     const game = gameRef.current;
     if (!game) return null;
     return playOn(new Chess(game.fen()), uci);
   }, []);
 
-  
   const setPosition = useCallback(
     (nextFen: string) => {
       cancelSequence();
@@ -135,7 +122,6 @@ export function useChessGame(
     [cancelSequence],
   );
 
-  
   const setLine = useCallback(
     (nextFen: string, moves: readonly string[]) => {
       cancelSequence();
@@ -146,13 +132,10 @@ export function useChessGame(
     [cancelSequence],
   );
 
-  
   const currentFen = useCallback((): string => gameRef.current!.fen(), []);
 
-  
   const currentSans = useCallback((): string[] => gameRef.current!.history(), []);
 
-  
   const truncateTo = useCallback(
     (plies: number): void => {
       cancelSequence();
@@ -169,7 +152,6 @@ export function useChessGame(
     [cancelSequence],
   );
 
-  
   const revert = useCallback((): boolean => {
     cancelSequence();
     const game = gameRef.current;
@@ -185,7 +167,6 @@ export function useChessGame(
     return game.moves({ square: from as Square, verbose: true }).map((m) => m.to as string);
   }, []);
 
-  
   const pieceAt = useCallback((square: string): { type: string; color: Side } | null => {
     const game = gameRef.current;
     if (!game) return null;
@@ -193,17 +174,11 @@ export function useChessGame(
     return piece ? { type: piece.type, color: piece.color } : null;
   }, []);
 
-  
-  
-  
-  
-  
   const game = gameRef.current!;
   const moveHistory = useMemo(() => game.history({ verbose: true }), [game, fen]);
   const sanHistory = useMemo(() => moveHistory.map((move) => move.san), [moveHistory]);
   const turn = turnOf(fen);
 
-  
   return useMemo(
     () => ({
       fen,

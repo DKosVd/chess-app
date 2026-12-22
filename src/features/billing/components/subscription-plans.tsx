@@ -7,7 +7,6 @@ import { fill } from '@/lib/fill';
 import { formatRubles } from '@/lib/format-price';
 import { STR } from '@/ui/strings';
 
-
 function SubscriptionPlanCard({ plan }: { plan: BillingPlan }) {
   const price = formatRubles(plan.price);
 
@@ -41,7 +40,6 @@ function SubscriptionPlanCard({ plan }: { plan: BillingPlan }) {
 }
 
 const PLANS_TITLE_ID = 'subscription-plans-title';
-
 
 export function SubscriptionPlans() {
   const { plans, isLoading, isError, refetch } = useSubscriptionPlans();
@@ -78,7 +76,6 @@ export function SubscriptionPlans() {
     );
   }
 
-  
   if (plans.length === 0) return null;
 
   return (

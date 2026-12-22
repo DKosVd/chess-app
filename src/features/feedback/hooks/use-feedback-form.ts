@@ -13,7 +13,6 @@ interface FeedbackValues {
   personalDataConsent: boolean;
 }
 
-
 export function useFeedbackForm() {
   const [status, setStatus] = useState<FeedbackStatus | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -43,7 +42,7 @@ export function useFeedbackForm() {
         type: values.type,
         message: '',
         contact: values.contact,
-        
+
         personalDataConsent: false,
       });
     } catch (err) {

@@ -1,6 +1,3 @@
-
-
-
 export function PawnShape() {
   return (
     <g fill="currentColor">
@@ -11,7 +8,6 @@ export function PawnShape() {
     </g>
   );
 }
-
 
 export function QueenShape() {
   return (

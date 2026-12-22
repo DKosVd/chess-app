@@ -3,14 +3,11 @@ import type { RegisterInput } from '@/api/auth';
 import { useAuthStore } from '@/features/auth/hooks/auth-store';
 import { useProfileStore } from '@/features/profile/hooks/profile-store';
 
-
-
 const INPUT: RegisterInput = {
   email: 'store@chess.local',
   password: 'password123',
   personalDataConsent: true,
 };
-
 
 function stubRoutes(routes: Record<string, unknown>) {
   const fetchMock = vi.fn((input: string) => {

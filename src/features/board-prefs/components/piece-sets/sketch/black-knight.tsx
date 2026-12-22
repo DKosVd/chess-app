@@ -1,4 +1,3 @@
-
 export function BlackKnightSketch() {
   return (
     <g transform="translate(60.44 83.4) scale(0.9566)">

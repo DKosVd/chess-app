@@ -20,54 +20,48 @@ import {
 import { rememberEvaluation } from '@/features/analysis/utils/eval-cache';
 import { useEngineBuild } from './use-engine-build';
 
-
-
 export type AnalysisEngineStatus =
   | 'off'
   | 'searching'
   | 'ready'
-  
   | 'stopped'
   | 'unsupported'
   | 'error';
-
 
 interface AnalysisResult {
   fen: string;
   evaluation: EngineEval;
 }
 
-
 export interface EngineThreads {
-  
   chips: number[];
-  
+
   value: number;
-  
+
   available: boolean;
 }
 
 export interface AnalysisEngine {
   status: AnalysisEngineStatus;
   evaluation: EngineEval | null;
-  
+
   score: EngineScore | null;
   settings: AnalysisSettings;
-  
+
   build: EngineBuild;
-  
+
   engineNet: EngineNet;
-  
+
   setEngineNet: (net: EngineNet) => void;
-  
+
   threads: EngineThreads;
-  
+
   policy: EnginePolicy;
-  
+
   stop: () => void;
-  
+
   searchAgain: () => void;
-  
+
   setEnabled: (enabled: boolean) => void;
   setSettings: (patch: Partial<AnalysisSettings>) => void;
 }
@@ -75,29 +69,28 @@ export interface AnalysisEngine {
 export function useAnalysisEngine(fen: string): AnalysisEngine {
   const { settings, set } = useAnalysisSettings();
   const { enabled, movetimeMs, multiPv, hashMb, threads: requestedThreads } = settings;
-  
+
   const build = useEngineBuild();
-  
+
   const engineNet = useEngineChoiceStore((state) => state.net);
-  
+
   const effectiveThreads = engineThreads(requestedThreads, build);
-  
+
   const policy = useMemo(
     () => analysisPolicy({ movetimeMs, multiPv, hashMb, threads: effectiveThreads }),
     [movetimeMs, multiPv, hashMb, effectiveThreads],
   );
   const [status, setStatus] = useState<AnalysisEngineStatus>('off');
   const [result, setResult] = useState<AnalysisResult | null>(null);
-  
+
   const handleRef = useRef<EngineHandle | null>(null);
-  
+
   const [runId, setRunId] = useState(0);
-  
+
   const retriedKey = useRef<string | null>(null);
-  
+
   const shown = useDeferredValue(result);
-  
-  
+
   const evaluation = shown && shown.fen === fen ? shown.evaluation : null;
 
   useEffect(() => {
@@ -114,12 +107,9 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
 
     let cancelled = false;
     setStatus('searching');
-    
-    
-    
-    
+
     const searchKey = `${fen}|${movetimeMs}|${multiPv}|${hashMb}|${effectiveThreads}|${build.id}`;
-    
+
     const searchPolicy = analysisPolicy({
       movetimeMs,
       multiPv,
@@ -143,13 +133,10 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
       .then((next) => {
         if (cancelled) return;
         setResult({ fen, evaluation: next });
-        
-        
+
         setStatus(next.complete ? 'ready' : 'stopped');
         if (next.complete) retriedKey.current = null;
-        
-        
-        
+
         rememberEvaluation(fen, searchPolicy, next);
       })
       .catch((error: unknown) => {
@@ -158,8 +145,7 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
           setStatus('unsupported');
           return;
         }
-        
-        
+
         if (retriedKey.current !== searchKey) {
           retriedKey.current = searchKey;
           setRunId((prev) => prev + 1);

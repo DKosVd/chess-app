@@ -2,7 +2,6 @@ import { LegalDocumentBlocks } from '@/features/legal/components/legal-document-
 import { LegalDocumentHeader } from '@/features/legal/components/legal-document-header';
 import { useLegalDocument } from '@/features/legal/hooks/use-legal-document';
 
-
 export function LegalDocumentPage() {
   const legal = useLegalDocument();
   if (!legal) return null;

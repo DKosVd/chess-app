@@ -6,14 +6,12 @@ import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { independentPercent, solvedPercent } from '@/features/stats/utils/weekly-metrics';
 
-
 export interface WeekLabels {
   days: string;
   positions: string;
   solved: string;
   independent: string;
 }
-
 
 export function WeekFigures({
   userId,
@@ -31,7 +29,6 @@ export function WeekFigures({
   if (isLoading) return <LoadingArea />;
   if (isError || !data) {
     return (
-      
       <div className={cn('flex flex-col items-start gap-3', className)}>
         <p role="alert" className="text-sm text-miss-text">
           {STR.weekly.error}
@@ -45,7 +42,6 @@ export function WeekFigures({
   if (isEmpty) return <p className={cn('text-sm text-ink-2', className)}>{STR.weekly.empty}</p>;
 
   return (
-    
     <ul className={cn('flex flex-col gap-2', className)}>
       <WeekRow label={labels.days} value={data.trainingDays} />
       <WeekRow label={labels.positions} value={data.positionsAttempted} />
@@ -54,7 +50,6 @@ export function WeekFigures({
     </ul>
   );
 }
-
 
 function WeekRow({ label, value }: { label: string; value: ReactNode }) {
   return (

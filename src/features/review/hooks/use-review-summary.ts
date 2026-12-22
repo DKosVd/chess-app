@@ -3,12 +3,10 @@ import type { Position } from '@/api/session';
 import { positionQueryOptions } from '@/features/session/api/queries';
 import { reviewListQueryOptions } from '@/features/review/api/queries';
 
-
 export interface ReviewSummaryRow {
   position: Position;
   saved: boolean;
 }
-
 
 export function useReviewSummary(positionIds: string[], userId: string | undefined) {
   const positionQueries = useQueries({

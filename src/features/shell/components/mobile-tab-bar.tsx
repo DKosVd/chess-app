@@ -11,15 +11,10 @@ import { STR } from '@/ui/strings';
 import { useSidebar } from '@/components/ui/sidebar';
 import { useMobileTabBar } from '@/features/shell/hooks/use-mobile-tab-bar';
 
-
-
-
 const MOBILE_TAB_BAR_CLASS =
   'fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface pad-safe-x pad-safe-bottom lg:hidden';
 
-
 const MOBILE_TAB_PENDING_ID = 'mobile-tab-pending';
-
 
 function tabClass(active: boolean): string {
   return cn(
@@ -30,12 +25,11 @@ function tabClass(active: boolean): string {
   );
 }
 
-
 function TabIcon({ pending, children }: { pending?: boolean; children: ReactNode }) {
   return (
     <span className="relative flex items-center justify-center">
       {children}
-      
+
       {pending ? (
         <span
           aria-hidden="true"
@@ -45,7 +39,6 @@ function TabIcon({ pending, children }: { pending?: boolean; children: ReactNode
     </span>
   );
 }
-
 
 function TabLink({
   href,
@@ -74,7 +67,6 @@ function TabLink({
     </li>
   );
 }
-
 
 function MobileTabBarBody({ metrics }: { metrics?: NavMetrics }) {
   const { active, pending } = useMobileTabBar(metrics);
@@ -109,7 +101,6 @@ function MobileTabBarBody({ metrics }: { metrics?: NavMetrics }) {
           <ClipboardText aria-hidden="true" className="size-5" />
         </TabLink>
 
-        
         <TabLink href={ROUTES.profile} label={STR.shell.profile} active={active === 'profile'}>
           {account.name ? (
             <UserAvatar name={account.name} className="size-5" />
@@ -126,7 +117,6 @@ function MobileTabBarBody({ metrics }: { metrics?: NavMetrics }) {
     </>
   );
 }
-
 
 export function MobileTabBar({ metrics }: { metrics?: NavMetrics }) {
   const { isMobile } = useSidebar();

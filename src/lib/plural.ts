@@ -1,12 +1,8 @@
-
-
-
 export interface PluralForms {
   one: string;
   few: string;
   many: string;
 }
-
 
 export function pluralForm(count: number, forms: PluralForms): string {
   const absolute = Math.abs(count);

@@ -6,14 +6,10 @@ import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import { catalogTabHref, type CatalogTabId } from '@/features/catalog/constants';
 
-
-
-
 export function CatalogNotFound({ tab }: { tab: CatalogTabId }) {
   return (
     <Card className="max-w-xl">
       <CardHeader>
-        
         <CardTitle as="h1">{STR.catalog.notFoundTitle}</CardTitle>
         <CardDescription>{STR.catalog.notFoundText}</CardDescription>
       </CardHeader>
@@ -28,7 +24,6 @@ export function CatalogNotFound({ tab }: { tab: CatalogTabId }) {
     </Card>
   );
 }
-
 
 export function CatalogLimitGate() {
   return (
@@ -49,12 +44,11 @@ export function CatalogLimitGate() {
   );
 }
 
-
 export function CatalogLoadError({
   tab,
   onRetry,
   back = true,
-  
+
   text = STR.catalog.errorLoad,
 }: {
   tab: CatalogTabId;

@@ -2,13 +2,11 @@ import { HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
 import { STR } from '@/ui/strings';
 
-
 export interface CodeFormValues {
   code: string;
 }
 
 export type ResendState = 'idle' | 'sending' | 'sent' | 'error' | 'tooMany';
-
 
 export function twoFactorError(error: unknown): string {
   if (error instanceof ApiError) {

@@ -1,8 +1,5 @@
 import { Chess, type Color, type Move, type PieceSymbol, type Square } from 'chess.js';
 
-
-
-
 export const PIECE_VALUE: Record<PieceSymbol, number> = {
   p: 1,
   n: 3,
@@ -12,21 +9,17 @@ export const PIECE_VALUE: Record<PieceSymbol, number> = {
   k: 99,
 };
 
-
 export function netGain(chess: Chess, to: Square): number {
   const captures = chess
     .moves({ verbose: true })
     .filter((move) => move.to === to && move.isCapture());
   if (captures.length === 0) return 0;
 
-  
-  
   let cheapest = captures[0];
   for (const move of captures) {
     if (PIECE_VALUE[move.piece] < PIECE_VALUE[cheapest.piece]) cheapest = move;
   }
-  
-  
+
   const victimValue = PIECE_VALUE[captures[0].captured!];
 
   const next = new Chess(chess.fen());
@@ -34,29 +27,25 @@ export function netGain(chess: Chess, to: Square): number {
   return Math.max(0, victimValue - netGain(next, to));
 }
 
-
 export function isSacrifice(before: Chess, move: Move): boolean {
   const after = new Chess(before.fen());
   after.move({ from: move.from, to: move.to, promotion: move.promotion });
-  
+
   const placed = after.get(move.to)!;
   const gained = move.captured ? PIECE_VALUE[move.captured] : 0;
   return PIECE_VALUE[placed.type] > gained && netGain(after, move.to) > 0;
 }
-
 
 export interface AttackedPiece {
   square: Square;
   type: PieceSymbol;
 }
 
-
 export interface ForkInfo {
   targets: readonly AttackedPiece[];
-  
+
   royal: boolean;
 }
-
 
 export interface HangingPiece {
   square: Square;
@@ -64,16 +53,13 @@ export interface HangingPiece {
   gain: number;
 }
 
-
 function opponentOf(color: Color): Color {
   return color === 'w' ? 'b' : 'w';
 }
 
-
 export function kingSquare(chess: Chess, color: Color): Square {
   return chess.findPiece({ type: 'k', color })[0];
 }
-
 
 function attackedValuable(chess: Chess, from: Square, color: Color): AttackedPiece[] {
   const targets: AttackedPiece[] = [];
@@ -88,7 +74,6 @@ function attackedValuable(chess: Chess, from: Square, color: Color): AttackedPie
   return targets;
 }
 
-
 export function detectFork(chess: Chess, from: Square, color: Color): ForkInfo | null {
   const targets = attackedValuable(chess, from, color);
   const king = targets.find((target) => target.type === 'k');
@@ -97,7 +82,6 @@ export function detectFork(chess: Chess, from: Square, color: Color): ForkInfo |
   if (rest.length >= 2) return { targets: rest, royal: false };
   return null;
 }
-
 
 function rayDirections(type: PieceSymbol): readonly (readonly [number, number])[] {
   const diagonals = [
@@ -117,7 +101,6 @@ function rayDirections(type: PieceSymbol): readonly (readonly [number, number])[
   return [...diagonals, ...straights];
 }
 
-
 export function detectPin(chess: Chess, from: Square, color: Color): AttackedPiece | null {
   const piece = chess.get(from);
   if (!piece || (piece.type !== 'b' && piece.type !== 'r' && piece.type !== 'q')) return null;
@@ -131,19 +114,18 @@ export function detectPin(chess: Chess, from: Square, color: Color): AttackedPie
       const square = `${String.fromCharCode(97 + f)}${8 - r}` as Square;
       const found = chess.get(square);
       if (!found) continue;
-      
+
       if (blocker) {
         if (found.color !== color && found.type === 'k') return blocker;
         break;
       }
-      
+
       if (found.color === color) break;
       blocker = { square, type: found.type };
     }
   }
   return null;
 }
-
 
 export function detectDiscoveredCheck(
   before: Chess,
@@ -152,12 +134,10 @@ export function detectDiscoveredCheck(
   to: Square,
 ): boolean {
   const king = kingSquare(after, opponentOf(color));
-  
-  
+
   if (after.attackers(king, color).includes(to)) return false;
   return after.isAttacked(king, color) && !before.isAttacked(king, color);
 }
-
 
 export function isPassedPawn(chess: Chess, square: Square, color: Color): boolean {
   const piece = chess.get(square);
@@ -175,11 +155,9 @@ export function isPassedPawn(chess: Chess, square: Square, color: Color): boolea
   return true;
 }
 
-
 export function detectHangingPiece(chess: Chess): HangingPiece | null {
   let best: HangingPiece | null = null;
   for (const move of chess.moves({ verbose: true })) {
-    
     if (!move.captured || move.captured === 'k' || PIECE_VALUE[move.captured] < 3) continue;
     const gain = netGain(chess, move.to);
     if (gain > 0 && (!best || gain > best.gain)) {

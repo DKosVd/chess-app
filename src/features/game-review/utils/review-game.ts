@@ -3,50 +3,43 @@ import type { SolutionNode, SolutionTree } from '@/api/session';
 import { parsePgn, type PgnErrorId } from '@/lib/pgn';
 import { decompressLine } from '@/lib/share-link';
 
-
-
-
 export interface ReviewPly {
   san: string;
   uci: string;
-  
+
   before: string;
-  
+
   after: string;
-  
+
   comment?: string;
-  
+
   evalCp?: number;
-  
+
   evalTag?: string;
 }
 
-
 export interface ReviewGame {
-  
   key: string;
-  
+
   startFen: string;
-  
+
   tree: SolutionTree;
-  
+
   plies: ReviewPly[];
-  
+
   headers: Record<string, string>;
-  
+
   games: number;
-  
+
   hasVariations: boolean;
 }
 
-
 export interface ReviewImport {
   game: ReviewGame | null;
-  
+
   text: string;
   error: PgnErrorId | null;
 }
-
 
 export const EMPTY_REVIEW_GAME: ReviewGame = {
   key: 'empty',
@@ -58,12 +51,10 @@ export const EMPTY_REVIEW_GAME: ReviewGame = {
   hasVariations: false,
 };
 
-
 function reviewKey(startFen: string, plies: readonly ReviewPly[]): string {
   const last = plies[plies.length - 1];
   return `${startFen}|${plies.length}|${last.uci}`;
 }
-
 
 function linearTree(plies: readonly ReviewPly[]): SolutionTree {
   const nodes: SolutionNode[] = plies.map((ply, index) => ({
@@ -77,7 +68,6 @@ function linearTree(plies: readonly ReviewPly[]): SolutionTree {
   return { rootChildren: [nodes[0]] };
 }
 
-
 export function importReviewGame(pgn: string): ReviewImport {
   const text = pgn.trim();
   if (!text) return { game: null, text: pgn, error: 'empty' };
@@ -85,15 +75,12 @@ export function importReviewGame(pgn: string): ReviewImport {
   const parsed = parsePgn(text);
   if (!parsed.ok) return { game: null, text: pgn, error: parsed.error };
 
-  
-  
   const plies: ReviewPly[] = parsed.value.nodes.map((node) => ({
     san: node.san,
     uci: node.uci,
     before: node.before,
     after: node.after,
-    
-    
+
     ...(node.comment ? { comment: node.comment } : {}),
     ...(node.evalCp !== undefined ? { evalCp: node.evalCp } : {}),
     ...(node.evalTag !== undefined ? { evalTag: node.evalTag } : {}),
@@ -115,7 +102,6 @@ export function importReviewGame(pgn: string): ReviewImport {
   };
 }
 
-
 export function pgnSnippet(text: string, limit = 48): string | null {
   const movetext = text
     .split('\n')
@@ -125,12 +111,11 @@ export function pgnSnippet(text: string, limit = 48): string | null {
     .trim();
   if (!movetext) return null;
   if (movetext.length <= limit) return movetext;
-  
+
   const cut = movetext.slice(0, limit);
   const boundary = cut.lastIndexOf(' ');
   return `${(boundary > 0 ? cut.slice(0, boundary) : cut).trimEnd()} …`;
 }
-
 
 export function importReviewParam(value: string | null): ReviewImport | null {
   if (!value) return null;

@@ -7,7 +7,6 @@ import { pluralForm } from '@/lib/plural';
 import { todayIsoDate } from '@/lib/today-iso';
 import { STR } from '@/ui/strings';
 
-
 const DAY_STATUS: Record<StreakDayState, string> = {
   streak: STR.home.streakWeekDayStreak,
   trained: STR.home.streakWeekDayTrained,
@@ -15,14 +14,12 @@ const DAY_STATUS: Record<StreakDayState, string> = {
   future: STR.home.streakWeekDayFuture,
 };
 
-
 const DAY_DOT: Record<StreakDayState, string> = {
   streak: 'bg-accent',
   trained: 'bg-accent-text',
   empty: 'bg-[color-mix(in_srgb,var(--streak-ink)_45%,transparent)]',
   future: 'border border-[color-mix(in_srgb,var(--streak-ink)_55%,transparent)] bg-transparent',
 };
-
 
 export function StreakHero({
   streak,
@@ -33,11 +30,11 @@ export function StreakHero({
 }: {
   streak: number;
   history: readonly Pick<DailyRatingChange, 'date'>[];
-  
+
   today?: string;
-  
+
   detailsHref?: string;
-  
+
   withArt?: boolean;
 }) {
   const days = streakWeek(history, streak, today);
@@ -47,8 +44,7 @@ export function StreakHero({
       data-streak-hero
       className={cn(
         'relative flex flex-col gap-3 overflow-hidden rounded-card p-5 text-[color:var(--streak-ink)]',
-        
-        
+
         withArt && 'pl-[26%]',
       )}
       style={{ backgroundImage: 'var(--streak-gradient)' }}

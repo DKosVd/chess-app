@@ -23,12 +23,10 @@ import { formatRubles } from '@/lib/format-price';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
 
-
 export const CourseCardItem = memo(function CourseCardItem({ course }: { course: CourseCard }) {
   const kindLabel = courseKindLabel(course.kind);
   const colorLabel = courseColorLabel(course.color);
-  
-  
+
   const percent = Math.min(100, Math.max(0, Math.floor(course.progressPercent)));
   const learned = courseIsLearned(percent);
   const minutes = `${course.estimatedMinutes} ${STR.catalog.card.minutes}`;
@@ -36,10 +34,7 @@ export const CourseCardItem = memo(function CourseCardItem({ course }: { course:
     course.variationCount,
     STR.catalog.card.variationsForms,
   )}`;
-  
-  
-  
-  
+
   const price = formatRubles(course.priceCents);
 
   return (
@@ -54,24 +49,16 @@ export const CourseCardItem = memo(function CourseCardItem({ course }: { course:
     >
       <Card
         className={cn(
-          
-          
-          
           'flex h-full w-full flex-col overflow-hidden p-2.5 sm:flex-row sm:gap-5',
-          
-          
-          
+
           CARD_HOVER,
           'group-focus-visible:ring-2 group-focus-visible:ring-accent-edge',
         )}
       >
-        
         <CoverImage owner={course} reserve inset className={COURSE_CARD_COVER_BOX} />
         <div className="flex min-w-0 flex-1 flex-col p-2.5 sm:py-2.5 sm:pr-5 sm:pl-0">
-          
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
-              
               <Badge
                 variant="accent"
                 className="h-7.5 min-w-0 truncate px-4 text-[16px]"
@@ -79,7 +66,7 @@ export const CourseCardItem = memo(function CourseCardItem({ course }: { course:
               >
                 {kindLabel}
               </Badge>
-              
+
               {course.premium ? (
                 <Badge variant="premium" size="sm" className="shrink-0">
                   {STR.catalog.card.premium}
@@ -87,11 +74,10 @@ export const CourseCardItem = memo(function CourseCardItem({ course }: { course:
               ) : null}
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              
               {price ? (
                 <span className="figure text-[15px] font-semibold text-ink">{price}</span>
               ) : null}
-              
+
               <span
                 title={colorLabel}
                 className="grid size-7.5 shrink-0 place-items-center rounded-full bg-surface-2"
@@ -100,7 +86,7 @@ export const CourseCardItem = memo(function CourseCardItem({ course }: { course:
               </span>
             </div>
           </div>
-          
+
           <CardTitle as="h3" className={cn('mt-3.5', COURSE_CARD_TITLE_BOX)}>
             {course.title}
           </CardTitle>
@@ -108,7 +94,6 @@ export const CourseCardItem = memo(function CourseCardItem({ course }: { course:
             {course.description}
           </CardDescription>
 
-          
           <ul className="mt-3 flex flex-nowrap items-center gap-1.75 overflow-hidden">
             <li className={cn(COURSE_META_CHIP, 'min-w-0')} title={STR.catalog.card.by}>
               <UserCircle aria-hidden="true" className="size-4 shrink-0" />
@@ -124,7 +109,6 @@ export const CourseCardItem = memo(function CourseCardItem({ course }: { course:
             </li>
           </ul>
 
-          
           <div className="mt-auto flex flex-col gap-1.5 pt-4">
             {learned ? (
               <span className="flex items-center justify-center gap-1.5 text-[14px] leading-none font-semibold text-good-text">

@@ -6,9 +6,6 @@ import { DRILL_FILTER_MAX_LENGTH } from '@/features/drills/constants';
 import { matchingPlayerName, playerGamesText } from '@/features/drills/utils/player-suggestions';
 import { useDrillPlayerField } from '@/features/drills/hooks/use-drill-player-field';
 
-
-
-
 export interface PlayerFilterLabels {
   label: string;
   placeholder: string;
@@ -16,7 +13,6 @@ export interface PlayerFilterLabels {
   clear: string;
   suggestions: string;
 }
-
 
 export const PLAYER_LABELS: PlayerFilterLabels = {
   label: STR.drills.playerLabel,
@@ -26,7 +22,6 @@ export const PLAYER_LABELS: PlayerFilterLabels = {
   suggestions: STR.drills.playerSuggestions,
 };
 
-
 function fieldIds(fieldId: string) {
   return {
     input: fieldId,
@@ -35,7 +30,6 @@ function fieldIds(fieldId: string) {
     option: (index: number) => `${fieldId}-option-${index}`,
   };
 }
-
 
 function PlayerFilterSuggestions({
   suggestions,
@@ -65,7 +59,7 @@ function PlayerFilterSuggestions({
           id={ids.option(index)}
           role="option"
           aria-selected={index === activeIndex}
-          
+
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => onChoose(suggestion.name)}
           className={cn(
@@ -83,7 +77,6 @@ function PlayerFilterSuggestions({
   );
 }
 
-
 function PlayerFilterBody({
   value,
   onChange,
@@ -99,7 +92,6 @@ function PlayerFilterBody({
 }) {
   const field = useDrillPlayerField(value, onChoose);
 
-  
   const handleInput = (next: string) => {
     onChange(next);
     onChoose(matchingPlayerName(next, field.suggestions) ?? '');
@@ -115,7 +107,6 @@ function PlayerFilterBody({
     field.clear();
   };
 
-  
   const activeId = field.activeIndex >= 0 ? ids.option(field.activeIndex) : undefined;
 
   return (
@@ -151,7 +142,7 @@ function PlayerFilterBody({
       <p id={ids.hint} className="mt-1 max-w-md text-xs text-ink-2">
         {field.isSearching ? STR.drills.playerSearching : null}
       </p>
-      
+
       {field.invalid ? (
         <p role="status" className="mt-1 max-w-md text-xs text-ink-2">
           {labels.empty}
@@ -170,7 +161,6 @@ function PlayerFilterBody({
   );
 }
 
-
 export function PlayerFilter({
   value,
   onChange,
@@ -181,9 +171,9 @@ export function PlayerFilter({
   value: string;
   onChange: (next: string) => void;
   onChoose: (name: string) => void;
-  
+
   labels?: PlayerFilterLabels;
-  
+
   fieldId?: string;
 }) {
   const ids = fieldIds(fieldId);

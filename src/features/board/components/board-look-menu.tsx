@@ -6,7 +6,6 @@ import { PieceSetPicker } from '@/features/board-prefs/components/appearance-con
 import { BoardPresetPicker } from '@/features/board-prefs/components/preset-picker';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
 
-
 export function BoardLookMenu() {
   const { prefs, setPrefs } = useBoardPrefs();
 

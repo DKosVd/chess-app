@@ -2,12 +2,10 @@ import { queryOptions } from '@tanstack/react-query';
 import { puzzlesApi } from '@/api/puzzles';
 import { poolKey, poolRequest, type PuzzlePool } from '@/features/puzzles/constants';
 
-
 export const puzzleKeys = {
   next: (pool: string, round: number) => ['puzzles', 'next', pool, round] as const,
   catalog: () => ['puzzles', 'catalog'] as const,
 };
-
 
 export function nextPuzzleQueryOptions(pool: PuzzlePool, round: number) {
   const { angle, filter } = poolRequest(pool);
@@ -18,7 +16,6 @@ export function nextPuzzleQueryOptions(pool: PuzzlePool, round: number) {
     staleTime: Infinity,
   });
 }
-
 
 export function puzzleCatalogQueryOptions() {
   return queryOptions({

@@ -4,10 +4,9 @@ import { useAccess } from '@/features/access/hooks/use-access';
 import { useAuthStore } from '@/features/auth/hooks/auth-store';
 import { billingPlansQueryOptions } from '@/features/billing/api/queries';
 
-
 export function useSubscriptionPlans() {
   const userId = useAuthStore((state) => state.user?.id);
-  
+
   const { plan } = useAccess();
   const query = useQuery(billingPlansQueryOptions(userId, plan.isPro));
 

@@ -21,8 +21,6 @@ import {
 import { UNAUTHORIZED, jsonError } from './helpers';
 import { userIdFromBearer } from './auth';
 
-
-
 function studiedError(error: unknown) {
   if (error instanceof ApiError) {
     return jsonError(error.status || HTTP_STATUS.BAD_REQUEST, error.message, error.code);
@@ -220,6 +218,5 @@ export const studiesHandlers = [
     }
   }),
 
-  
   http.get('/api/v1/meta/emojis', () => HttpResponse.json(studyEmojis())),
 ];

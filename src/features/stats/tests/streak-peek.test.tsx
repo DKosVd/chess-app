@@ -4,7 +4,6 @@ import { StreakPeek } from '@/features/stats/components/streak-peek';
 import { fill } from '@/features/gamification/utils/format';
 import { STR } from '@/ui/strings';
 
-
 describe('Блок Elo на главной', () => {
   it('округляет рейтинг до целого и в подписи, и в доступном имени', () => {
     render(

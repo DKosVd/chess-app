@@ -4,10 +4,9 @@ import { cn } from '@/lib/cn';
 import type { PieceRenderers } from '@/features/board-prefs/utils/piece-sets';
 import { STR } from '@/ui/strings';
 
-
 export interface PromotionPickerProps {
   color: Side;
-  
+
   pieces: PieceRenderers;
   onPick: (piece: PromotionPiece) => void;
   onCancel: () => void;
@@ -24,20 +23,18 @@ export function PromotionPicker({ color, pieces, onPick, onCancel }: PromotionPi
   return (
     <Dialog
       open
-      
+
       onOpenChange={(next) => {
         if (!next) onCancel();
       }}
     >
-      
       <DialogContent overlay="soft">
-        
         <DialogTitle>{STR.board.promotion}</DialogTitle>
-        
+
         <div className="flex flex-wrap justify-center gap-2 sm:gap-3">
           {PIECES.map(({ piece, label }) => {
             const key = `${color}${piece.toUpperCase()}`;
-            
+
             const render = pieces[key];
             return (
               <button
@@ -46,8 +43,6 @@ export function PromotionPicker({ color, pieces, onPick, onCancel }: PromotionPi
                 aria-label={label}
                 onClick={() => onPick(piece)}
                 className={cn(
-                  
-                  
                   'grid size-11 place-items-center rounded-lg bg-surface-2 text-ink sm:size-16 lg:size-20',
                   'transition-colors hover:bg-surface-3',
                 )}

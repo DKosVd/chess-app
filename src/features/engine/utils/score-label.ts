@@ -3,9 +3,6 @@ import type { EngineScore } from '@/features/engine/utils/engine-client';
 import { whitePovCp } from '@/lib/eval-score';
 import { STR } from '@/ui/strings';
 
-
-
-
 export function sanLine(fen: string, uciMoves: string[], maxPlies = 5): string {
   const san: string[] = [];
   let current = fen;
@@ -18,7 +15,6 @@ export function sanLine(fen: string, uciMoves: string[], maxPlies = 5): string {
   }
   return san.join(' ');
 }
-
 
 export function describeScore(score: EngineScore, turn: 'w' | 'b'): string {
   if (score.kind === 'mate') {
@@ -33,12 +29,10 @@ export function describeScore(score: EngineScore, turn: 'w' | 'b'): string {
   return `${whitePov > 0 ? '+' : '−'}${pawns} · ${side}`;
 }
 
-
 export function evalBarLabel(score: EngineScore | null, turn: 'w' | 'b'): string {
   if (!score) return STR.analysisEngine.noScore;
   return describeScore(score, turn);
 }
-
 
 export function formatLineScore(score: EngineScore | null, turn: 'w' | 'b'): string {
   if (!score) return STR.analysisEngine.noScoreShort;

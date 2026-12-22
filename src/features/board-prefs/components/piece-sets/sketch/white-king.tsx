@@ -1,4 +1,3 @@
-
 export function WhiteKingSketch() {
   return (
     <g transform="translate(42.27 48.01) scale(0.9566)">

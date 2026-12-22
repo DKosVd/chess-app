@@ -2,14 +2,9 @@ import { request } from '@/lib/api';
 import type { DrillKind } from '@/api/drills';
 import type { Session, SessionAttempt } from '@/api/session';
 
-
-
-
 export type ReviewStatus = 'READY' | 'SCHEDULED' | 'MASTERED';
 
-
 export type ReviewFilter = 'ALL' | 'READY' | 'FAVORITES';
-
 
 export const REVIEW_KINDS = [
   'EVAL',
@@ -24,32 +19,25 @@ export const REVIEW_KINDS = [
 
 export type ReviewKind = (typeof REVIEW_KINDS)[number];
 
-
 export function supportsReviewKind(filter: ReviewFilter): boolean {
   return filter === 'ALL';
 }
 
-
 export type ReviewSourceType = 'POSITION' | 'DRILL';
-
 
 export type ReviewSessionType = 'DAILY_PLAN' | 'TRAINING_ROOM' | 'CHALLENGE' | 'REVIEW' | 'DRILL';
 
-
 export interface ReviewCounts {
-  
   readyCount: number;
-  
+
   scheduledCount: number;
 }
 
-
 export interface ReviewItem {
-  
   positionId: string | null;
-  
+
   reviewStatus: ReviewStatus | null;
-  
+
   boardSvg?: string;
   nextReviewAt: string | null;
   masteredAt: string | null;
@@ -60,24 +48,23 @@ export interface ReviewItem {
   hintsUsed: number;
   fen: string;
   sideToMove: string;
-  
+
   category: string | null;
   topic: string;
   questionTitle: string;
   editorialRating: number;
   themeId: string | null;
   tags: string[];
-  
+
   sourceType?: ReviewSourceType | null;
   sessionType?: ReviewSessionType | null;
-  
+
   drillKind?: DrillKind | null;
   drillItemId?: string | null;
   result?: string | null;
   playedAt?: string | null;
   score?: number | null;
 }
-
 
 export interface ReviewPage extends ReviewCounts {
   items: ReviewItem[];
@@ -87,7 +74,6 @@ export interface ReviewPage extends ReviewCounts {
 }
 
 export const reviewApi = {
-  
   async list(
     filter: ReviewFilter = 'ALL',
     page = 1,
@@ -99,31 +85,27 @@ export const reviewApi = {
       page: String(page),
       pageSize: String(pageSize),
     });
-    
+
     if (kind && supportsReviewKind(filter)) params.set('kind', kind);
     return request<ReviewPage>(`/review?${params.toString()}`);
   },
 
-  
   async due(): Promise<ReviewItem[]> {
     return request<ReviewItem[]>('/review/due');
   },
 
-  
   async start(): Promise<Session> {
     return request<Session>('/review/start', {
       method: 'POST',
     });
   },
 
-  
   async favorite(positionId: string): Promise<ReviewItem> {
     return request<ReviewItem>(`/review/${positionId}/favorite`, {
       method: 'POST',
     });
   },
 
-  
   async attempt(attempt: SessionAttempt): Promise<void> {
     await request<void>('/attempts', {
       method: 'POST',

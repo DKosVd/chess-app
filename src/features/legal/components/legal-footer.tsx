@@ -4,7 +4,6 @@ import { LEGAL_DOC_PATHS, LEGAL_DOC_TITLES, LEGAL_FOOTER_DOCS } from '@/features
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 export function LegalFooter({ className, children }: { className?: string; children?: ReactNode }) {
   return (
     <nav

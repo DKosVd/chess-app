@@ -23,7 +23,6 @@ import { useDrillAttempt, drillAttemptBody } from '@/features/drills/hooks/use-d
 import type { DrillAnswer } from '@/features/drills/hooks/use-drill-solver';
 import { useDrillStorm, useDrillStormSubmit } from '@/features/drills/hooks/use-drill-storm';
 
-
 function StormTimer({
   startedAt,
   timeLimitSeconds,
@@ -44,8 +43,7 @@ function StormTimer({
   }
 
   const remaining = Math.max(0, timeLimitSeconds - elapsed);
-  
-  
+
   const tone =
     remaining <= 30 ? 'text-miss-text' : remaining <= 60 ? 'text-hint-text' : 'text-live-text';
   return (
@@ -54,7 +52,6 @@ function StormTimer({
     </span>
   );
 }
-
 
 export function DrillStorm({
   kind,
@@ -67,11 +64,11 @@ export function DrillStorm({
   kind: DrillKind;
   items: DrillItem[];
   runId: string | null;
-  
+
   header?: ReactNode;
-  
+
   exit: TaskExit;
-  
+
   paused?: boolean;
 }) {
   const storm = useDrillStorm(items, stormTimeLimitSeconds(kind), paused);
@@ -79,13 +76,13 @@ export function DrillStorm({
   const submit = useDrillStormSubmit(kind);
   const { user } = useAuth();
   const [, navigate] = useLocation();
-  
+
   const reviewMs = useDrillSetting('stormReview') === 'instant' ? 0 : STORM_REVIEW_MS;
 
   const handleAnswer = useCallback(
     (result: DrillAnswer) => {
       const card = items[storm.index];
-      
+
       if (card) attempt.mutate({ id: card.id, body: drillAttemptBody(result) });
       storm.answer(result);
     },
@@ -95,15 +92,12 @@ export function DrillStorm({
   const already = submit.error instanceof ApiError && submit.error.status === HTTP_STATUS.CONFLICT;
   const submitted = submit.isSuccess || already;
 
-  
-  
   useEffect(() => {
     if (storm.phase !== 'review') return;
     const timer = window.setTimeout(() => storm.commit(), reviewMs);
     return () => window.clearTimeout(timer);
   }, [reviewMs, storm.phase, storm.commit]);
 
-  
   const nothingDone = storm.done && storm.entries.length === 0;
   useEffect(() => {
     if (nothingDone) navigate(ROUTES.trainDrills);
@@ -113,14 +107,13 @@ export function DrillStorm({
     return (
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-4 text-sm">
-          
           {storm.timeLimitSeconds === null ? (
             <span className="text-ink-2">
               {STR.drills.progress} {storm.index + 1} / {storm.total}
             </span>
           ) : null}
           <StormTimer startedAt={storm.startedAt} timeLimitSeconds={storm.timeLimitSeconds} />
-          
+
           <span role="status" className="flex flex-wrap items-center gap-4">
             <span className="figure text-xs text-good-text">
               {STR.drills.correctShort}: {storm.correct}
@@ -129,7 +122,7 @@ export function DrillStorm({
               {STR.drills.errorsShort}: {storm.errors}
             </span>
           </span>
-          
+
           <Button
             type="button"
             variant="outline"
@@ -146,7 +139,7 @@ export function DrillStorm({
           onAnswer={handleAnswer}
           header={header}
           exit={exit}
-          
+
           result={
             storm.phase === 'review' && reviewMs > 0 ? (
               <TaskNextRow
@@ -156,18 +149,12 @@ export function DrillStorm({
               />
             ) : null
           }
-          actions={
-            storm.phase === 'solving' ? (
-              
-              <TaskActions onSkip={storm.skip} />
-            ) : null
-          }
+          actions={storm.phase === 'solving' ? <TaskActions onSkip={storm.skip} /> : null}
         />
       </div>
     );
   }
 
-  
   if (nothingDone) return null;
 
   return (

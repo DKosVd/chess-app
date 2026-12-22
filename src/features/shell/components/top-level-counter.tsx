@@ -5,7 +5,6 @@ import { cn } from '@/lib/cn';
 import { fill } from '@/lib/fill';
 import { STR } from '@/ui/strings';
 
-
 export function TopLevelCounter({
   level,
   levelXp,

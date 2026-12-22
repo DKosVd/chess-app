@@ -8,22 +8,21 @@ import {
   courseFiltersKey,
 } from '@/features/catalog/constants';
 
-
 export const catalogKeys = {
   all: ['catalog'] as const,
-  
+
   courses: (userId: string | undefined, page: number, filters: CourseFilters) =>
     ['catalog', 'courses', userId, page, COURSE_PAGE_SIZE, courseFiltersKey(filters)] as const,
   course: (id: string | undefined, userId: string | undefined) =>
     ['catalog', 'course', id, userId] as const,
-  
+
   chapter: (
     courseId: string | undefined,
     chapterId: string | null,
     userId: string | undefined,
     page: number,
   ) => ['catalog', 'chapter', courseId, chapterId, userId, page] as const,
-  
+
   chaptersOfCourse: (courseId: string | undefined) => ['catalog', 'chapter', courseId] as const,
   ideas: (userId: string | undefined) => ['catalog', 'ideas', userId] as const,
   ideaOfToday: (date: string, userId: string | undefined) =>
@@ -31,22 +30,21 @@ export const catalogKeys = {
   masterGames: (userId: string | undefined) => ['catalog', 'masterGames', userId] as const,
   masterGame: (id: string | null, userId: string | undefined) =>
     ['catalog', 'masterGame', id, userId] as const,
-  
+
   media: (id: string) => ['catalog', 'media', id] as const,
-  
+
   progress: (id: string | undefined, userId: string | undefined) =>
     ['catalog', 'courseProgress', id, userId] as const,
-  
+
   courseReview: (id: string | undefined, userId: string | undefined, page: number) =>
     ['catalog', 'courseReview', id, userId, page, COURSE_REVIEW_PAGE_SIZE] as const,
-  
+
   courseSettings: (id: string | undefined, userId: string | undefined) =>
     ['catalog', 'courseSettings', id, userId] as const,
-  
+
   courseExplorer: (id: string | undefined, fen: string) =>
     ['catalog', 'courseExplorer', id, fen] as const,
 };
-
 
 export function catalogCoursesQueryOptions(
   userId: string | undefined,
@@ -62,7 +60,6 @@ export function catalogCoursesQueryOptions(
   });
 }
 
-
 export function catalogCourseQueryOptions(id: string | undefined, userId: string | undefined) {
   return queryOptions({
     queryKey: catalogKeys.course(id, userId),
@@ -71,7 +68,6 @@ export function catalogCourseQueryOptions(id: string | undefined, userId: string
     staleTime: 60_000,
   });
 }
-
 
 export function courseProgressQueryOptions(
   id: string | undefined,
@@ -85,7 +81,6 @@ export function courseProgressQueryOptions(
     staleTime: 60_000,
   });
 }
-
 
 export function courseReviewQueryOptions(
   id: string | undefined,
@@ -101,7 +96,6 @@ export function courseReviewQueryOptions(
   });
 }
 
-
 export function courseSettingsQueryOptions(
   id: string | undefined,
   userId: string | undefined,
@@ -115,7 +109,6 @@ export function courseSettingsQueryOptions(
   });
 }
 
-
 export function mediaQueryOptions(id: string) {
   return queryOptions({
     queryKey: catalogKeys.media(id),
@@ -123,7 +116,6 @@ export function mediaQueryOptions(id: string) {
     staleTime: 60_000,
   });
 }
-
 
 export function catalogChapterQueryOptions(
   courseId: string | undefined,
@@ -137,13 +129,11 @@ export function catalogChapterQueryOptions(
       catalogApi.getCourseChapter(courseId as string, chapterId as string, page, CHAPTER_PAGE_SIZE),
     enabled: Boolean(userId && courseId && chapterId),
     staleTime: 60_000,
-    
-    
+
     placeholderData: (previous, previousQuery) =>
       previousQuery?.queryKey[3] === chapterId ? previous : undefined,
   });
 }
-
 
 export function catalogIdeaOfTodayQueryOptions(date: string, userId: string | undefined) {
   return queryOptions({
@@ -155,7 +145,6 @@ export function catalogIdeaOfTodayQueryOptions(date: string, userId: string | un
   });
 }
 
-
 export function catalogIdeasQueryOptions(userId: string | undefined) {
   return queryOptions({
     queryKey: catalogKeys.ideas(userId),
@@ -164,7 +153,6 @@ export function catalogIdeasQueryOptions(userId: string | undefined) {
     staleTime: 60_000,
   });
 }
-
 
 export function catalogMasterGamesQueryOptions(userId: string | undefined) {
   return queryOptions({
@@ -175,7 +163,6 @@ export function catalogMasterGamesQueryOptions(userId: string | undefined) {
   });
 }
 
-
 export function catalogMasterGameQueryOptions(id: string | null, userId: string | undefined) {
   return queryOptions({
     queryKey: catalogKeys.masterGame(id, userId),
@@ -184,7 +171,6 @@ export function catalogMasterGameQueryOptions(id: string | null, userId: string 
     staleTime: 60_000,
   });
 }
-
 
 export function courseExplorerQueryOptions(courseId: string | undefined, fen: string) {
   return queryOptions({

@@ -1,72 +1,66 @@
 import type { PgnEvalScore, PgnEvaluation } from './pgn-eval.ts';
 import type { PgnMarkup } from './pgn-markup.ts';
 
-
-
-
 export interface MoveNode {
   id: string;
   parentId: string | null;
-  
+
   children: string[];
-  
+
   san: string | null;
-  
+
   uci: string | null;
-  
+
   before: string;
-  
+
   after: string;
-  
+
   ply: number;
-  
+
   comment?: string;
-  
+
   beforeComment?: string;
-  
+
   glyph?: string;
-  
+
   markup?: PgnMarkup;
-  
+
   beforeMarkup?: PgnMarkup;
-  
+
   evaluation?: PgnEvaluation;
-  
+
   evalCp?: PgnEvalScore;
 }
 
 export interface MoveTree {
   rootFen: string;
   nodes: Map<string, MoveNode>;
-  
+
   nextId: number;
 }
 
-
 export const ROOT_NODE_ID = '0';
-
 
 export interface PlayedMoveData {
   san: string;
   uci: string;
   before: string;
   after: string;
-  
+
   comment?: string;
-  
+
   beforeComment?: string;
-  
+
   glyph?: string;
-  
+
   markup?: PgnMarkup;
-  
+
   beforeMarkup?: PgnMarkup;
-  
+
   evaluation?: PgnEvaluation;
-  
+
   evalCp?: PgnEvalScore;
 }
-
 
 export function createMoveTree(rootFen: string): MoveTree {
   const root: MoveNode = {
@@ -85,7 +79,6 @@ export function createMoveTree(rootFen: string): MoveTree {
 export function nodeById(tree: MoveTree, nodeId: string): MoveNode | null {
   return tree.nodes.get(nodeId) ?? null;
 }
-
 
 export function appendMove(
   tree: MoveTree,
@@ -118,7 +111,6 @@ export function appendMove(
   return { tree: { ...tree, nodes, nextId: tree.nextId + 1 }, nodeId };
 }
 
-
 export function appendMoveStrict(
   tree: MoveTree,
   parentId: string,
@@ -129,7 +121,6 @@ export function appendMoveStrict(
   return added;
 }
 
-
 export function childByUci(tree: MoveTree, parentId: string, uci: string): string | null {
   const parent = tree.nodes.get(parentId);
   if (!parent) return null;
@@ -139,14 +130,12 @@ export function childByUci(tree: MoveTree, parentId: string, uci: string): strin
   return null;
 }
 
-
 export function canPromoteVariation(tree: MoveTree, nodeId: string): boolean {
   const node = tree.nodes.get(nodeId);
   if (!node || node.parentId === null) return false;
   const parent = tree.nodes.get(node.parentId);
   return parent ? parent.children.indexOf(nodeId) > 0 : false;
 }
-
 
 export function promoteVariation(tree: MoveTree, nodeId: string): MoveTree | null {
   const node = tree.nodes.get(nodeId);
@@ -161,21 +150,16 @@ export function promoteVariation(tree: MoveTree, nodeId: string): MoveTree | nul
   return { ...tree, nodes };
 }
 
-
 export function canPromoteLine(tree: MoveTree, nodeId: string): boolean {
   return nodePath(tree, nodeId).some(
     (node) => node.parentId !== null && canPromoteVariation(tree, node.id),
   );
 }
 
-
 export function promoteLine(tree: MoveTree, nodeId: string): MoveTree | null {
-  
   let current = tree;
   let changed = false;
   for (const node of nodePath(tree, nodeId)) {
-    
-    
     const promoted = promoteVariation(current, node.id);
     if (!promoted) continue;
     current = promoted;
@@ -184,14 +168,11 @@ export function promoteLine(tree: MoveTree, nodeId: string): MoveTree | null {
   return changed ? current : null;
 }
 
-
 export interface NodeEvaluationData {
-  
   evaluation?: PgnEvaluation;
-  
+
   evalCp?: PgnEvalScore;
 }
-
 
 export function setComment(tree: MoveTree, nodeId: string, text: string): MoveTree | null {
   const node = tree.nodes.get(nodeId);
@@ -207,7 +188,6 @@ export function setComment(tree: MoveTree, nodeId: string, text: string): MoveTr
   }
   return { ...tree, nodes };
 }
-
 
 export function setEvaluation(
   tree: MoveTree,
@@ -226,7 +206,6 @@ export function setEvaluation(
   });
   return { ...tree, nodes };
 }
-
 
 export function setMarkup(
   tree: MoveTree,
@@ -257,19 +236,17 @@ export function setMarkup(
   return { ...tree, nodes };
 }
 
-
 export function branchIds(tree: MoveTree, nodeId: string): string[] {
   const ids: string[] = [];
   if (!tree.nodes.has(nodeId)) return ids;
   ids.push(nodeId);
-  
+
   for (let index = 0; index < ids.length; index += 1) {
     const node = tree.nodes.get(ids[index]);
     if (node) ids.push(...node.children);
   }
   return ids;
 }
-
 
 export function removeBranch(
   tree: MoveTree,
@@ -289,7 +266,6 @@ export function removeBranch(
   return { tree: { ...tree, nodes }, parentId: parent.id };
 }
 
-
 export function nodePath(tree: MoveTree, nodeId: string): MoveNode[] {
   const path: MoveNode[] = [];
   let node = tree.nodes.get(nodeId) ?? null;
@@ -300,7 +276,6 @@ export function nodePath(tree: MoveTree, nodeId: string): MoveNode[] {
   return path.reverse();
 }
 
-
 export function mainlineEndId(tree: MoveTree, nodeId: string): string {
   let node = tree.nodes.get(nodeId) ?? null;
   while (node && node.children.length > 0) {
@@ -308,7 +283,6 @@ export function mainlineEndId(tree: MoveTree, nodeId: string): string {
   }
   return node?.id ?? nodeId;
 }
-
 
 export function mainlineSans(tree: MoveTree): string[] {
   const sans: string[] = [];
@@ -320,13 +294,11 @@ export function mainlineSans(tree: MoveTree): string[] {
   return sans;
 }
 
-
 export function pathSans(tree: MoveTree, nodeId: string): string[] {
   return nodePath(tree, nodeId)
     .map((node) => node.san)
     .filter((san): san is string => san !== null);
 }
-
 
 export function childNodes(tree: MoveTree): MoveNode[] {
   const nodes: MoveNode[] = [];
@@ -335,7 +307,6 @@ export function childNodes(tree: MoveTree): MoveNode[] {
   }
   return nodes;
 }
-
 
 export function siblingVariationId(
   tree: MoveTree,
@@ -369,10 +340,8 @@ export function siblingVariationId(
   return null;
 }
 
-
 export type MoveListToken =
   | { kind: 'number'; text: string }
-  
   | {
       kind: 'move';
       nodeId: string;
@@ -381,14 +350,13 @@ export type MoveListToken =
       depth: number;
       fen?: string;
       uci?: string;
-      
+
       glyph?: string;
-      
+
       evaluation?: PgnEvaluation;
-      
+
       evalCp?: PgnEvalScore;
     }
-  
   | {
       kind: 'comment';
       nodeId: string;
@@ -399,13 +367,11 @@ export type MoveListToken =
   | { kind: 'open' }
   | { kind: 'close' };
 
-
 interface NumberBase {
-  
   whiteFirst: boolean;
-  
+
   offset: number;
-  
+
   firstNumber: number;
 }
 
@@ -415,27 +381,22 @@ function numberBaseOf(rootFen: string): NumberBase {
   return { whiteFirst, offset: whiteFirst ? 0 : 1, firstNumber: Number(fields[5]) || 1 };
 }
 
-
 function isWhiteMove(base: NumberBase, ply: number): boolean {
   return (ply - 1 + base.offset) % 2 === 0;
 }
-
 
 function numberLabel(base: NumberBase, ply: number): string {
   const number = base.firstNumber + Math.floor((ply - 1 + base.offset) / 2);
   return `${number}${isWhiteMove(base, ply) ? '.' : '...'}`;
 }
 
-
 export function moveNumberLabel(rootFen: string, ply: number): string {
   return numberLabel(numberBaseOf(rootFen), ply);
 }
 
-
 export function isWhiteMovePly(rootFen: string, ply: number): boolean {
   return isWhiteMove(numberBaseOf(rootFen), ply);
 }
-
 
 export function moveListTokens(tree: MoveTree): MoveListToken[] {
   const tokens: MoveListToken[] = [];
@@ -448,12 +409,10 @@ export function moveListTokens(tree: MoveTree): MoveListToken[] {
   return tokens;
 }
 
-
 interface NumberState {
   needNumber: boolean;
   base: NumberBase;
 }
-
 
 function emitLine(
   tree: MoveTree,
@@ -466,7 +425,7 @@ function emitLine(
   while (nodeId !== null) {
     const node = tree.nodes.get(nodeId);
     if (!node) return;
-    
+
     if (node.beforeComment) {
       tokens.push({
         kind: 'comment',
@@ -485,14 +444,13 @@ function emitLine(
       san: node.san ?? '',
       ply: node.ply,
       depth,
-      
-      
+
       ...(node.uci ? { uci: node.uci } : {}),
       ...(node.glyph ? { glyph: node.glyph } : {}),
       ...(node.evaluation ? { evaluation: node.evaluation } : {}),
       ...(node.evalCp !== undefined ? { evalCp: node.evalCp } : {}),
     });
-    
+
     if (node.comment) {
       tokens.push({
         kind: 'comment',
@@ -504,8 +462,6 @@ function emitLine(
     }
     state.needNumber = false;
 
-    
-    
     const parent = node.parentId ? tree.nodes.get(node.parentId) : null;
     if (parent && parent.children[0] === node.id) {
       for (const alternativeId of parent.children.slice(1)) {

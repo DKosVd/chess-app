@@ -5,9 +5,6 @@ import { SVG_PIECES } from '@/features/board-prefs/components/piece-sets/svg-fil
 import { STR } from '@/ui/strings';
 import { PromotionPicker } from '@/features/board/components/promotion-picker';
 
-
-
-
 function picker(color: 'w' | 'b' = 'w') {
   const onPick = vi.fn();
   const onCancel = vi.fn();
@@ -24,20 +21,16 @@ function picker(color: 'w' | 'b' = 'w') {
 
 describe('Доска: панель превращения', () => {
   it('рисует фигуры набора доски', () => {
-    
     render(
       <PromotionPicker color="w" pieces={SVG_PIECES.default} onPick={vi.fn()} onCancel={vi.fn()} />,
     );
 
-    
     expect(document.querySelectorAll('svg[data-piece-set="default"]')).toHaveLength(4);
   });
 
   it('предлагает все четыре фигуры и подписана для скринридера', () => {
-    
     picker();
 
-    
     expect(screen.getByRole('dialog', { name: STR.board.promotion })).toBeInTheDocument();
     for (const label of [
       STR.board.promotionQueen,
@@ -50,10 +43,8 @@ describe('Доска: панель превращения', () => {
   });
 
   it('выбор фигуры отдаёт её кодом (q/r/b/n)', () => {
-    
     const { onPick } = picker();
 
-    
     fireEvent.click(screen.getByRole('button', { name: STR.board.promotionRook }));
     fireEvent.click(screen.getByRole('button', { name: STR.board.promotionKnight }));
 
@@ -61,37 +52,27 @@ describe('Доска: панель превращения', () => {
   });
 
   it('отмена работает кнопкой, `Esc` и кликом по подложке', async () => {
-    
     const user = userEvent.setup();
     const { onCancel, onPick } = picker();
 
-    
     await user.click(screen.getByRole('button', { name: STR.board.promotionCancel }));
 
-    
     await user.keyboard('{Escape}');
 
-    
     expect(onCancel).toHaveBeenCalledTimes(2);
     expect(onPick).not.toHaveBeenCalled();
   });
 
   it('клик по подложке — отказ, клик внутри панели — нет', () => {
-    
     const { onCancel } = picker('b');
 
-    
     fireEvent.click(screen.getByText(STR.board.promotion));
 
-    
     expect(onCancel).not.toHaveBeenCalled();
 
-    
     const overlay = document.querySelector('.bg-overlay-soft') as HTMLElement;
     fireEvent.click(overlay);
 
-    
-    
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(overlay).not.toBeNull();
   });

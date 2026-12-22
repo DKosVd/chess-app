@@ -28,7 +28,6 @@ function BackToEvent({ eventId }: { eventId: string }) {
   );
 }
 
-
 function EventBotLevel({
   eventId,
   attemptId,
@@ -53,7 +52,7 @@ function EventBotLevel({
       description: level.intro ?? null,
       elo: bot.rating,
       fen: level.payload.fen ?? START_FEN,
-      
+
       side: level.payload.userColor === 'black' ? 'WHITE' : 'BLACK',
       timeControl: null,
       coverUrl: bot.avatarUrl,
@@ -107,7 +106,6 @@ function EventBotLevel({
     />
   );
 }
-
 
 function EventLevelBody({ eventId, levelId }: { eventId: string; levelId: string }) {
   const levelQuery = useEventLevel(eventId, levelId);
@@ -165,7 +163,6 @@ function EventLevelBody({ eventId, levelId }: { eventId: string; levelId: string
     />
   );
 }
-
 
 export function EventLevelPage() {
   const [, params] = useRoute(ROUTES.eventLevel);

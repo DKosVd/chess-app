@@ -13,7 +13,6 @@ import { useCourse } from './use-course';
 import { useCourseSettings } from './use-course-settings';
 import { useLineReps } from './use-line-reps';
 
-
 export function useCourseReviewScreen(courseId: string | undefined) {
   const userId = useAuthStore((s) => s.user?.id);
   const search = useSearch();
@@ -27,7 +26,6 @@ export function useCourseReviewScreen(courseId: string | undefined) {
 
   const items = queueQuery.data?.items ?? [];
 
-  
   const [keptLine, setKeptLine] = useState<CourseReviewItem | null>(null);
   const lineId = courseReviewLineFromSearch(search);
   const fromQueue = lineId ? (items.find((item) => item.variation.id === lineId) ?? null) : null;
@@ -37,7 +35,6 @@ export function useCourseReviewScreen(courseId: string | undefined) {
     if (fromQueue) setKeptLine(fromQueue);
   }, [fromQueue]);
 
-  
   const nextItem = ((): CourseReviewItem | null => {
     const index = selected
       ? items.findIndex((item) => item.variation.id === selected.variation.id)
@@ -46,7 +43,6 @@ export function useCourseReviewScreen(courseId: string | undefined) {
     return index >= 0 ? (items[index + 1] ?? null) : (items[0] ?? null);
   })();
 
-  
   const settings = useCourseSettings(courseId, allowed);
   const reps = useLineReps({
     courseId,
@@ -63,29 +59,26 @@ export function useCourseReviewScreen(courseId: string | undefined) {
     gated,
     refetch: courseView.refetch,
 
-    
     items,
-    
+
     dueCount: course?.dueCount ?? items.length,
 
-    
     selected,
-    
+
     series: reps.series,
-    
+
     firstPass: reps.firstPass,
-    
+
     showLine: isAfterLearn(settings.quizTiming),
-    
+
     depthMoves: settings.quizDepthMoves,
-    
+
     autoNextRepetition: settings.autoNextRepetition,
-    
+
     nextItem,
     openLine: (variationId: string) => navigate(courseReviewHref(courseId as string, variationId)),
     closeLine: () => navigate(courseReviewHref(courseId as string)),
 
-    
     recordRep: reps.recordRep,
     repError: reps.repError,
   };

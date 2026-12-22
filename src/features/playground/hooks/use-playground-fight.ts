@@ -21,48 +21,45 @@ import { useBossSearch, type BossSearch } from './use-boss-search';
 import { useFightClock, type FightClock } from './use-fight-clock';
 import { parseTimeControl } from '@/features/playground/utils/clock';
 
-
-
 export type FightPhase = 'choose' | 'fight' | 'over';
 
 export interface PlaygroundFight {
   boss: BossProfile;
   phase: FightPhase;
-  
+
   side: Side | null;
   fen: string;
   turn: Side;
-  
+
   outcome: FightOutcome | null;
-  
+
   sans: string[];
-  
+
   records: MoveRecord[];
   search: BossSearch;
-  
+
   input: BoardInput;
-  
+
   flip: BoardFlipState;
-  
+
   undoLeft: number;
-  
+
   undone: boolean;
-  
+
   surrenderAsking: boolean;
-  
+
   clock: FightClock;
-  
+
   needsSideChoice: boolean;
-  
+
   start: (picked?: Side) => void;
   undo: () => void;
   askSurrender: () => void;
   cancelSurrender: () => void;
   surrender: () => void;
-  
+
   restart: () => void;
 }
-
 
 export type BossSearchProblem = 'unsupported' | 'error' | 'no-move';
 
@@ -74,15 +71,12 @@ export function searchProblem(search: BossSearch): BossSearchProblem | null {
 }
 
 export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
-  
   const botFen = boss.fen;
-  
+
   const needsSideChoice = boss.side === 'ANY';
 
-  
   const setFight = useFightStore((state) => state.setFight);
 
-  
   const [initial] = useState(() => {
     const resume = resumeFightFor(useFightStore.getState().fight, boss.id);
     return resume;
@@ -97,43 +91,37 @@ export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
   const flip = useBoardFlip();
   const playOutcome = useOutcomeSound();
 
-  
   const undoneRef = useRef(initial.undone);
-  
+
   const finishedRef = useRef(false);
-  
+
   const searchStartedRef = useRef(0);
 
   const phase: FightPhase = outcome ? 'over' : side === null ? 'choose' : 'fight';
   const bossTurn = phase === 'fight' && game.turn !== side;
   const search = useBossSearch({ fen: game.fen, boss, enabled: bossTurn });
 
-  
   const finish = useCallback(
     (result: FightOutcome) => {
       if (finishedRef.current) return;
       finishedRef.current = true;
       setOutcome(result);
-      
+
       setFight(null);
-      
+
       if (result.kind === 'win' || result.kind === 'loss') playOutcome(result.kind);
     },
     [playOutcome, setFight],
   );
 
-  
   const persist = useCallback(() => {
     if (finishedRef.current || side === null) return;
     const sans = game.currentSans();
-    
-    
-    
+
     if (sans.length === 0 && !undoneRef.current) return;
     setFight(snapshotOf(boss.id, startFen, side, uciLineOf(startFen, sans), undoneRef.current));
   }, [boss.id, game, setFight, side]);
 
-  
   const makeMove = useCallback(
     (from: string, to: string, promotion?: string): boolean => {
       if (finishedRef.current || side === null || game.turn !== side) return false;
@@ -152,7 +140,6 @@ export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
 
   const input = useBoardInput({ fen: game.fen, onMove: makeMove });
 
-  
   const control = useMemo(() => parseTimeControl(boss.timeControl), [boss.timeControl]);
   const clock = useFightClock({
     control,
@@ -161,7 +148,6 @@ export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
     onFlag: (loser) => finish({ kind: loser === side ? 'loss' : 'win', reason: 'time' }),
   });
 
-  
   const pliesRef = useRef(game.moveHistory.length);
   useEffect(() => {
     const plies = game.moveHistory.length;
@@ -172,18 +158,15 @@ export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
     pliesRef.current = plies;
   }, [clock, game.moveHistory]);
 
-  
   useEffect(() => {
     if (bossTurn && search.status === 'searching') searchStartedRef.current = Date.now();
   }, [bossTurn, search.status]);
 
-  
   useEffect(() => {
     if (!bossTurn || search.status !== 'ready' || search.move === null) return;
     const uci = search.move;
     const timer = window.setTimeout(
       () => {
-        
         if (finishedRef.current) return;
         game.playSequence([uci], BOARD_ANIMATION_MS, () => {
           if (finishedRef.current) return;
@@ -192,7 +175,7 @@ export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
             finish(live);
             return;
           }
-          
+
           persist();
         });
       },
@@ -201,17 +184,15 @@ export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
     return () => window.clearTimeout(timer);
   }, [bossTurn, finish, game, persist, search.move, search.score, search.status, side]);
 
-  
   const myPlies = useMemo(
     () => (side === null ? 0 : game.moveHistory.filter((move) => move.color === side).length),
     [game.moveHistory, side],
   );
 
-  
   const undo = useCallback(() => {
     if (!boss.undoAllowed || undoneRef.current || phase !== 'fight' || side === null) return;
     const plies = game.moveHistory.length;
-    
+
     if (myPlies === 0 || plies === 0) return;
     game.cancelSequence();
     const back = Math.min(plies, game.turn === side ? 2 : 1);
@@ -221,18 +202,15 @@ export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
     persist();
   }, [boss.undoAllowed, game, myPlies, persist, phase, side]);
 
-  
   const askSurrender = useCallback(() => setSurrenderAsking(true), []);
   const cancelSurrender = useCallback(() => setSurrenderAsking(false), []);
 
-  
   const surrender = useCallback(() => {
     if (phase !== 'fight') return;
     setSurrenderAsking(false);
     finish({ kind: 'loss', reason: 'resign' });
   }, [finish, phase]);
 
-  
   const restart = useCallback(() => {
     game.cancelSequence();
     setFight(null);
@@ -243,25 +221,23 @@ export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
     setOutcome(null);
     setSurrenderAsking(false);
     setSide(null);
-    
+
     clock.reset();
     game.setPosition(startFen);
   }, [clock, game, setFight, startFen]);
 
   const start = useCallback(
     (picked?: Side) => {
-      
       if (boss.side !== 'ANY') {
         setSide(boss.side === 'WHITE' ? 'b' : 'w');
         return;
       }
-      
+
       setSide(picked ?? null);
     },
     [boss.side],
   );
 
-  
   const records = useMemo<MoveRecord[]>(
     () =>
       game.moveHistory.map((move) => ({

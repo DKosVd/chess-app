@@ -9,9 +9,6 @@ import { VERDICT_TONE_CLASS } from '@/ui/tone';
 import { DrillSolution } from './drill-solution';
 import type { DrillStormEntry } from '@/features/drills/hooks/use-drill-storm';
 
-
-
-
 function HistoryPreview({ fen }: { fen: string | null | undefined }) {
   const src = fen ? svgDataUrl(fenToBoardSvg(fen, 56)) : null;
   if (!src) return null;
@@ -28,14 +25,12 @@ function HistoryPreview({ fen }: { fen: string | null | undefined }) {
   );
 }
 
-
 function verdictTone(score: number): 'success' | 'warning' | 'danger' {
   if (score === 1) return 'success';
   return score > 0 ? 'warning' : 'danger';
 }
 
 const VERDICT_CLASS = VERDICT_TONE_CLASS;
-
 
 const HistoryRow = memo(function HistoryRow({ entry }: { entry: DrillStormEntry }) {
   const score = entry.answer.score ?? (entry.answer.correct ? 1 : 0);
@@ -57,7 +52,7 @@ const HistoryRow = memo(function HistoryRow({ entry }: { entry: DrillStormEntry 
             {verdict}
           </span>
           <span className="figure text-xs text-ink-3">{formatTime(entry.seconds)}</span>
-          
+
           {entry.item.fen ? (
             <AnalyzeButton
               fen={entry.item.fen}
@@ -71,7 +66,6 @@ const HistoryRow = memo(function HistoryRow({ entry }: { entry: DrillStormEntry 
     </li>
   );
 });
-
 
 export function DrillHistory({ entries }: { entries: DrillStormEntry[] }) {
   if (entries.length === 0) return null;

@@ -3,9 +3,6 @@ import { PawnShape, QueenShape } from '@/components/illustrations/pieces';
 import { cn } from '@/lib/cn';
 import type { BossLook, BossProfile } from '@/features/playground/utils/boss-profile';
 
-
-
-
 function RookShape() {
   return (
     <g fill="currentColor">
@@ -50,7 +47,6 @@ function KingShape() {
   );
 }
 
-
 const BODY: Record<BossLook['piece'], { Shape: () => ReactNode; scale: number }> = {
   pawn: { Shape: PawnShape, scale: 0.67 },
   rook: { Shape: RookShape, scale: 0.62 },
@@ -60,12 +56,9 @@ const BODY: Record<BossLook['piece'], { Shape: () => ReactNode; scale: number }>
   king: { Shape: KingShape, scale: 0.48 },
 };
 
-
 const HEAD = { cx: 60, cy: 40, r: 21 } as const;
 
-
 const BODY_BASE_Y = 104;
-
 
 function Eyes({ eyes }: { eyes: BossLook['eyes'] }) {
   if (eyes === 'single') {
@@ -108,7 +101,6 @@ function Eyes({ eyes }: { eyes: BossLook['eyes'] }) {
   );
 }
 
-
 function Brows({ brows }: { brows: BossLook['brows'] }) {
   const paths: Record<BossLook['brows'], [string, string]> = {
     raised: ['M46 28 q6 -6 12 -1', 'M62 27 q6 -5 12 1'],
@@ -122,7 +114,6 @@ function Brows({ brows }: { brows: BossLook['brows'] }) {
     </g>
   );
 }
-
 
 function Mouth({ mouth }: { mouth: BossLook['mouth'] }) {
   if (mouth === 'open') return <ellipse cx="60" cy="52" rx="6" ry="5" className="fill-surface-2" />;
@@ -138,7 +129,6 @@ function Mouth({ mouth }: { mouth: BossLook['mouth'] }) {
     </g>
   );
 }
-
 
 function Badge({ badge }: { badge: BossLook['badge'] }) {
   const cut = 'fill-none stroke-surface-2';
@@ -202,16 +192,13 @@ function Badge({ badge }: { badge: BossLook['badge'] }) {
   }
 }
 
-
 export function BossPortrait({ boss, className }: { boss: BossProfile; className?: string }) {
-  
   if (boss.coverUrl) {
     return (
       <img
         src={boss.coverUrl}
         alt=""
-        
-        
+
         crossOrigin="anonymous"
         loading="lazy"
         decoding="async"
@@ -239,7 +226,7 @@ export function BossPortrait({ boss, className }: { boss: BossProfile; className
         className="fill-accent-soft stroke-accent-edge"
         strokeWidth="1.5"
       />
-      
+
       <g className="fill-ink text-ink">
         <g transform={`translate(60 ${BODY_BASE_Y}) scale(${scale})`}>
           <Shape />

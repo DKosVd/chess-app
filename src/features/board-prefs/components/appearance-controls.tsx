@@ -14,27 +14,20 @@ import {
 } from '@/features/board-prefs/utils/appearance';
 import { PIECE_SET_ORDER, piecePreviewOf } from '@/features/board-prefs/utils/piece-sets';
 
-
-
-
 export interface PreviewCells {
   light: string;
   dark: string;
 }
-
 
 function optionClass(selected: boolean, extra = ''): string {
   return cn(
     'relative cursor-pointer rounded-md border transition-colors',
     extra,
     selected
-      ? 
-        
-        'border-accent-text ring-2 ring-accent-text'
+      ? 'border-accent-text ring-2 ring-accent-text'
       : 'border-border-strong hover:border-ink-3 hover:bg-surface-2',
   );
 }
-
 
 export function AccentSwatches({
   label,
@@ -43,7 +36,6 @@ export function AccentSwatches({
   active,
   onPick,
 }: {
-  
   label: string;
   role: 'active' | 'dot';
   cells: PreviewCells;
@@ -82,12 +74,10 @@ export function AccentSwatches({
   );
 }
 
-
 export function PieceSizeSlider({
   value,
   onChange,
 }: {
-  
   value: number;
   onChange: (size: number) => void;
 }) {
@@ -109,7 +99,6 @@ export function PieceSizeSlider({
     </div>
   );
 }
-
 
 export function PieceSetPicker({
   label,
@@ -147,7 +136,6 @@ export function PieceSetPicker({
   );
 }
 
-
 export function ShadowPicker({
   label,
   pieces,
@@ -155,7 +143,7 @@ export function ShadowPicker({
   onPick,
 }: {
   label: string;
-  
+
   pieces: ReturnType<typeof piecePreviewOf>;
   active: ShadowId;
   onPick: (shadow: ShadowId) => void;

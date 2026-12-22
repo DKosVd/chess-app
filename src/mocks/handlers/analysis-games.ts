@@ -10,9 +10,6 @@ import {
 import { UNAUTHORIZED, jsonError } from './helpers';
 import { effectiveMockTier, seedTierOf, userIdFromBearer } from './auth';
 
-
-
-
 function limitOfUser(userId: string): number {
   const seed = seedTierOf(userId);
   const tier = seed === null ? 'FREE' : effectiveMockTier(userId, seed);

@@ -9,20 +9,15 @@ import { historyStepId, plyOfStepId, sequenceTokens } from '@/features/board/uti
 import { useHistoryKeyboard } from '@/features/board/hooks/use-history-keyboard';
 import type { CourseLine } from '@/features/catalog/utils/course-line';
 
-
-
-
 export interface LineTrainingView {
-  
   fen: string;
-  
+
   currentId: string | null;
-  
+
   ply: number;
-  
+
   finished: boolean;
 }
-
 
 export interface LineReaderNav {
   canPrev: boolean;
@@ -31,38 +26,35 @@ export interface LineReaderNav {
   toPrev: () => void;
   toNext: () => void;
   toEnd: () => void;
-  
+
   ply: number;
 }
 
-
 export interface LineView {
-  
   reading: boolean;
-  
+
   listVisible: boolean;
-  
+
   toggle: () => void;
-  
+
   fen: string;
-  
+
   lastMove: LastMove | null;
-  
+
   currentId: string | null;
-  
+
   tokens: MoveListToken[];
-  
+
   onJump: ((nodeId: string) => void) | undefined;
-  
+
   nav: LineReaderNav | null;
-  
+
   interactive: boolean;
-  
+
   arrows: BoardArrow[];
-  
+
   squareStyles: Record<string, CSSProperties>;
 }
-
 
 const NO_TOKENS: MoveListToken[] = [];
 
@@ -72,16 +64,16 @@ const NO_STYLES: Record<string, CSSProperties> = {};
 export function useLineView(
   line: CourseLine,
   training: LineTrainingView,
-  
+
   options: { showList?: boolean } = {},
 ): LineView {
   const finished = training.finished;
-  
+
   const tokens = useMemo(
     () =>
       sequenceTokens(
         line.fen,
-        
+
         line.plies,
         line.plies.map((ply) => ({
           ...(ply.comment ? { comment: ply.comment } : {}),
@@ -94,22 +86,16 @@ export function useLineView(
     [line],
   );
 
-  
   const [readPly, setReadPly] = useState<number | null>(null);
 
-  
-  
-  
   const totalRef = useRef(line.plies.length);
   totalRef.current = line.plies.length;
   const trainingPlyRef = useRef(training.ply);
   trainingPlyRef.current = training.ply;
 
-  
   const showListByDefault = options.showList === true;
   const [listHidden, setListHidden] = useState(false);
 
-  
   const [autoOpened, setAutoOpened] = useState(false);
   useEffect(() => {
     if (!finished) {
@@ -122,26 +108,23 @@ export function useLineView(
     setReadPly(trainingPlyRef.current);
   }, [finished, autoOpened]);
 
-  
   const readPlyRef = useRef(readPly);
   readPlyRef.current = readPly;
 
   const toggle = useCallback(() => {
-    
     if (readPlyRef.current !== null) {
       setReadPly(null);
       return;
     }
-    
+
     if (showListByDefault) {
       setListHidden((prev) => !prev);
       return;
     }
-    
+
     setReadPly(trainingPlyRef.current);
   }, [showListByDefault]);
 
-  
   const show = useCallback((ply: number) => {
     setReadPly(Math.max(0, Math.min(totalRef.current, ply)));
   }, []);
@@ -155,11 +138,8 @@ export function useLineView(
     setReadPly((prev) => (prev === null ? prev : Math.min(totalRef.current, prev + 1)));
   }, []);
 
-  
-  
   useHistoryKeyboard({ toStart, toPrev, toNext, toEnd }, readPly !== null);
 
-  
   const readFen = useMemo(() => {
     if (readPly === null) return null;
     let fen = line.fen;
@@ -171,7 +151,6 @@ export function useLineView(
     return fen;
   }, [line, readPly]);
 
-  
   const jumpTo = useCallback(
     (nodeId: string) => {
       const ply = plyOfStepId(nodeId);
@@ -180,12 +159,10 @@ export function useLineView(
     [show],
   );
 
-  
   const markup = readPly !== null && readPly > 0 ? line.plies[readPly - 1]?.markup : undefined;
   const arrows = useMemo(() => (markup ? markupArrows(markup) : NO_ARROWS), [markup]);
   const squareStyles = useMemo(() => (markup ? markupSquareStyles(markup) : NO_STYLES), [markup]);
 
-  
   const listVisible = readPly !== null || (showListByDefault && !listHidden);
 
   if (readPly === null || readFen === null) {
@@ -210,8 +187,7 @@ export function useLineView(
     listVisible,
     toggle,
     fen: readFen,
-    
-    
+
     lastMove: readPly > 0 ? lastMoveOfUci(line.plies[readPly - 1].uci) : null,
     currentId: readPly > 0 ? historyStepId(readPly) : null,
     tokens,

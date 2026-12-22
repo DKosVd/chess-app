@@ -1,5 +1,3 @@
-
-
 import type { SVGProps } from 'react';
 
 type IconProps = SVGProps<SVGSVGElement>;
@@ -478,7 +476,6 @@ export function SidebarChevronIcon(props: IconProps) {
     </svg>
   );
 }
-
 
 export function SidebarAccountGlyph(props: IconProps) {
   return (

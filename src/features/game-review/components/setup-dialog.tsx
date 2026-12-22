@@ -8,9 +8,6 @@ import { DepthChoice } from '@/features/game-review/components/depth-choice';
 import { fill } from '@/lib/fill';
 import type { AnalysisDepth } from '@/features/game-review/utils/depth';
 
-
-
-
 const LABEL_CLASS = 'font-mono text-[13px] font-medium tracking-[0.06em] text-ink-3 uppercase';
 
 const FIELD_ID = 'game-review-pgn';
@@ -20,7 +17,7 @@ export function GameReviewSetupDialog({
   value,
   error,
   depth,
-  
+
   engineReady,
   onChange,
   onSelectDepth,
@@ -39,16 +36,13 @@ export function GameReviewSetupDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
-      
       <DialogContent
         layer="viewport"
         overlay="attention"
-        
-        
+
         outsideClick="keep"
         className="relative w-full max-w-xl items-stretch gap-0 p-5 sm:p-6"
       >
-        
         <DialogClose>
           <Button
             variant="ghost"
@@ -76,7 +70,6 @@ export function GameReviewSetupDialog({
             </div>
           </header>
 
-          
           <form
             className="flex flex-col gap-5"
             onSubmit={(event) => {
@@ -95,8 +88,7 @@ export function GameReviewSetupDialog({
                 rows={5}
                 placeholder={STR.gameReview.pgnPlaceholder}
                 spellCheck={false}
-                
-                
+
                 autoFocus
                 className="font-mono text-xs"
               />
@@ -109,14 +101,12 @@ export function GameReviewSetupDialog({
 
             <DepthChoice depth={depth} onSelect={onSelectDepth} />
 
-            
             {!engineReady ? (
               <p role="status" className="text-[15px] text-hint-text">
                 {STR.gameReview.runUnsupported}
               </p>
             ) : null}
 
-            
             <div className="flex flex-wrap items-center justify-end gap-3">
               <DialogClose>
                 <Button variant="ghost">{STR.gameReview.depth.cancel}</Button>

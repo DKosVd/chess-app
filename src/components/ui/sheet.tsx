@@ -5,9 +5,6 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 
-
-
-
 const sheetVariants = cva(
   'fixed z-50 flex flex-col gap-3 border-border bg-surface text-ink shadow-[var(--shadow-3)]',
   {
@@ -25,7 +22,6 @@ const sheetVariants = cva(
   },
 );
 
-
 export function Sheet({
   open,
   onOpenChange,
@@ -42,7 +38,6 @@ export function Sheet({
   );
 }
 
-
 export function SheetOverlay({ className }: { className?: string }) {
   return (
     <SheetPrimitive.Overlay
@@ -55,14 +50,12 @@ export function SheetOverlay({ className }: { className?: string }) {
   );
 }
 
-
 export function SheetContent({
   side = 'right',
   closeLabel,
   className,
   children,
 }: VariantProps<typeof sheetVariants> & {
-  
   closeLabel: string;
   className?: string;
   children: React.ReactNode;
@@ -71,7 +64,6 @@ export function SheetContent({
     <SheetPrimitive.Portal>
       <SheetOverlay />
       <SheetPrimitive.Content
-        
         aria-describedby={undefined}
         className={cn(sheetVariants({ side }), className)}
       >
@@ -91,7 +83,6 @@ export function SheetContent({
   );
 }
 
-
 export function SheetHeader({
   className,
   children,
@@ -103,7 +94,6 @@ export function SheetHeader({
     <div className={cn('flex shrink-0 flex-col gap-1 px-3 pt-3 pr-14', className)}>{children}</div>
   );
 }
-
 
 export function SheetTitle({
   className,

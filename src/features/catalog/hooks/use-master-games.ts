@@ -9,11 +9,9 @@ import {
   catalogMasterGamesQueryOptions,
 } from '@/features/catalog/api/queries';
 
-
 export function isWithinLimit(index: number, limit: number): boolean {
   return index < limit;
 }
-
 
 export function useMasterGames() {
   const userId = useAuthStore((s) => s.user?.id);
@@ -31,13 +29,12 @@ export function useMasterGames() {
     games,
     isLoading: query.isLoading,
     isError: query.isError,
-    
+
     refetch: () => {
       void query.refetch();
     },
   };
 }
-
 
 export function useMasterGame(id: string | null) {
   const userId = useAuthStore((s) => s.user?.id);
@@ -56,13 +53,11 @@ export function useMasterGame(id: string | null) {
   };
 }
 
-
 export function useMasterGameAccess(id: string) {
   const userId = useAuthStore((s) => s.user?.id);
   const { limit } = useAccess();
   const maxGames = limit('catalogGames');
 
-  
   const list = useQuery(catalogMasterGamesQueryOptions(userId));
   const index = (list.data ?? []).findIndex((game) => game.id === id);
   const locked = index >= maxGames;

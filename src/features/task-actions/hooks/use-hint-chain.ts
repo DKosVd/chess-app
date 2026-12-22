@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-
 export type HintStepId = 'highlight' | 'words' | 'move';
 
 export interface HintChainHandlers {
-  
   onHighlight?: () => void;
-  
+
   onWords?: () => void;
-  
+
   onMove?: () => void;
 }
 
@@ -16,7 +14,6 @@ interface HintStep {
   id: HintStepId;
   use: () => void;
 }
-
 
 export function useHintChain({ onHighlight, onWords, onMove }: HintChainHandlers) {
   const steps = useMemo<HintStep[]>(() => {

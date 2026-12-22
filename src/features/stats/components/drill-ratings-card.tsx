@@ -9,7 +9,6 @@ import { formatRating } from '@/lib/rating-delta';
 import { ACCURACY_TONE_CLASS, accuracySign } from '@/features/stats/utils/stats-utils';
 import { useModeAccuracy, type ModeAccuracy } from '@/features/stats/hooks/use-mode-accuracy';
 
-
 function ModeRow({ label, mode }: { label: string; mode: ModeAccuracy }) {
   return (
     <div className={DIVIDER_ROW}>
@@ -18,7 +17,7 @@ function ModeRow({ label, mode }: { label: string; mode: ModeAccuracy }) {
         <span className="text-[14px] text-ink-3">
           {STR.drills.solved} {mode.correct} {STR.drills.ofTotal} {mode.attempted}
         </span>
-        
+
         {mode.attempted > 0 ? (
           <span
             className={cn(
@@ -36,7 +35,6 @@ function ModeRow({ label, mode }: { label: string; mode: ModeAccuracy }) {
   );
 }
 
-
 function PuzzleRow({ rating, games }: { rating: number; games: number }) {
   return (
     <div className={DIVIDER_ROW}>
@@ -51,7 +49,6 @@ function PuzzleRow({ rating, games }: { rating: number; games: number }) {
   );
 }
 
-
 function DrillRatingsHeader() {
   return (
     <CardHeader>
@@ -61,10 +58,9 @@ function DrillRatingsHeader() {
   );
 }
 
-
 function DrillRatingsBody() {
   const { modes, puzzle, retry } = useModeAccuracy();
-  
+
   const status = useProfileStore((state) => state.status);
   if (status === 'loading') {
     return (
@@ -101,7 +97,6 @@ function DrillRatingsBody() {
     </CardContent>
   );
 }
-
 
 export function DrillRatingsCard() {
   return (

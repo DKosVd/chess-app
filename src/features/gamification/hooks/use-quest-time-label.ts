@@ -3,7 +3,6 @@ import { questTimeLeft } from '@/features/gamification/utils/quest-time';
 import { fill } from '@/features/gamification/utils/format';
 import { STR } from '@/ui/strings';
 
-
 export function useQuestTimeLabel(date: string | null | undefined): string | null {
   return useMemo(() => {
     const left = questTimeLeft(date, new Date());

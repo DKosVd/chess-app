@@ -11,7 +11,6 @@ import { categoryRatingOf } from '@/features/puzzles/utils/puzzle-ratings';
 import { usePuzzleMixChoice } from '@/features/puzzles/hooks/use-puzzle-mix-choice';
 import { usePuzzleStats } from '@/features/puzzles/hooks/use-puzzle-stats';
 
-
 function PuzzlesHeader() {
   return (
     <header className="flex flex-col gap-2">
@@ -21,7 +20,6 @@ function PuzzlesHeader() {
     </header>
   );
 }
-
 
 function PuzzleMetrics({ rating, games }: { rating: number | null; games: number }) {
   return (
@@ -40,12 +38,10 @@ function PuzzleMetrics({ rating, games }: { rating: number | null; games: number
   );
 }
 
-
 function PuzzleEntryPicker({ tags }: { tags: readonly PuzzleTagRating[] | undefined }) {
   const [, navigate] = useLocation();
   const mix = usePuzzleMixChoice();
 
-  
   function ratingOf(entry: PuzzleHubEntry): string | null {
     if (entry.angle === 'mix') return null;
     const row = categoryRatingOf(tags, 'theme', entry.angle);
@@ -67,7 +63,7 @@ function PuzzleEntryPicker({ tags }: { tags: readonly PuzzleTagRating[] | undefi
                 hint={entry.hint}
                 rating={ratingOf(entry)}
                 icon={entry.icon}
-                
+
                 onClick={
                   strategy
                     ? async (event) => {
@@ -81,7 +77,7 @@ function PuzzleEntryPicker({ tags }: { tags: readonly PuzzleTagRating[] | undefi
           })}
         </ul>
       </nav>
-      
+
       {mix.failed ? (
         <p role="alert" className="text-[15px] text-miss-text">
           {STR.puzzles.mixSwitchFailed}
@@ -91,12 +87,10 @@ function PuzzleEntryPicker({ tags }: { tags: readonly PuzzleTagRating[] | undefi
   );
 }
 
-
 function PuzzlesBody() {
   const access = useAccess();
   const { rating, games, tags } = usePuzzleStats();
 
-  
   if (!access.canAccess('puzzles')) return null;
 
   return (
@@ -106,13 +100,11 @@ function PuzzlesBody() {
         <PuzzleEntryPicker tags={tags} />
       </div>
 
-      
       <PuzzleRecommendations />
       <PuzzleCatalogTeaser />
     </div>
   );
 }
-
 
 export function PuzzlesBlock() {
   return (

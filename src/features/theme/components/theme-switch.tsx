@@ -5,7 +5,6 @@ import { THEME_CHOICES, type ThemeChoice } from '@/features/theme/utils/theme-mo
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 const SHORT: Record<ThemeChoice, string> = {
   system: STR.theme.short.system,
   light: STR.theme.short.light,
@@ -18,7 +17,6 @@ const FULL: Record<ThemeChoice, string> = {
   dark: STR.theme.dark,
 };
 
-
 const ICONS: Record<ThemeChoice, PhosphorIcon> = {
   system: Monitor,
   light: Sun,
@@ -29,12 +27,9 @@ export function ThemeSwitch({
   vertical = false,
   className,
 }: {
-  
   vertical?: boolean;
   className?: string;
 }) {
-  
-  
   const choice = useThemeStore((state) => state.choice);
   const setChoice = useThemeStore((state) => state.setChoice);
 
@@ -56,13 +51,12 @@ export function ThemeSwitch({
             key={value}
             type="button"
             aria-pressed={isActive}
-            
+
             aria-label={vertical ? FULL[value] : undefined}
             onClick={() => setChoice(value)}
             className={cn(
               'flex items-center justify-center rounded-full transition-colors',
-              
-              
+
               vertical ? 'size-11' : 'min-h-8 px-2.5 py-1 text-xs font-medium',
               isActive
                 ? 'bg-surface text-ink shadow-[var(--shadow-1)]'
@@ -72,9 +66,7 @@ export function ThemeSwitch({
             {vertical ? <Icon aria-hidden="true" className="size-4" /> : SHORT[value]}
           </button>
         );
-        
-        
-        
+
         return vertical ? (
           button
         ) : (

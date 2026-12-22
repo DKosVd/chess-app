@@ -31,9 +31,6 @@ import { useGameReviewScreen } from '@/features/game-review/hooks/use-game-revie
 import { EvalBarVertical } from '@/features/analysis/components/eval-bar';
 import { STR } from '@/ui/strings';
 
-
-
-
 function restoredAnalysis(
   game: ReviewGame,
 ): { analysis: ReviewAnalysis; depth: AnalysisDepth | null } | null {
@@ -44,7 +41,6 @@ function restoredAnalysis(
   return { analysis, depth };
 }
 
-
 function GameReviewSession({
   game,
   imp,
@@ -53,16 +49,15 @@ function GameReviewSession({
 }: {
   game: ReviewGame;
   imp: GameReviewImport;
-  
+
   autoStartDepth: AnalysisDepth | null;
-  
+
   saved: SavedAnalysis;
 }) {
   const screen = useGameReviewScreen(
     game,
     autoStartDepth,
-    
-    
+
     saved.status === 'ready' ? restoredAnalysis(game) : null,
   );
   const save = useGameAnalysisSave(game, screen.run);
@@ -73,27 +68,24 @@ function GameReviewSession({
   return (
     <>
       <BoardLayout
-        
         back={
           <TaskBack
             exit={{ label: STR.gameReview.backToList, onExit: () => navigate(ROUTES.gameReview) }}
           />
         }
-        
+
         header={<h1 className="sr-only">{STR.gameReview.title}</h1>}
-        
-        
+
         turn={null}
         flip={view.flip}
         board={
-          
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-[auto_minmax(0,1fr)]">
             <div className="hidden w-2.5 lg:col-start-1 lg:row-start-1 lg:block">
               {run.analysis ? (
                 <EvalBarVertical
                   score={screen.score}
                   turn={view.turn}
-                  
+
                   orientation={view.orientation}
                   className="h-full"
                 />
@@ -106,7 +98,7 @@ function GameReviewSession({
                 orientation={view.orientation}
                 look={view.look}
                 showNotation={view.showNotation}
-                
+
                 pieceBadge={
                   view.lastMove && screen.label
                     ? {
@@ -131,17 +123,14 @@ function GameReviewSession({
         }
         panel={
           <>
-            
             {imp.savedId === null ? (
               <PartyRow loaded={open} meta={imp.meta} onOpen={imp.openSetup} />
             ) : null}
 
-            
             <SavedAnalysisNote saved={saved} />
 
             {open ? (
               <>
-                
                 {imp.notices.length > 0 ? (
                   <div className="flex flex-col gap-1">
                     {imp.notices.map((notice) => (
@@ -152,11 +141,10 @@ function GameReviewSession({
                   </div>
                 ) : null}
 
-                
                 <ReviewRunBlock run={run} onAnalyze={screen.openModal} onRetry={run.retry} />
-                
+
                 <SaveNote status={save.status} onRetry={save.retry} />
-                
+
                 <MoveHint hint={screen.hint} score={screen.scoreText} label={screen.label} />
                 <GameSummary
                   accuracy={run.analysis?.accuracy ?? null}
@@ -191,7 +179,6 @@ function GameReviewSession({
         }
       />
 
-      
       <DepthPickerModal
         open={screen.modalOpen}
         depth={screen.depth}
@@ -206,11 +193,9 @@ function GameReviewSession({
   );
 }
 
-
 export function GameReviewAnalysisPage() {
   const imp = useGameReviewImport();
-  
-  
+
   const saved = useSavedAnalysis(imp.savedId, imp.load);
   const game = imp.game ?? EMPTY_REVIEW_GAME;
 
@@ -225,7 +210,7 @@ export function GameReviewAnalysisPage() {
           saved={saved}
         />
       </div>
-      
+
       <GameReviewSetupDialog
         open={imp.setupOpen}
         value={imp.pgnText}

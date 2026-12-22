@@ -1,6 +1,5 @@
 import { SEED_USERS, type MockUser } from '@/mocks/data/users';
 
-
 export type PersonaId = 'free' | 'lite' | 'pro';
 
 export interface Persona {

@@ -1,6 +1,5 @@
 import { request } from '@/lib/api';
 
-
 export const PROGRESS_CATEGORIES = [
   'TACTICS',
   'CALCULATION',
@@ -9,12 +8,9 @@ export const PROGRESS_CATEGORIES = [
   'ENDGAME',
 ] as const;
 
-
 export type ProgressCategory = (typeof PROGRESS_CATEGORIES)[number];
 
-
 export interface DailyRatingChange {
-  
   date: string;
   ratingBefore: number;
   ratingAfter: number;
@@ -22,12 +18,10 @@ export interface DailyRatingChange {
   ratedPositions: number;
 }
 
-
 export interface CategoryRatingHistory {
   category: string;
   history: DailyRatingChange[];
 }
-
 
 export interface ThemeRatingHistory {
   themeId: string;
@@ -35,7 +29,6 @@ export interface ThemeRatingHistory {
   themeName: string;
   history: DailyRatingChange[];
 }
-
 
 export interface LearningQueueItem {
   positionId: string;
@@ -46,7 +39,6 @@ export interface LearningQueueItem {
   hintsUsed: number;
 }
 
-
 export interface ProgressSnapshot {
   trainingDays30: number;
   positions30: number;
@@ -54,16 +46,16 @@ export interface ProgressSnapshot {
   trainingRating: number;
   ratedPositionsCount: number;
   masteredCount: number;
-  
+
   readyCount: number;
   scheduledCount: number;
-  
+
   learningQueue: LearningQueueItem[];
-  
+
   history: DailyRatingChange[];
-  
+
   categories?: CategoryRatingHistory[];
-  
+
   themes?: ThemeRatingHistory[];
 }
 

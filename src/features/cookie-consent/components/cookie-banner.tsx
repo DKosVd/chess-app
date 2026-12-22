@@ -7,7 +7,6 @@ import { STR } from '@/ui/strings';
 const BANNER_LINK =
   'text-accent-text underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none';
 
-
 export function CookieBanner() {
   const { visible, choice, decide, close } = useCookieConsent();
   if (!visible) return null;
@@ -16,7 +15,7 @@ export function CookieBanner() {
     <section
       aria-label={STR.cookieConsent.title}
       data-cookie-banner
-      
+
       className="fixed inset-x-0 bottom-20 z-40 px-4 lg:bottom-6"
     >
       <div className="mx-auto flex max-w-3xl flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-[var(--shadow-2)] sm:p-5">
@@ -46,7 +45,7 @@ export function CookieBanner() {
           >
             {STR.cookieConsent.decline}
           </Button>
-          
+
           {choice ? (
             <Button size="sm" variant="ghost" className="hit-target" onClick={close}>
               {STR.cookieConsent.close}

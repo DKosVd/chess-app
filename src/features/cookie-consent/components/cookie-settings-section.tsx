@@ -4,7 +4,6 @@ import { SettingRow, SettingSection } from '@/features/board-prefs/components/se
 import { useCookieConsent } from '@/features/cookie-consent/hooks/use-cookie-consent';
 import { STR } from '@/ui/strings';
 
-
 export function CookieSettingsSection() {
   const { choice, decide } = useCookieConsent();
   const stateLabel =

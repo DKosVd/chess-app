@@ -3,12 +3,10 @@ import { LegalTextLink } from '@/features/legal/components/legal-text-link';
 import type { LegalDocId } from '@/features/legal/constants';
 import { legalSentence } from '@/features/legal/utils/legal-sentence';
 
-
 export interface ConsentLink {
   id: LegalDocId;
   text: string;
 }
-
 
 export function ConsentSentence({
   template,

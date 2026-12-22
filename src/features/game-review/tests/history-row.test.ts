@@ -6,8 +6,6 @@ import {
 } from '@/features/game-review/utils/history-row';
 import { STR } from '@/ui/strings';
 
-
-
 describe('Подпись строки истории', () => {
   it('согласует число полуходов с существительным', () => {
     expect(historyMovesLabel(1)).toBe('1 полуход');
@@ -17,13 +15,10 @@ describe('Подпись строки истории', () => {
   });
 
   it('показывает местную дату и время разбора', () => {
-    
     const moment = new Date(2026, 9, 24, 18, 5);
 
-    
     const label = historyDateLabel(moment.toISOString());
 
-    
     expect(label).toBe(`24 ${STR.date.months[9]}, 18:05`);
   });
 

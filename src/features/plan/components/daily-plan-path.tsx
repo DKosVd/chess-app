@@ -16,12 +16,10 @@ import {
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 const KNIGHT_ART = [
   { dark: '/home/knight-keyboard.png', light: '/home/knight-keyboard-light.png' },
   { dark: '/home/knight-thinking.png', light: '/home/knight-thinking-light.png' },
 ] as const;
-
 
 function CategorySign({ section }: { section: PlanPathSection }) {
   const { planned } = blockCounts(section.block);
@@ -54,7 +52,6 @@ function CategorySign({ section }: { section: PlanPathSection }) {
   );
 }
 
-
 const TILE_TONES = {
   open: {
     from: 'var(--surface-3)',
@@ -73,7 +70,6 @@ const TILE_TONES = {
   },
 } as const satisfies Record<string, { from: string; to: string; text: string }>;
 
-
 function TileFace({
   tone,
   children,
@@ -88,7 +84,7 @@ function TileFace({
     <Slab
       from={colors.from}
       to={colors.to}
-      
+
       className={cn(
         colors.text,
         'transition-[filter,transform] hover:brightness-110 active:translate-y-[2px]',
@@ -100,10 +96,7 @@ function TileFace({
   );
 }
 
-
 function PlanPathNode({ node, started }: { node: PlanPathPositionedNode; started: boolean }) {
-  
-  
   const currentStatus = started ? STR.home.planContinue : STR.home.planStart;
   const status = node.done
     ? STR.home.planPathDone
@@ -154,7 +147,6 @@ function PlanPathNode({ node, started }: { node: PlanPathPositionedNode; started
   );
 }
 
-
 function PlanPathFlag({ point }: { point: { x: number; y: number } }) {
   return (
     <div
@@ -170,7 +162,6 @@ function PlanPathFlag({ point }: { point: { x: number; y: number } }) {
   );
 }
 
-
 function PlanPathKnight({
   point,
   artIndex,
@@ -181,8 +172,7 @@ function PlanPathKnight({
   current: PlanPathPositionedNode | null;
 }) {
   const art = KNIGHT_ART[artIndex % KNIGHT_ART.length]!;
-  
-  
+
   const src = useResolvedTheme() === 'light' ? art.light : art.dark;
 
   return (
@@ -193,13 +183,13 @@ function PlanPathKnight({
       style={{ left: `${point.x}%`, top: point.y + 30 }}
     >
       <img src={src} alt="" draggable={false} className="block w-full select-none" />
-      
+
       {current ? (
         <Link
           href={planTaskHref(current.position.id)}
           className={cn(
             'pointer-events-auto absolute top-full mt-1 flex items-center gap-1.5 rounded-full bg-accent-soft px-4 py-2 text-[15px] leading-4 font-semibold whitespace-nowrap text-accent-text transition-[filter] hover:brightness-110 focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none',
-            
+
             point.x > 70 ? 'right-0' : 'left-1/2 -translate-x-1/2',
           )}
         >
@@ -210,7 +200,6 @@ function PlanPathKnight({
     </div>
   );
 }
-
 
 export function DailyPlanPath({
   blocks,
@@ -233,7 +222,6 @@ export function DailyPlanPath({
       className="@container relative"
       style={{ height: layout.height }}
     >
-      
       {progressSegments.length > 0 ? (
         <svg
           aria-hidden="true"

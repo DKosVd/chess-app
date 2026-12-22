@@ -9,7 +9,6 @@ import { useShopPage } from '@/features/gamification/hooks/use-shop-page';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 export function ShopPage() {
   const {
     query,

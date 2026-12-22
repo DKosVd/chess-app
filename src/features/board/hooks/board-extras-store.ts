@@ -1,26 +1,20 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 
-
-
 import type { MoveNotation } from '@/features/board/utils/move-notation';
 import { DEFAULT_MOVE_LIST_VIEW, type MoveListView } from '@/features/board/utils/move-list-view';
 
-
 export const BOARD_EXTRAS_KEY = 'ctp.boardExtras.v1';
 
-
 export interface BoardExtras {
-  
   drawing: boolean;
-  
+
   annotations: boolean;
-  
+
   notation: MoveNotation;
-  
+
   listView: MoveListView;
 }
-
 
 const DEFAULTS: BoardExtras = {
   drawing: true,
@@ -29,7 +23,6 @@ const DEFAULTS: BoardExtras = {
   listView: DEFAULT_MOVE_LIST_VIEW,
 };
 
-
 function storage(): Storage | null {
   try {
     return typeof localStorage === 'undefined' ? null : localStorage;
@@ -37,7 +30,6 @@ function storage(): Storage | null {
     return null;
   }
 }
-
 
 export function sanitizeBoardExtras(raw: unknown): BoardExtras {
   if (typeof raw !== 'string' || raw === '') return DEFAULTS;
@@ -57,27 +49,23 @@ export function sanitizeBoardExtras(raw: unknown): BoardExtras {
     listView?: unknown;
   };
   return {
-    
-    
     drawing: value.drawing !== false,
     annotations: value.annotations !== false,
-    
+
     notation: value.notation === 'long' ? 'long' : 'short',
-    
+
     listView: value.listView === 'inline' ? 'inline' : DEFAULT_MOVE_LIST_VIEW,
   };
 }
-
 
 export function readStoredBoardExtras(): BoardExtras {
   return sanitizeBoardExtras(storage()?.getItem(BOARD_EXTRAS_KEY) ?? null);
 }
 
-
 export function writeStoredBoardExtras(extras: BoardExtras): void {
   const store = storage();
   if (!store) return;
-  
+
   const stored: Partial<BoardExtras> = {};
   if (!extras.drawing) stored.drawing = false;
   if (!extras.annotations) stored.annotations = false;
@@ -87,9 +75,7 @@ export function writeStoredBoardExtras(extras: BoardExtras): void {
   try {
     if (Object.keys(stored).length === 0) store.removeItem(BOARD_EXTRAS_KEY);
     else store.setItem(BOARD_EXTRAS_KEY, JSON.stringify(stored));
-  } catch {
-    
-  }
+  } catch {}
 }
 
 interface BoardExtrasState extends BoardExtras {
@@ -102,8 +88,6 @@ interface BoardExtrasState extends BoardExtras {
 export const useBoardExtrasStore = create<BoardExtrasState>()(
   devtools(
     (set, get) => ({
-      
-      
       ...readStoredBoardExtras(),
       setDrawing: (drawing) => {
         const { annotations, notation, listView } = get();
@@ -130,12 +114,10 @@ export const useBoardExtrasStore = create<BoardExtrasState>()(
   ),
 );
 
-
 function syncFromStorage(event: StorageEvent): void {
   if (event.key !== null && event.key !== BOARD_EXTRAS_KEY) return;
   useBoardExtrasStore.setState(readStoredBoardExtras());
 }
-
 
 const WIRED_ON_WINDOW = '__ctpBoardExtrasWired';
 
@@ -146,26 +128,21 @@ if (typeof window !== 'undefined' && !(window as ExtrasWindow)[WIRED_ON_WINDOW])
   window.addEventListener('storage', syncFromStorage);
 }
 
-
 export function useBoardDrawing(): boolean {
   return useBoardExtrasStore((state) => state.drawing);
 }
-
 
 export function useMoveAnnotations(): boolean {
   return useBoardExtrasStore((state) => state.annotations);
 }
 
-
 export function useMoveNotation(): MoveNotation {
   return useBoardExtrasStore((state) => state.notation);
 }
 
-
 export function useMoveListView(): MoveListView {
   return useBoardExtrasStore((state) => state.listView);
 }
-
 
 export function useBoardExtras() {
   const drawing = useBoardExtrasStore((state) => state.drawing);

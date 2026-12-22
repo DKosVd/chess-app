@@ -4,26 +4,23 @@ import { Button } from '@/components/ui/button';
 import { TASK_ACTIONS } from '@/features/task-actions/constants';
 import { cn } from '@/lib/cn';
 
-
 export interface TaskActionsProps {
-  
   onSkip?: () => void;
-  
+
   onReveal?: () => void;
-  
+
   onFinish?: () => void;
-  
+
   disabled?: boolean;
-  
+
   skipLoading?: boolean;
-  
+
   beforeReveal?: ReactNode;
-  
+
   stretch?: boolean;
-  
+
   tone?: 'default' | 'hero';
 }
-
 
 export function TaskActions({
   onSkip,
@@ -36,10 +33,10 @@ export function TaskActions({
   tone = 'default',
 }: TaskActionsProps) {
   if (!onSkip && !onReveal && !onFinish && !beforeReveal) return null;
-  
+
   const share = stretch ? 'min-w-0 flex-1' : undefined;
   const hero = tone === 'hero';
-  
+
   const heroPill = 'rounded-full border-transparent hover:brightness-110';
 
   return (
@@ -86,7 +83,6 @@ export function TaskActions({
           aria-busy={skipLoading || undefined}
           onClick={onSkip}
         >
-          
           {skipLoading ? (
             <CircleNotch aria-hidden="true" className="motion-safe:animate-spin" />
           ) : (

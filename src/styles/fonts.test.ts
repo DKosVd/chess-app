@@ -1,7 +1,6 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-
 const CSS = readFileSync(new URL('./fonts.css', import.meta.url), 'utf8');
 const PUBLIC_DIR = new URL('../../public/', import.meta.url);
 

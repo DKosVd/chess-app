@@ -21,14 +21,13 @@ import {
   type VerdictSource,
 } from '@/features/drills/utils/verdict';
 
-
 export interface DrillAnswer {
   correct: boolean;
   score?: number;
   picked?: EvalCategoryId;
-  
+
   playedUci?: string | null;
-  
+
   verdictSource?: VerdictSource;
 }
 
@@ -39,22 +38,21 @@ export interface DrillSolver {
   makeDrop: (from: string, to: string, pieceType: string) => boolean;
   selectSquare: (square: string, pieceType: string | null) => void;
   answer: DrillAnswer | null;
-  
+
   playedUci: string | null;
-  
+
   playedLossCp: number | null;
-  
+
   verdictPending: boolean;
-  
+
   isMoveKind: boolean;
-  
+
   candidates: readonly DrillTopMove[] | null;
-  
+
   sideToMove: Side;
-  
+
   pickCategory: (id: EvalCategoryId) => void;
 }
-
 
 function expectedUcis(item: DrillItem): Set<string> {
   const fen = item.fen ?? '';
@@ -72,13 +70,12 @@ function expectedUcis(item: DrillItem): Set<string> {
   return ucis;
 }
 
-
 export function useDrillSolver(
   item: DrillItem,
   onAnswer: (answer: DrillAnswer) => void,
 ): DrillSolver {
   const isMoveKind = MOVE_DRILL_KINDS.includes(item.kind);
-  
+
   const wantsCandidates = item.kind === 'INTUITION';
   const game = useChessGame(item.fen ?? '');
   const [answer, setAnswer] = useState<DrillAnswer | null>(null);
@@ -86,14 +83,12 @@ export function useDrillSolver(
   const [playedLossCp, setPlayedLossCp] = useState<number | null>(null);
   const [verdictPending, setVerdictPending] = useState(false);
   const [candidates, setCandidates] = useState<readonly DrillTopMove[] | null>(null);
-  
+
   const answeringRef = useRef(false);
 
-  
   const sideToMove: Side = item.colorToMove ?? turnOf(item.fen ?? '');
   const cardFen = item.fen ?? '';
 
-  
   const expected = useMemo(() => expectedUcis(item), [item]);
   const expectedCategory = useMemo(() => evalCategoryOf(item.evaluation ?? 0), [item.evaluation]);
 
@@ -108,7 +103,6 @@ export function useDrillSolver(
       answeringRef.current = true;
       setPlayedUci(uci);
 
-      
       const engineJudged = item.kind === 'INTUITION';
       const matchesReference = expected.has(uci);
       if (matchesReference && !engineJudged) {
@@ -119,9 +113,6 @@ export function useDrillSolver(
         setVerdictPending(true);
       }
 
-      
-      
-      
       void (async () => {
         const [root, after] = await Promise.all([
           evaluatePosition(cardFen, VERDICT_POLICY, VERDICT_BUDGET_MS),
@@ -132,10 +123,7 @@ export function useDrillSolver(
             ? null
             : lossVsRootCp(scoreToCp(root.score), evalAfterMoveCp(after));
         setPlayedLossCp(lossCp);
-        
-        
-        
-        
+
         if (wantsCandidates) {
           void (async () => {
             const lines = await evaluatePosition(cardFen, CANDIDATES_POLICY, CANDIDATES_BUDGET_MS);
@@ -148,12 +136,11 @@ export function useDrillSolver(
                 const san = uciToSan(cardFen, uci);
                 return san ? [{ san, uci, evaluation: cp }] : [];
               });
-            
+
             if (list.length > 0) setCandidates(list);
           })();
         }
-        
-        
+
         if (matchesReference && !engineJudged) return;
 
         const verdict = engineJudged
@@ -185,8 +172,6 @@ export function useDrillSolver(
       answeringRef.current = true;
       setVerdictPending(true);
 
-      
-      
       void (async () => {
         const evaluation = await evaluatePosition(cardFen, VERDICT_POLICY, VERDICT_BUDGET_MS);
         const engineCp = evaluation ? scoreToCp(evaluation.score) : null;
@@ -213,10 +198,6 @@ export function useDrillSolver(
 
   const input = useBoardInput({ fen: game.fen, onMove: handleMove });
 
-  
-  
-  
-  
   useEffect(() => {
     if (!isEngineSupported() || !cardFen) return;
     void evaluatePosition(cardFen, VERDICT_POLICY, VERDICT_BUDGET_MS);

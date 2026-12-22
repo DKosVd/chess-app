@@ -6,11 +6,7 @@ import { canAccess, limitOf } from '@/features/access/utils/access';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
 
-
-
-
 export const COMPARISON_TIERS: readonly Tier[] = ['FREE', 'LITE', 'PRO'];
-
 
 export const COMPARISON_FEATURES = [
   'training',
@@ -21,35 +17,28 @@ export const COMPARISON_FEATURES = [
   'playground',
 ] as const satisfies readonly AccessFeature[];
 
-
 export type ComparisonFeature = (typeof COMPARISON_FEATURES)[number];
 
-
 export type PlanCell = 'yes' | 'limits' | 'no';
-
 
 const FEATURE_LIMITS: Partial<Record<AccessFeature, readonly AccessLimit[]>> = {
   catalog: ['catalogIdeas', 'catalogGames'],
 };
-
 
 export function planCell(tier: Tier, feature: AccessFeature): PlanCell {
   if (!canAccess(tier, feature)) return 'no';
   return isLimited(tier, feature) ? 'limits' : 'yes';
 }
 
-
 function isLimited(tier: Tier, feature: AccessFeature): boolean {
   return (FEATURE_LIMITS[feature] ?? []).some((limit) => Number.isFinite(limitOf(tier, limit)));
 }
-
 
 export interface PlanComparisonRow {
   feature: ComparisonFeature;
   label: string;
   cells: Record<Tier, PlanCell>;
 }
-
 
 export function planComparison(): PlanComparisonRow[] {
   return COMPARISON_FEATURES.map((feature) => ({
@@ -63,9 +52,7 @@ export function planComparison(): PlanComparisonRow[] {
   }));
 }
 
-
 export const PLAN_COMPARISON: readonly PlanComparisonRow[] = planComparison();
-
 
 export function planLimitsNote(): string | null {
   const limits = Object.keys(LIMITS) as AccessLimit[];
@@ -77,9 +64,7 @@ export function planLimitsNote(): string | null {
   return `${STR.billing.limitsNote} ${parts.join(', ')}.`;
 }
 
-
 export const PLAN_LIMITS_NOTE: string | null = planLimitsNote();
-
 
 export function planConditions(trialDays: number): string[] {
   return [
@@ -89,6 +74,5 @@ export function planConditions(trialDays: number): string[] {
     STR.billing.conditions.confirmStep,
   ];
 }
-
 
 export const PLAN_CONDITIONS: readonly string[] = planConditions(BILLING_TRIAL_DAYS);

@@ -6,7 +6,6 @@ import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 export function PlanSoftGate() {
   return (
     <Card className="flex flex-col" data-plan-soft-gate>

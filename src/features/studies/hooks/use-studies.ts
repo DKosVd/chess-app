@@ -15,33 +15,27 @@ import {
   studyRemovedMembersQueryOptions,
 } from '../api/queries';
 
-
 export function useStudiesList(scope: 'owned' | 'shared', page: number) {
   const { user } = useAuth();
   return useQuery(studiesListQueryOptions(user?.id, scope, page));
 }
-
 
 export function useStudy(id: string | undefined) {
   const { user } = useAuth();
   return useQuery(studyDetailQueryOptions(id, user?.id));
 }
 
-
 export function useStudyMembers(id: string | undefined, enabled: boolean) {
   return useQuery(studyMembersQueryOptions(id, enabled));
 }
-
 
 export function useStudyRemovedMembers(id: string | undefined, enabled: boolean) {
   return useQuery(studyRemovedMembersQueryOptions(id, enabled));
 }
 
-
 export function useStudyPgn(id: string | undefined, enabled = true) {
   return useQuery(studyPgnQueryOptions(id, enabled));
 }
-
 
 export function useJoinStudy(token: string | undefined) {
   return useQuery({
@@ -53,7 +47,6 @@ export function useJoinStudy(token: string | undefined) {
     gcTime: 0,
   });
 }
-
 
 export function useStudyPgnActions(id: string | undefined) {
   const [, navigate] = useLocation();
@@ -81,7 +74,6 @@ export function useStudyPgnActions(id: string | undefined) {
   };
 }
 
-
 export function useCreateStudy() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -91,7 +83,6 @@ export function useCreateStudy() {
     },
   });
 }
-
 
 export function useStudyEditor(id: string | undefined) {
   const queryClient = useQueryClient();
@@ -122,7 +113,6 @@ export function useStudyEditor(id: string | undefined) {
   return { update, replacePgn, remove };
 }
 
-
 export function useStudyShare(id: string | undefined) {
   const queryClient = useQueryClient();
 
@@ -143,7 +133,6 @@ export function useStudyShare(id: string | undefined) {
   return { create, revoke };
 }
 
-
 export function useRemoveStudyMember(id: string | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -156,7 +145,6 @@ export function useRemoveStudyMember(id: string | undefined) {
   });
 }
 
-
 export function useRestoreStudyMember(id: string | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -168,7 +156,6 @@ export function useRestoreStudyMember(id: string | undefined) {
     },
   });
 }
-
 
 export function useAfterStudyDelete() {
   const [, navigate] = useLocation();

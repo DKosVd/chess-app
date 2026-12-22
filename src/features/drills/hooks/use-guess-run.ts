@@ -38,13 +38,11 @@ import {
 import { GUESS_ANALYZE_BUDGET_MS, GUESS_BEAT_MS } from '@/features/drills/constants';
 import { guessSide } from '@/features/drills/utils/guess-side';
 
-
 function beat(): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, GUESS_BEAT_MS));
 }
 
 export type GuessStatus = 'ready' | 'analyzing' | 'showing' | 'finished' | 'unsupported' | 'empty';
-
 
 export interface GuessMove {
   san: string;
@@ -54,66 +52,64 @@ export interface GuessMove {
 
 export interface GuessRun {
   fen: string;
-  
+
   playerColor: 'w' | 'b';
   squareStyles: Record<string, CSSProperties>;
   makeDrop: (from: string, to: string, pieceType: string) => boolean;
   selectSquare: (square: string, pieceType: string | null) => void;
   counters: GuessCounters;
-  
+
   records: GuessMoveRecord[];
-  
+
   lastMove: GuessMoveRecord | null;
-  
+
   estimate: GuessRatingEstimate | null;
-  
+
   completed: boolean;
-  
+
   startFen: string;
-  
+
   prefix?: SolutionPrefix;
-  
+
   notes: ReadonlyMap<string, SolutionNote> | undefined;
   moves: GuessMove[];
-  
+
   totalMoves: number;
-  
+
   moveNumber: number;
   status: GuessStatus;
-  
+
   failed: boolean;
-  
+
   finish: () => void;
 }
-
 
 function normalizeStartPly(value: number | null | undefined): number {
   if (value == null || !Number.isFinite(value)) return 0;
   return Math.max(0, Math.floor(value));
 }
 
-
 export function useGuessRun(
   item: DrillItem,
   onFinish: (counters: GuessCounters) => void,
-  
+
   filter: { player?: string | null; color?: DrillColor | null; fen?: string | null } = {},
 ): GuessRun {
   const plies = useMemo(() => buildGuessLine(item.pgn ?? ''), [item.pgn]);
-  
+
   const playerColor: 'w' | 'b' = useMemo(
     () => guessSide(item, filter),
-    
+
     [item, filter.player, filter.color],
   );
-  
+
   const startPly = useMemo(() => {
     const fromFen = filter.fen ? startPlyOfFen(plies, filter.fen) : null;
     return fromFen ?? normalizeStartPly(item.startPly);
   }, [plies, filter.fen, item.startPly]);
-  
+
   const prefix = useMemo(() => prefixOf(plies, startPly), [plies, startPly]);
-  
+
   const notes = useMemo(() => {
     const line = solutionFromPgn(item.pgn ?? '');
     return line ? lineNotes(line) : undefined;
@@ -131,30 +127,27 @@ export function useGuessRun(
     if (!isEngineSupported()) return 'unsupported';
     return totalMoves === 0 ? 'empty' : 'ready';
   });
-  
+
   const [completed, setCompleted] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  
   const cacheRef = useRef(new Map<string, Promise<EngineEval>>());
-  
-  
+
   const queueRef = useRef<Promise<unknown>>(Promise.resolve());
   const runIdRef = useRef(0);
-  
+
   const finishRequestedRef = useRef(false);
-  
+
   const pendingRef = useRef(0);
   const finishRef = useRef(onFinish);
   useEffect(() => {
     finishRef.current = onFinish;
   }, [onFinish]);
-  
-  
+
   const sentRef = useRef(false);
   useEffect(() => {
     if (status !== 'finished') return;
-    
+
     finishRequestedRef.current = false;
     if (sentRef.current) return;
     sentRef.current = true;
@@ -173,12 +166,11 @@ export function useGuessRun(
           multiPv: GUESS_POLICY.multiPv,
           options: { Hash: GUESS_POLICY.hashMb },
         });
-        
+
         const budget = window.setTimeout(() => handle.cancel(), GUESS_ANALYZE_BUDGET_MS);
         return handle.promise.finally(() => window.clearTimeout(budget));
       })
       .catch((error: unknown) => {
-        
         cache.delete(fen);
         throw error;
       });
@@ -187,14 +179,11 @@ export function useGuessRun(
     return promise;
   }, []);
 
-  
   const currentPlyIndex = userPlies[moveIndex];
   const currentFen = game.fen;
   useEffect(() => {
     if (status !== 'ready' || currentPlyIndex === undefined) return;
-    analyze(currentFen).catch(() => {
-      
-    });
+    analyze(currentFen).catch(() => {});
   }, [analyze, currentFen, currentPlyIndex, status]);
 
   const classify = useCallback(
@@ -210,7 +199,6 @@ export function useGuessRun(
       pendingRef.current += 1;
 
       try {
-        
         const root = await analyze(beforeFen);
         const rootCp = root.score ? scoreToCp(root.score) : null;
         const bestUci = root.pv[0] ?? null;
@@ -220,19 +208,13 @@ export function useGuessRun(
         const same = playedUci === ply.uci;
         const matchesBest = bestUci !== null && playedUci === bestUci;
         const playerMatchesBest = bestUci !== null && ply.uci === bestUci;
-        
-        
-        
-        
-        
-        
+
         const playerAnalysis: Promise<EngineEval | null> = same
           ? Promise.resolve<EngineEval | null>(afterPlayer)
           : reply
             ? analyze(reply.fen)
             : Promise.resolve(null);
 
-        
         const partial =
           !root.complete ||
           !afterPlayer.complete ||
@@ -241,25 +223,17 @@ export function useGuessRun(
         const userCp = evalAfterMoveCp(afterPlayer);
         const result = {
           same,
-          
+
           yourGood: matchesBest ? true : isGoodMove(rootCp, userCp),
-          
+
           playerGood: null,
         };
 
-        
-        
-        
-        
-        
-        
-        
         if (!same || reply) setStatus('showing');
         if (!same) {
           await beat();
           if (runIdRef.current !== runId) return;
-          
-          
+
           game.revert();
           await beat();
           if (runIdRef.current !== runId) return;
@@ -271,7 +245,6 @@ export function useGuessRun(
           game.play(reply.uci);
         }
 
-        
         const record: GuessMoveRecord = {
           moveNumber: Math.floor(plyIndex / 2) + 1,
           userUci: playedUci,
@@ -284,8 +257,7 @@ export function useGuessRun(
           good: result.yourGood,
           rootCp,
           userCp,
-          
-          
+
           beforeFen,
           linePgn:
             plies.length > 0
@@ -294,24 +266,18 @@ export function useGuessRun(
                   plies.slice(0, plyIndex).map((item) => item.san),
                 )
               : '',
-          
+
           playerCp: null,
           partial,
           playerPartial: false,
         };
 
-        
-        
         setCounters((previous) => nextCounters(previous, result));
         setRecords((previous) => [...previous, record]);
         setFailed(false);
 
-        
-        
-        
         void playerAnalysis
           .then((afterGame) => {
-            
             if (!afterGame) return;
             const playerCp = evalAfterMoveCp(afterGame);
             const playerPartial = !afterGame.complete || afterGame.depth < GUESS_DEPTH;
@@ -323,21 +289,16 @@ export function useGuessRun(
             );
             setCounters((previous) => addPlayerGood(previous, playerGood));
           })
-          .catch(() => {
-            
-          });
+          .catch(() => {});
 
         const nextIndex = moveIndex + 1;
-        
-        
+
         if (finishRequestedRef.current) {
           finishRequestedRef.current = false;
           setStatus('finished');
           return;
         }
         if (nextIndex >= totalMoves) {
-          
-          
           setCompleted(true);
           setStatus('finished');
         } else {
@@ -346,17 +307,13 @@ export function useGuessRun(
         }
       } catch (error: unknown) {
         if (runIdRef.current !== runId) return;
-        
-        
-        
-        
+
         game.revert();
         if (error instanceof EngineUnsupportedError) {
           setStatus('unsupported');
           return;
         }
-        
-        
+
         if (finishRequestedRef.current) {
           finishRequestedRef.current = false;
           setStatus('finished');
@@ -366,9 +323,7 @@ export function useGuessRun(
         setStatus('ready');
       } finally {
         pendingRef.current -= 1;
-        
-        
-        
+
         if (pendingRef.current === 0 && finishRequestedRef.current) {
           finishRequestedRef.current = false;
           setStatus('finished');
@@ -381,26 +336,20 @@ export function useGuessRun(
   const handleMove = useCallback(
     (from: string, to: string, promotion?: string): boolean => {
       if (status !== 'ready') return false;
-      
-      
+
       if (finishRequestedRef.current) return false;
       const uci = `${from}${to}${promotion ?? ''}`;
       if (game.tryMove(uci) === null) return false;
 
-      
-      
-      
-      
       const beforeFen = game.currentFen();
       const played = game.play(uci);
       if (!played) return false;
       const afterPlayerFen = played.after;
       if (afterPlayerFen === beforeFen) {
-        
         setFailed(true);
         return false;
       }
-      
+
       void classify(beforeFen, uci, afterPlayerFen);
       return true;
     },
@@ -409,16 +358,14 @@ export function useGuessRun(
 
   const input = useBoardInput({ fen: game.fen, onMove: handleMove });
 
-  
   const playerElo =
     playerColor === 'w' ? (item.game?.whiteElo ?? null) : (item.game?.blackElo ?? null);
 
-  
   const finish = useCallback(() => {
     finishRequestedRef.current = true;
     if (pendingRef.current === 0) setStatus('finished');
   }, []);
-  
+
   const estimate = useMemo(
     () => (status === 'finished' && completed ? estimateGuessRating({ records, playerElo }) : null),
     [completed, playerElo, records, status],
@@ -432,10 +379,10 @@ export function useGuessRun(
     selectSquare: input.selectSquare,
     counters,
     records,
-    
+
     startFen: startFenOf(plies, startPly),
     prefix,
-    
+
     notes,
     moves: game.moveHistory.map((m) => ({
       san: m.san,

@@ -4,7 +4,6 @@ import { CLOSE_ACHIEVEMENT_RATIO } from '@/features/gamification/constants';
 
 export type AchievementFilter = 'all' | 'close' | 'unlocked';
 
-
 export function useAchievementFilter(items: Achievement[] | undefined) {
   const [filter, setFilter] = useState<AchievementFilter>('all');
 

@@ -4,7 +4,6 @@ import { STR } from '@/ui/strings';
 import { formatClock, timeControlLabel, type TimeControl } from '@/features/playground/utils/clock';
 import type { FightLeft } from '@/features/playground/hooks/use-fight-clock';
 
-
 export function FightClocks({
   control,
   left,
@@ -13,9 +12,9 @@ export function FightClocks({
 }: {
   control: TimeControl;
   left: FightLeft;
-  
+
   runningSide: Side | null;
-  
+
   playerSide: Side | null;
 }) {
   const rows: { key: Side; title: string }[] = [
@@ -42,15 +41,14 @@ export function FightClocks({
             >
               <span className="text-[14px] text-ink-2">
                 {row.title}
-                
+
                 {mine ? ` · ${STR.playground.clockYou}` : null}
               </span>
               <span
                 className={cn(
                   'figure tabular-nums',
                   active ? 'text-ink' : 'text-ink-2',
-                  
-                  
+
                   left[row.key] < 10_000 && active ? 'text-miss-text' : null,
                 )}
               >

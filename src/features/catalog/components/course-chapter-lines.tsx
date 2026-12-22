@@ -9,9 +9,6 @@ import { lineText } from '@/features/catalog/utils/course-line';
 import { splitLineTitle } from '@/features/catalog/utils/line-title';
 import { STR } from '@/ui/strings';
 
-
-
-
 function CourseChapterLine({
   courseId,
   chapterId,
@@ -29,21 +26,18 @@ function CourseChapterLine({
 
   return (
     <li>
-      
       <Link
         href={courseLineHref(courseId, chapterId, variation.id)}
         className={`flex items-center justify-between gap-3 rounded-md bg-surface px-3 py-2.5 shadow-[var(--shadow-1)] ${CARD_HOVER}`}
       >
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="text-sm font-medium text-ink">{title}</span>
-          
+
           <span className="line-clamp-2 font-mono text-[15px] text-ink-2">
             {subtitle ?? lineText(variation.pgn)}
           </span>
         </span>
         <span className="flex shrink-0 items-center gap-3">
-          
-          
           {kind === 'theoretic' ? (
             <Badge variant="neutral" size="sm">
               {STR.trainer.theoryBadge}
@@ -58,14 +52,14 @@ function CourseChapterLine({
               {STR.catalog.card.learned}
             </Badge>
           ) : null}
-          
+
           {trained ? (
             <Badge variant="success" size="sm">
               {STR.course.statusTrained}
               {progress ? ` · ${progress.trainedCount}` : ''}
             </Badge>
           ) : null}
-          
+
           <span className="flex items-center gap-1 text-[15px] font-medium text-accent-text">
             {STR.course.learn}
             <CaretRight aria-hidden="true" className="size-4" />
@@ -76,7 +70,6 @@ function CourseChapterLine({
   );
 }
 
-
 export function CourseChapterLines({
   courseId,
   chapterId,
@@ -86,12 +79,11 @@ export function CourseChapterLines({
   courseId: string;
   chapterId: string;
   variations: readonly CourseVariation[];
-  
+
   progress: Record<string, VariationProgress>;
 }) {
   return (
     <section className="flex flex-col gap-3">
-      
       <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-ink">
         {STR.course.linesLabel}
       </h2>

@@ -15,16 +15,11 @@ import { ForbiddenPage } from '@/pages/forbidden-page';
 import { NotFoundPage } from '@/pages/not-found-page';
 import { STR } from '@/ui/strings';
 
-
 export function App() {
-  
   const chrome = useAppChrome();
-  
+
   const sidebarNav = useAppSidebarNav();
   return (
-    
-    
-    
     <IconContext.Provider value={{ weight: ICON_WEIGHT }}>
       <AppShell
         chrome={chrome}
@@ -37,7 +32,7 @@ export function App() {
                 {() => <RouteAccess entry={entry} />}
               </Route>
             ))}
-            
+
             <Route path={ROUTES.forbidden}>{() => <ForbiddenPage />}</Route>
             <Route component={NotFoundPage} />
           </Switch>
@@ -47,17 +42,14 @@ export function App() {
   );
 }
 
-
 function RouteAccess({ entry }: { entry: AppRouteEntry }) {
   const access = useAccess();
   const page = <entry.Component />;
 
   if (entry.layout === 'guest') return <GuestOnly>{page}</GuestOnly>;
 
-  
   if (entry.layout === 'public') return page;
 
-  
   const title = entry.nav?.label ?? entry.title ?? STR.appName;
 
   if (access.status === 'loading') {
@@ -68,7 +60,6 @@ function RouteAccess({ entry }: { entry: AppRouteEntry }) {
     );
   }
 
-  
   if (access.status === 'error') {
     return (
       <RequireAuth>

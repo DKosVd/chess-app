@@ -2,9 +2,6 @@ import type { DailyPlan } from '@/api/daily-plan';
 import type { Position, SessionAttempt } from '@/api/session';
 import { DEMO_POSITIONS } from '@/mocks/data/positions';
 
-
-
-
 const PLAN_CATEGORIES = [
   { topic: 'Тактика', themeId: 'eb06fdc1-7c77-49bd-b71c-627ae3c7a2c1', themeCode: 'tactics' },
   {
@@ -25,7 +22,6 @@ const DAY_SIZE_PER_CATEGORY = 3;
 
 const WEAK_SPOT_CATEGORIES = ['TACTICS', 'ENDGAME'] as const;
 
-
 const CATEGORY_OF_THEME: Record<string, string> = {
   tactics: 'TACTICS',
   calculation: 'CALCULATION',
@@ -34,10 +30,8 @@ const CATEGORY_OF_THEME: Record<string, string> = {
   endgame: 'ENDGAME',
 };
 
-
 const RATING_START = 1482;
 const RATING_STEP = 8;
-
 
 function localDate(): string {
   const d = new Date();
@@ -47,13 +41,11 @@ function localDate(): string {
   return `${y}-${m}-${day}`;
 }
 
-
 function dailyCardId(categoryIndex: number, cardIndex: number): string {
   const category = categoryIndex + 1;
   const card = String(cardIndex + 1).padStart(2, '0');
   return `aaaaaaaa-bbbb-4ccc-8ddd-c${category}${card}00000000`;
 }
-
 
 function cardsOfCategory(categoryIndex: number): Position[] {
   return Array.from({ length: DAY_SIZE_PER_CATEGORY }, (_, cardIndex) => {
@@ -79,7 +71,7 @@ function seedPlan(): DailyPlan {
   const ids = blocks.flatMap((block) => block.positionIds);
   return {
     date: localDate(),
-    groupId: '02020202-0202-4202-8202-020202020202', 
+    groupId: '02020202-0202-4202-8202-020202020202',
     version: 1,
     source: 'BUDGET',
     timeBudget: 'M90_PLUS',
@@ -97,25 +89,22 @@ function seedPlan(): DailyPlan {
 
 const plans: Record<string, DailyPlan> = {};
 
-
 export function resetPlanState(): void {
   for (const key of Object.keys(plans)) delete plans[key];
 }
-
 
 export function getDailyPlan(userId: string): DailyPlan {
   plans[userId] ??= seedPlan();
   return structuredClone(plans[userId]);
 }
 
-
 export function recordPlanAttempt(userId: string, attempt: SessionAttempt): DailyPlan {
   const plan = (plans[userId] ??= seedPlan());
-  
+
   const block = (plan.blocks ?? []).find((candidate) =>
     (candidate.positionIds ?? []).includes(attempt.positionId),
   );
-  
+
   const first = block && !(block.completedPositionIds ?? []).includes(attempt.positionId);
   if (block && first) {
     block.completedPositionIds = [...(block.completedPositionIds ?? []), attempt.positionId];
@@ -127,11 +116,9 @@ export function recordPlanAttempt(userId: string, attempt: SessionAttempt): Dail
       : 0;
   }
   const clone = structuredClone(plan);
-  
-  
+
   const solved = attempt.result === 'SOLVED' || attempt.result === 'SOLVED_AFTER_ERROR';
-  
-  
+
   clone.xpGained = first && solved ? 10 : 0;
   if (clone.blocks && first && solved) {
     const before = RATING_START + (clone.done - 1) * RATING_STEP;

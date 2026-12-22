@@ -1,7 +1,5 @@
 import type { DrillGame, DrillItem } from '@/api/drills';
 
-
-
 const GAME_RUY: DrillGame = {
   white: 'Алехин, Александр',
   black: 'Капабланка, Хосе Рауль',
@@ -31,7 +29,6 @@ const GAME_QGD: DrillGame = {
   playedOn: '1985-10-15',
   url: 'https://lichess.org/broadcast/mock-kasparov-karpov',
 };
-
 
 const INTUITION_ITEMS: DrillItem[] = [
   {
@@ -63,9 +60,7 @@ const INTUITION_ITEMS: DrillItem[] = [
     topMove: { san: 'e4', evaluation: 0, uci: 'e2e4' },
     evaluation: 0,
   },
-  
-  
-  
+
   {
     id: 'd1000000-0000-4000-8000-000000000004',
     kind: 'INTUITION',
@@ -77,7 +72,6 @@ const INTUITION_ITEMS: DrillItem[] = [
     game: GAME_RUY,
   },
 ];
-
 
 const QUIET_ITEMS: DrillItem[] = [
   {
@@ -117,7 +111,6 @@ const QUIET_ITEMS: DrillItem[] = [
   },
 ];
 
-
 const EVAL_ITEMS: DrillItem[] = [
   {
     id: 'd3000000-0000-4000-8000-000000000001',
@@ -147,21 +140,16 @@ const EVAL_ITEMS: DrillItem[] = [
   },
 ];
 
-
 export const DEMO_GUESS_COMMENT =
   'Испанская партия: белые сразу берут центр и готовят слону выход на b5.';
 
-
 export const DEMO_GUESS_MARKUP = ' [%cal Gf1b5] [%csl Gb5]';
-
 
 export const DEMO_GUESS_REPLY_COMMENT =
   'Чёрные отвечают зеркально: пешка e5 готова поддержать прорыв d5.';
 export const DEMO_GUESS_REPLY_MARKUP = ' [%cal Gd7d5] [%csl Gd5]';
 
-
 const GUESS_RUY_PGN = `1. e4 {${DEMO_GUESS_COMMENT}${DEMO_GUESS_MARKUP}} e5 {${DEMO_GUESS_REPLY_COMMENT}${DEMO_GUESS_REPLY_MARKUP}} 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Na5 10. Bc2 c5`;
-
 
 const GUESS_ITEMS: DrillItem[] = [
   {
@@ -180,7 +168,7 @@ const GUESS_ITEMS: DrillItem[] = [
     startPly: 0,
     game: GAME_QGD,
   },
-  
+
   {
     id: 'd4000000-0000-4000-8000-000000000003',
     kind: 'GUESS',
@@ -189,7 +177,7 @@ const GUESS_ITEMS: DrillItem[] = [
     startPly: 8,
     game: GAME_RUY,
   },
-  
+
   {
     id: 'd4000000-0000-4000-8000-000000000004',
     kind: 'GUESS',

@@ -5,7 +5,6 @@ import { isPlanComplete } from '@/features/plan/utils/plan-complete';
 import { planCounts } from '@/features/plan/utils/plan-counts';
 import { useDailyPlan } from './use-daily-plan';
 
-
 export function useTasksPage() {
   const { user } = useAuth();
   const access = useAccess();

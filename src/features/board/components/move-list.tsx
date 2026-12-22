@@ -46,32 +46,26 @@ import {
 } from '@/features/board/utils/move-rows';
 import { scrollTopForItem } from '@/features/board/utils/move-list-scroll';
 
-
-
-
 export interface MoveListMenu {
-  
   canPromote: (nodeId: string) => boolean;
   onPromote: (nodeId: string) => void;
-  
+
   canPromoteLine?: (nodeId: string) => boolean;
   onPromoteLine?: (nodeId: string) => void;
-  
+
   onComment?: (nodeId: string) => void;
-  
+
   onEvaluate?: (nodeId: string) => void;
   onRemove: (nodeId: string) => void;
 }
 
-
 export interface MoveListEvaluationEditor {
-  
   editingId: string | null;
-  
+
   text: string;
-  
+
   glyph: PgnEvaluation | null;
-  
+
   error: string | null;
   onStart: (nodeId: string) => void;
   onTextChange: (text: string) => void;
@@ -80,9 +74,7 @@ export interface MoveListEvaluationEditor {
   onSubmit: () => void;
 }
 
-
 export interface MoveListCommentEditor {
-  
   editingId: string | null;
   draft: string;
   onStart: (nodeId: string) => void;
@@ -91,30 +83,23 @@ export interface MoveListCommentEditor {
   onSubmit: () => void;
 }
 
-
 export interface MoveListFocus {
-  
   nodeId: string | null;
 }
 
-
 export interface MoveListAnnotation {
-  
   text: string;
-  
+
   title: string;
-  
+
   className: string;
 }
 
-
 type RegisterItem = (nodeId: string, element: HTMLButtonElement | null) => void;
-
 
 function sanWithGlyph(token: MoveRowStep, notation: MoveNotation): string {
   return `${moveNotationText(token.san, token.uci, notation)}${token.glyph ?? ''}`;
 }
-
 
 function EvaluationMark({ evaluation }: { evaluation: PgnEvaluation }) {
   const label = evaluationLabel(evaluation);
@@ -126,7 +111,6 @@ function EvaluationMark({ evaluation }: { evaluation: PgnEvaluation }) {
   );
 }
 
-
 function EvalNumber({ evalCp }: { evalCp: number }) {
   const text = formatEvaluation(evalCp);
   const label = `${STR.evaluation.record}: ${text}`;
@@ -137,7 +121,6 @@ function EvalNumber({ evalCp }: { evalCp: number }) {
     </span>
   );
 }
-
 
 function QualityBadge({ quality }: { quality: MoveQualityBand }) {
   return (
@@ -153,23 +136,21 @@ function QualityBadge({ quality }: { quality: MoveQualityBand }) {
   );
 }
 
-
 interface StepProps {
   token: MoveRowStep;
-  
+
   quality: MoveQualityBand | null;
-  
+
   annotation?: MoveListAnnotation | null;
   isCurrent: boolean;
-  
+
   interactive: boolean;
-  
+
   hasMenu: boolean;
-  
+
   view: MoveListView;
   register: RegisterItem;
 }
-
 
 function StepContent({
   token,
@@ -177,13 +158,11 @@ function StepContent({
   annotation,
   view,
 }: Pick<StepProps, 'token' | 'quality' | 'annotation' | 'view'>) {
-  
   const showQuality = useMoveAnnotations();
-  
+
   const notation = useMoveNotation();
   const text = sanWithGlyph(token, notation);
 
-  
   const mark = annotation ? (
     <span
       title={annotation.title}
@@ -196,7 +175,6 @@ function StepContent({
 
   return (
     <>
-      
       <span className={view === 'inline' ? undefined : 'min-w-0 truncate'}>{text}</span>
       {token.evalCp !== undefined ? <EvalNumber evalCp={token.evalCp} /> : null}
       {token.evaluation ? <EvaluationMark evaluation={token.evaluation} /> : null}
@@ -205,7 +183,6 @@ function StepContent({
     </>
   );
 }
-
 
 function StepButton({
   token,
@@ -222,24 +199,18 @@ function StepButton({
     [register, token.nodeId],
   );
 
-  
   const notation = useMoveNotation();
 
   const className = cn(
     view === 'inline'
-      ? 
-        
-        'inline-flex items-center gap-1 rounded px-1 text-left font-mono text-[15px] transition-colors'
-      : 
-        'flex h-9 min-w-0 items-center gap-1 rounded px-1.5 text-left font-mono text-[15px] transition-colors',
-    
+      ? 'inline-flex items-center gap-1 rounded px-1 text-left font-mono text-[15px] transition-colors'
+      : 'flex h-9 min-w-0 items-center gap-1 rounded px-1.5 text-left font-mono text-[15px] transition-colors',
+
     token.depth > 0 ? 'text-ink-3' : 'text-ink',
-    
-    
+
     isCurrent ? 'bg-accent-soft' : 'hover:bg-surface-3',
   );
 
-  
   if (!interactive) {
     return (
       <span className={className} title={sanWithGlyph(token, notation)}>
@@ -251,15 +222,13 @@ function StepButton({
   return (
     <button
       ref={setRef}
-      
-      
+
       data-node-id={token.nodeId}
       type="button"
       aria-current={isCurrent ? 'step' : undefined}
-      
-      
+
       aria-haspopup={hasMenu ? 'menu' : undefined}
-      
+
       title={sanWithGlyph(token, notation)}
       className={className}
     >
@@ -268,20 +237,18 @@ function StepButton({
   );
 }
 
-
 interface RowProps {
   token: MoveRowStep;
   quality: MoveQualityBand | null;
-  
+
   annotation?: MoveListAnnotation | null;
   isCurrent: boolean;
   interactive: boolean;
   hasMenu: boolean;
-  
+
   view: MoveListView;
   register: RegisterItem;
 }
-
 
 export function isSameMoveRow(prev: RowProps, next: RowProps): boolean {
   return (
@@ -289,9 +256,6 @@ export function isSameMoveRow(prev: RowProps, next: RowProps): boolean {
     prev.token.san === next.token.san &&
     prev.token.ply === next.token.ply &&
     prev.token.depth === next.token.depth &&
-    
-    
-    
     prev.token.glyph === next.token.glyph &&
     prev.token.evaluation === next.token.evaluation &&
     prev.token.evalCp === next.token.evalCp &&
@@ -301,7 +265,6 @@ export function isSameMoveRow(prev: RowProps, next: RowProps): boolean {
     prev.isCurrent === next.isCurrent &&
     prev.interactive === next.interactive &&
     prev.hasMenu === next.hasMenu &&
-    
     prev.view === next.view &&
     prev.quality?.id === next.quality?.id &&
     prev.quality?.tone === next.quality?.tone &&
@@ -311,13 +274,9 @@ export function isSameMoveRow(prev: RowProps, next: RowProps): boolean {
 
 const Step = memo(StepButton, isSameMoveRow);
 
-
 const NUMBER_CELL = 'flex w-14 items-center justify-end gap-0.5 font-mono text-[15px] text-ink-3';
 
-
 const INLINE_NUMBER = 'text-ink-3';
-
-
 
 function MoveNote({ note, depth, view }: { note: MoveRowNote; depth: number; view: MoveListView }) {
   if (view === 'inline') {
@@ -325,11 +284,8 @@ function MoveNote({ note, depth, view }: { note: MoveRowNote; depth: number; vie
       <li
         data-move-note=""
         className={cn(
-          
-          
           'mx-1 inline font-sans italic break-words',
-          
-          
+
           depth > 0 ? 'text-ink-3' : 'text-ink-2',
         )}
       >
@@ -345,55 +301,44 @@ function MoveNote({ note, depth, view }: { note: MoveRowNote; depth: number; vie
       data-move-note=""
       style={{ paddingInlineStart: depth * 16 }}
       className={cn(
-        
-        
-        
-        
         'my-1 flex flex-col gap-0.5 rounded-sm bg-surface px-2.5 py-1.5 text-[15px] leading-relaxed break-words',
-        
-        
+
         depth > 0 ? 'text-ink-2' : 'text-ink',
       )}
     >
-      {note.move ? (
-        
-        <span className="font-mono text-[14px] text-ink-3">{note.move}</span>
-      ) : null}
+      {note.move ? <span className="font-mono text-[14px] text-ink-3">{note.move}</span> : null}
       <span>{note.text}</span>
     </li>
   );
 }
 
-
 export interface MoveListProps {
-  
   tokens: MoveListToken[];
-  
+
   qualities?: Map<string, MoveQualityBand | null>;
-  
+
   currentId?: string | null;
-  
+
   onJump?: (nodeId: string) => void;
-  
+
   focus?: MoveListFocus | null;
-  
+
   menu?: MoveListMenu;
-  
+
   annotationOf?: (nodeId: string) => MoveListAnnotation | null;
-  
+
   header?: ReactNode;
-  
+
   footer?: ReactNode;
-  
+
   nav?: ReactNode;
-  
+
   title?: string;
-  
+
   comment?: MoveListCommentEditor;
-  
+
   evaluation?: MoveListEvaluationEditor;
 }
-
 
 export const MoveList = memo(function MoveList({
   tokens,
@@ -413,22 +358,19 @@ export const MoveList = memo(function MoveList({
   const itemsRef = useRef(new Map<string, HTMLButtonElement>());
   const boxRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
-  
+
   const targetRef = useRef<string | null>(null);
   const [open, setOpen] = useState(false);
-  
+
   const [menuNodeId, setMenuNodeId] = useState<string | null>(null);
 
   const rows = useMemo(() => moveRows(tokens), [tokens]);
-  
+
   const interactive = Boolean(onJump || menu);
 
-  
-  
-  
   const view = useMoveListView();
   const inline = view === 'inline';
-  
+
   const space = inline ? ' ' : null;
 
   const register = useCallback<RegisterItem>((nodeId, element) => {
@@ -436,21 +378,12 @@ export const MoveList = memo(function MoveList({
     else itemsRef.current.delete(nodeId);
   }, []);
 
-  
-  
-  
-  
   useEffect(() => {
     if (!focus) return;
     const target = focus.nodeId ? itemsRef.current.get(focus.nodeId) : null;
     (target ?? boxRef.current)?.focus({ preventScroll: true });
   }, [focus]);
 
-  
-  
-  
-  
-  
   useEffect(() => {
     if (!currentId) return;
     const list = listRef.current;
@@ -472,30 +405,25 @@ export const MoveList = memo(function MoveList({
     if (next !== null) list.scrollTop = next;
   }, [currentId]);
 
-  
   const rowNodeId = (target: EventTarget | null): string | null =>
     target instanceof Element
       ? (target.closest<HTMLElement>('[data-node-id]')?.dataset.nodeId ?? null)
       : null;
 
-  
   const handleContextMenu = (event: ReactMouseEvent<HTMLOListElement>): void => {
     targetRef.current = rowNodeId(event.target);
     if (!targetRef.current) event.preventDefault();
   };
 
-  
   const handlePointerDown = (event: ReactPointerEvent<HTMLOListElement>): void => {
     targetRef.current = rowNodeId(event.target);
   };
 
-  
   const handleClick = (event: ReactMouseEvent<HTMLOListElement>): void => {
     const nodeId = rowNodeId(event.target);
     if (nodeId && onJump) onJump(nodeId);
   };
 
-  
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLOListElement>): void => {
     if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return;
     const row =
@@ -503,8 +431,7 @@ export const MoveList = memo(function MoveList({
     if (!row) return;
     event.preventDefault();
     targetRef.current = row.dataset.nodeId ?? null;
-    
-    
+
     const rect = row.getBoundingClientRect();
     row.dispatchEvent(
       new MouseEvent('contextmenu', {
@@ -516,7 +443,6 @@ export const MoveList = memo(function MoveList({
     );
   };
 
-  
   const target = menuNodeId
     ? tokens.find(
         (token): token is MoveRowStep => token.kind === 'move' && token.nodeId === menuNodeId,
@@ -524,14 +450,11 @@ export const MoveList = memo(function MoveList({
     : undefined;
 
   const handleOpenChange = (next: boolean): void => {
-    
-    
     if (next && !targetRef.current) return;
     setOpen(next);
     setMenuNodeId(next ? targetRef.current : null);
   };
 
-  
   const cell = (token: MoveRowStep) => (
     <Step
       token={token}
@@ -548,65 +471,45 @@ export const MoveList = memo(function MoveList({
   const list = (
     <ol
       ref={listRef}
-      
-      
+
       aria-label={title}
       onClick={onJump ? handleClick : undefined}
       onContextMenuCapture={menu ? handleContextMenu : undefined}
       onPointerDown={menu ? handlePointerDown : undefined}
       onKeyDown={menu ? handleKeyDown : undefined}
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
+
       className={cn(
         'relative min-h-0 flex-1 overflow-y-auto p-1.5',
-        
-        
+
         inline ? 'font-mono text-[15px] leading-relaxed' : 'flex flex-col gap-0.5',
       )}
     >
       {rows.map((row: MoveRow) => {
-        
         const steps = [row.white, row.black].filter((step): step is MoveRowStep => Boolean(step));
         return (
           <Fragment
             key={`${row.depth}-${row.number}-${row.white?.nodeId ?? row.black?.nodeId ?? ''}`}
           >
-            
             {row.notes
               .filter((note) => note.placement === 'before')
               .map((note) => (
                 <MoveNote key={`${note.nodeId}-before`} note={note} depth={row.depth} view={view} />
               ))}
             <li
-              
               style={{ paddingInlineStart: row.depth * 16 }}
               className={
                 inline
-                  ? 
-                    
-                    'inline'
+                  ? 'inline'
                   : 'grid grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-1'
               }
             >
               <span className={inline ? INLINE_NUMBER : NUMBER_CELL}>
-                
                 {space}
                 {row.open ? <span aria-hidden>(</span> : null}
                 <span>{row.number}</span>
                 {space}
               </span>
               {steps.map((step, index) => (
-                
-                
                 <span
                   key={step.nodeId}
                   className={inline ? undefined : 'flex min-w-0 items-center gap-0.5'}
@@ -621,7 +524,7 @@ export const MoveList = memo(function MoveList({
                 </span>
               ))}
             </li>
-            
+
             {comment &&
             comment.editingId !== null &&
             steps.some((step) => step.nodeId === comment.editingId) ? (
@@ -640,8 +543,6 @@ export const MoveList = memo(function MoveList({
                     value={comment.draft}
                     onChange={(event) => comment.onChange(event.target.value)}
                     onKeyDown={(event) => {
-                      
-                      
                       if (event.key === 'Escape') comment.onCancel();
                     }}
                     rows={2}
@@ -661,7 +562,7 @@ export const MoveList = memo(function MoveList({
                 </form>
               </li>
             ) : null}
-            
+
             {evaluation &&
             evaluation.editingId !== null &&
             steps.some((step) => step.nodeId === evaluation.editingId) ? (
@@ -731,7 +632,7 @@ export const MoveList = memo(function MoveList({
                 </form>
               </li>
             ) : null}
-            
+
             {row.notes
               .filter((note) => note.placement === 'after')
               .map((note) => (
@@ -743,34 +644,24 @@ export const MoveList = memo(function MoveList({
     </ol>
   );
 
-  
   const box = (
-    
-    
     <div className="flex h-[420px] max-h-[420px] min-h-[420px] flex-col overflow-hidden rounded-md border border-border bg-surface-2">
       {header ? (
-        
-        
         <div className="shrink-0 border-b border-border bg-surface p-2">{header}</div>
       ) : null}
 
       {rows.length === 0 ? null : menu ? (
-        
         <ContextMenu open={open} onOpenChange={handleOpenChange}>
           <ContextMenuTrigger asChild>{list}</ContextMenuTrigger>
           {target ? (
             <ContextMenuContent
-              
               aria-label={`${STR.gameHistory.moveMenuTitle} · ${target.san}`}
               onCloseAutoFocus={(event) => {
-                
-                
                 event.preventDefault();
                 const element = targetRef.current ? itemsRef.current.get(targetRef.current) : null;
                 if (element?.isConnected) element.focus();
               }}
             >
-              
               <ContextMenuLabel className="font-mono text-ink">{target.san}</ContextMenuLabel>
               <ContextMenuSeparator />
               {menu.canPromote(target.nodeId) ? (
@@ -778,7 +669,7 @@ export const MoveList = memo(function MoveList({
                   {STR.gameHistory.movePromote}
                 </ContextMenuItem>
               ) : null}
-              
+
               {menu.canPromoteLine?.(target.nodeId) && menu.onPromoteLine ? (
                 <ContextMenuItem onSelect={() => menu.onPromoteLine?.(target.nodeId)}>
                   {STR.gameHistory.movePromoteLine}
@@ -804,16 +695,9 @@ export const MoveList = memo(function MoveList({
         list
       )}
 
-      
       {nav ? <div className="shrink-0 border-t border-border bg-surface p-1.5">{nav}</div> : null}
 
       {footer ? (
-        
-        
-        
-        
-        
-        
         <div className="mt-auto flex min-h-0 shrink-0 basis-2/5 flex-col overflow-hidden border-t border-border bg-surface p-1.5">
           {footer}
         </div>
@@ -822,16 +706,10 @@ export const MoveList = memo(function MoveList({
   );
 
   return (
-    
-    
-    
-    
-    
     <div
       ref={boxRef}
       tabIndex={-1}
-      
-      
+
       data-move-list=""
       title={menu ? STR.gameHistory.moveMenuHint : onJump ? STR.gameHistory.jumpHint : undefined}
       className="flex flex-col"

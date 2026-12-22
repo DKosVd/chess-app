@@ -1,6 +1,5 @@
 import type { Tier } from '@/api/auth';
 
-
 export interface MockUser {
   id: string;
   email: string;
@@ -49,7 +48,6 @@ export const SEED_USERS: MockUser[] = [
     ratedPositionsCount: 10,
   },
   {
-    
     id: '33333333-3333-4333-8333-333333333333',
     email: 'free@chess.local',
     displayName: 'Свободный Игрок',
@@ -59,7 +57,6 @@ export const SEED_USERS: MockUser[] = [
     ratedPositionsCount: 0,
   },
   {
-    
     id: '44444444-4444-4444-8444-444444444444',
     email: 'mfa@chess.local',
     displayName: 'Двухфакторный Игрок',

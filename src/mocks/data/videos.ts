@@ -1,8 +1,6 @@
 import type { MediaRef } from '@/api/media';
 
-
 export const DEMO_VIDEO_URL = '/demo/clip.mp4';
-
 
 export function demoVideo(url: string = DEMO_VIDEO_URL): MediaRef {
   return {
@@ -15,12 +13,9 @@ export function demoVideo(url: string = DEMO_VIDEO_URL): MediaRef {
   };
 }
 
-
 export const DEMO_COVER_URL = '/demo/cover-canon.svg';
 
-
 export const DEMO_COVER_ODD_URL = '/demo/cover-odd.svg';
-
 
 export function demoCover(url: string = DEMO_COVER_URL): MediaRef {
   return {

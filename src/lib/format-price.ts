@@ -1,4 +1,3 @@
-
 export function formatRubles(price: number | null | undefined): string | null {
   if (price == null || !Number.isFinite(price) || price <= 0) return null;
   const rubles = Math.round(price);

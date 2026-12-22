@@ -10,9 +10,6 @@ import { TaskBack } from '@/features/task-actions/components/task-back';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
-
-
 function EditorBody() {
   const screen = useEditorScreen();
   const { board, setup, flip, topSide, bottomSide } = screen;
@@ -20,15 +17,14 @@ function EditorBody() {
 
   return (
     <BoardLayout
-      
       back={<TaskBack exit={{ label: STR.common.backHome, onExit: () => navigate(ROUTES.home) }} />}
-      
+
       header={<h1 className="sr-only">{STR.editor.title}</h1>}
-      
+
       turn={null}
-      
+
       flip={flip}
-      
+
       tool={
         <PiecePalette
           topSide={topSide}
@@ -40,7 +36,6 @@ function EditorBody() {
         />
       }
       board={
-        
         <div
           ref={screen.boardRef}
           role="group"
@@ -48,9 +43,7 @@ function EditorBody() {
           aria-describedby={KEYBOARD_HINT_ID}
           tabIndex={0}
           onKeyDown={screen.keyboard.onKeyDown}
-          
-          
-          
+
           className="rounded-lg"
         >
           <InteractiveBoard
@@ -61,23 +54,21 @@ function EditorBody() {
             squareStyles={board.squareStyles}
             onSquareClick={board.onSquareClick}
             onPieceDrop={board.onPieceDrop}
-            
+
             onPieceDropOutside={board.onPieceDropOutside}
             onSquareRightClick={board.onSquareRightClick}
             canDragPiece={board.canDragPiece}
-            
+
             allowDrawing={false}
           />
-          
+
           <p role="status" className="sr-only">
             {screen.keyboard.status}
           </p>
         </div>
       }
       panel={
-        
         <>
-          
           {screen.paletteDrag.drag === null ? null : (
             <DragGhost
               piece={screen.paletteDrag.drag.piece}
@@ -88,7 +79,7 @@ function EditorBody() {
           )}
           <EditorPanel
             analysis={screen.analysis}
-            
+
             orientation={screen.board.orientation}
             setup={screen.setup}
             enPassantChoices={screen.enPassantChoices}

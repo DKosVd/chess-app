@@ -1,9 +1,6 @@
-
-
-
 export function mondayIso(): string {
   const d = new Date();
-  const day = d.getDay() || 7; 
+  const day = d.getDay() || 7;
   const monday = new Date(d);
   monday.setDate(d.getDate() - day + 1);
   const y = monday.getFullYear();
@@ -11,8 +8,6 @@ export function mondayIso(): string {
   const dayN = String(monday.getDate()).padStart(2, '0');
   return `${y}-${m}-${dayN}`;
 }
-
-
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})/;
 
@@ -22,10 +17,8 @@ export function shortDate(iso: string): string {
   return `${match[3]}.${match[2]}`;
 }
 
-
 export const ACCURACY_GOOD = 80;
 export const ACCURACY_MISS = 50;
-
 
 export const ACCURACY_TONE_CLASS = {
   good: 'text-good-text',

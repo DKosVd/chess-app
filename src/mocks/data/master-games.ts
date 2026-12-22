@@ -1,10 +1,7 @@
 ﻿import type { MasterGame } from '@/api/catalog';
 import { demoVideo } from './videos';
 
-
-
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-
 
 const IMMORTAL: MasterGame = {
   id: '07070707-0707-4707-8707-070707070701',
@@ -15,10 +12,9 @@ const IMMORTAL: MasterGame = {
   fen: START_FEN,
   pgn: '1. e4 e5 2. f4 exf4 3. Bc4 Qh4+ (3... Nf6) 4. Kf1',
   status: 'PUBLISHED',
-  
+
   video: demoVideo(),
 };
-
 
 const OPERA: MasterGame = {
   id: '07070707-0707-4707-8707-070707070702',
@@ -31,7 +27,6 @@ const OPERA: MasterGame = {
   status: 'PUBLISHED',
 };
 
-
 const GIUOCO: MasterGame = {
   id: '07070707-0707-4707-8707-070707070703',
   title: 'Итальянская партия: Giuoco Piano',
@@ -42,7 +37,6 @@ const GIUOCO: MasterGame = {
   pgn: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 (4... d6) 5. d3',
   status: 'PUBLISHED',
 };
-
 
 const SPANISH: MasterGame = {
   id: '07070707-0707-4707-8707-070707070704',
@@ -55,7 +49,6 @@ const SPANISH: MasterGame = {
   status: 'PUBLISHED',
 };
 
-
 const FOUR_KNIGHTS: MasterGame = {
   id: '07070707-0707-4707-8707-070707070705',
   title: 'Дебют четырёх коней',
@@ -66,7 +59,6 @@ const FOUR_KNIGHTS: MasterGame = {
   pgn: '1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5 Bb4 5. O-O O-O (5... Bxc3) 6. d3',
   status: 'PUBLISHED',
 };
-
 
 const QUEENS_GAMBIT: MasterGame = {
   id: '07070707-0707-4707-8707-070707070706',
@@ -79,7 +71,6 @@ const QUEENS_GAMBIT: MasterGame = {
   status: 'PUBLISHED',
 };
 
-
 export const MASTER_GAMES: MasterGame[] = [
   IMMORTAL,
   OPERA,
@@ -88,6 +79,5 @@ export const MASTER_GAMES: MasterGame[] = [
   FOUR_KNIGHTS,
   QUEENS_GAMBIT,
 ];
-
 
 export const FREE_MASTER_GAME_LIMIT = 5;

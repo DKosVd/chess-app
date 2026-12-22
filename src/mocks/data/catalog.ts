@@ -8,10 +8,7 @@ import type {
 import type { MediaRef } from '@/api/media';
 import { demoCover, DEMO_COVER_ODD_URL, demoVideo } from './videos';
 
-
-
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-
 
 function courseVariation(
   id: string,
@@ -20,7 +17,7 @@ function courseVariation(
   text: string,
   fen?: string,
   video: MediaRef | null = null,
-  
+
   type: CourseLineType = 'repeat',
 ): CourseVariation {
   return {
@@ -35,7 +32,6 @@ function courseVariation(
   };
 }
 
-
 const COURSE_1111: CoursePage = {
   id: '11111111-1111-4111-8111-111111111111',
   title: 'Тактика: вилки и связки',
@@ -46,7 +42,7 @@ const COURSE_1111: CoursePage = {
   language: 'ru',
   ratingMin: 800,
   ratingMax: 1600,
-  
+
   cover: demoCover(),
   coverUrl: null,
   tags: ['tactics', 'fork', 'pin'],
@@ -57,7 +53,7 @@ const COURSE_1111: CoursePage = {
   variationCount: 5,
   progressPercent: 0,
   status: 'PUBLISHED',
-  
+
   video: demoVideo(),
   chapters: [
     {
@@ -73,18 +69,18 @@ const COURSE_1111: CoursePage = {
           '[FEN "r3k3/8/8/3N4/8/8/8/6K1 w - - 0 1"]\n\n1. Nc7+ {Вилка: ладья a8 не защищена — чёрные теряют её.}',
           'Конь прыгает на c7 с шахом: король e8 и ладья a8 под ударом.',
           'r3k3/8/8/3N4/8/8/8/6K1 w - - 0 1',
-          
+
           demoVideo(),
         ),
         courseVariation(
           '11111111-1111-4111-8111-111111111112',
-          
+
           'Вилка на короля и ферзя | 1. Nd6+ — ферзь f7 теряется',
           '[FEN "4k3/5q2/8/1N6/8/8/8/6K1 w - - 0 1"]\n\n1. Nd6+ {Шах королю — ферзь f7 остаётся без защиты и теряется.}',
           'Конь идёт на d6 с шахом — король e8 и ферзь f7 атакованы.',
           '4k3/5q2/8/1N6/8/8/8/6K1 w - - 0 1',
         ),
-        
+
         courseVariation(
           '11111111-1111-4111-8111-111111111114',
           'Итальянская: центр и слон c4',
@@ -97,7 +93,7 @@ const COURSE_1111: CoursePage = {
           '1. e4 e5 2. Nf3 Nc6 3. Bb5 {Испанская партия: давление на коня c6.}',
           'Слон на b5 связывает коня c6 с королём не напрямую — давит на центр.',
           undefined,
-          
+
           null,
           'theoretic',
         ),
@@ -121,16 +117,12 @@ const COURSE_1111: CoursePage = {
   ],
   progress: {
     courseId: '11111111-1111-4111-8111-111111111111',
-    
+
     learned: 1,
     total: 5,
     due: 2,
     percent: 20,
-    
-    
-    
-    
-    
+
     variations: [
       {
         variationId: '11111111-1111-4111-8111-111111111111',
@@ -153,7 +145,6 @@ const COURSE_1111: CoursePage = {
   },
 };
 
-
 const COURSE_2222: CoursePage = {
   id: '22222222-2222-4222-8222-222222222222',
   title: 'Эндшпиль: король и пешка',
@@ -164,7 +155,7 @@ const COURSE_2222: CoursePage = {
   language: 'ru',
   ratingMin: 800,
   ratingMax: 1400,
-  
+
   coverUrl: '/api/v1/media/22222222-2222-4222-8222-222222222222',
   tags: ['endgame', 'pawn', 'promotion'],
   estimatedMinutes: 30,
@@ -208,7 +199,6 @@ const COURSE_2222: CoursePage = {
   },
 };
 
-
 const COURSE_3333: CoursePage = {
   id: '33333333-3333-4333-8333-333333333333',
   title: 'Расчёт: дерево вариантов',
@@ -219,7 +209,7 @@ const COURSE_3333: CoursePage = {
   language: 'ru',
   ratingMin: 1000,
   ratingMax: 1700,
-  
+
   coverUrl: DEMO_COVER_ODD_URL,
   tags: ['calculation', 'exchange'],
   estimatedMinutes: 35,
@@ -262,7 +252,6 @@ const COURSE_3333: CoursePage = {
     variations: [],
   },
 };
-
 
 const COURSE_4444: CoursePage = {
   id: '44444444-4444-4444-8444-444444444444',
@@ -318,7 +307,6 @@ const COURSE_4444: CoursePage = {
     variations: [],
   },
 };
-
 
 const COURSE_5555: CoursePage = {
   id: '55555555-5555-4555-8555-555555555555',
@@ -382,14 +370,12 @@ export const COURSE_PAGES: CoursePage[] = [
   COURSE_5555,
 ];
 
-
 function toCard(page: CoursePage): CourseCard {
   const { chapters: _chapters, progress: _progress, ...card } = page;
   return card;
 }
 
 export const CATALOG_COURSE_CARDS: CourseCard[] = COURSE_PAGES.map(toCard);
-
 
 export function variationsOfCourse(page: CoursePage): CourseVariation[] {
   return page.chapters.flatMap((ch: CourseChapter) => ch.variations);

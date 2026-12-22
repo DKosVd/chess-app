@@ -8,7 +8,6 @@ import { formatStudyDeadline } from '@/features/studies/utils/format';
 import { copyToClipboard } from '@/lib/clipboard';
 import { STR } from '@/ui/strings';
 
-
 export function ShareDialog({
   id,
   share,
@@ -42,9 +41,7 @@ export function ShareDialog({
   }
 
   const activeUntil = share.expiresAt ? formatStudyDeadline(share.expiresAt) : null;
-  
-  
-  
+
   const hasLink = share.active || link !== null;
   const showLost = hasLink && link === null;
   const showExpired = !hasLink && share.expiresAt !== null;

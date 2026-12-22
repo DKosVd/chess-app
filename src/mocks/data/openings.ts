@@ -1,6 +1,5 @@
 import type { OpeningFamily } from '@/api/openings';
 
-
 export const OPENINGS: OpeningFamily[] = [
   {
     name: 'Ruy Lopez',

@@ -3,9 +3,6 @@ import { useSidebar } from '@/components/ui/sidebar';
 import { TopCounters } from '@/features/shell/components/top-counters';
 import { STR } from '@/ui/strings';
 
-
-
-
 function MobileTopBarMenuButton() {
   const { drawerOpen, toggle } = useSidebar();
 
@@ -22,7 +19,6 @@ function MobileTopBarMenuButton() {
     </button>
   );
 }
-
 
 export function MobileTopBar() {
   const { isMobile } = useSidebar();

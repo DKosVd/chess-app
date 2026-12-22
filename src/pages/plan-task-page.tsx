@@ -12,7 +12,6 @@ import { ThemeSummaryDialog } from '@/features/plan/components/theme-summary-dia
 import { usePlanTask } from '@/features/plan/hooks/use-plan-task';
 import { useThemeRun } from '@/features/plan/hooks/use-theme-run';
 
-
 function PlanTaskNotice({
   text,
   onRetry,
@@ -39,7 +38,6 @@ function PlanTaskNotice({
   );
 }
 
-
 function PlanTaskFlow({ positionId }: { positionId: string }) {
   const task = usePlanTask(positionId);
   const run = useThemeRun();
@@ -54,8 +52,6 @@ function PlanTaskFlow({ positionId }: { positionId: string }) {
 
   if (task.isLoading) return <LoadingArea size="lg" className="min-h-[50dvh]" />;
 
-  
-  
   const missing = task.missing && !startedRef.current;
   if (task.isError || missing) {
     return (
@@ -99,7 +95,6 @@ function PlanTaskFlow({ positionId }: { positionId: string }) {
   return <LoadingArea size="lg" className="min-h-[50dvh]" />;
 }
 
-
 function PlanTaskLockedBody() {
   return <PaidPlaceholder titleAs="h1" />;
 }
@@ -116,7 +111,6 @@ function PlanTaskBody({ positionId }: { positionId: string }) {
 
   return <PlanTaskFlow key={positionId} positionId={positionId} />;
 }
-
 
 export function PlanTaskPage() {
   const [match, params] = useRoute(ROUTES.planTask);

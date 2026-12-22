@@ -4,9 +4,7 @@ import { uuid } from '@/mocks/uuid';
 import { UNAUTHORIZED, jsonError } from './helpers';
 import { userIdFromBearer } from './auth';
 
-
 const FEEDBACK_TYPES = new Set(['PAYMENT', 'CRITICAL', 'BUG', 'SUGGESTION', 'COMPLAINT', 'OTHER']);
-
 
 export const feedbackHandlers = [
   http.post('/api/v1/feedback', async ({ request }) => {
@@ -22,8 +20,7 @@ export const feedbackHandlers = [
     if (!FEEDBACK_TYPES.has(String(body.type ?? ''))) {
       return jsonError(HTTP_STATUS.BAD_REQUEST, 'Invalid request');
     }
-    
-    
+
     if (body.personalDataConsent !== true) {
       return jsonError(HTTP_STATUS.BAD_REQUEST, 'Personal data consent is required');
     }

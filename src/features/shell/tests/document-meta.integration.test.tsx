@@ -5,7 +5,6 @@ import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 
-
 describe('Мета документа по адресу', () => {
   it('публичный документ получает свой description и canonical', async () => {
     await renderApp(ROUTES.legalPrivacy, { as: null });

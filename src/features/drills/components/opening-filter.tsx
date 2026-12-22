@@ -5,23 +5,17 @@ import type { OpeningSuggestion } from '@/features/drills/utils/opening-suggesti
 import { DRILL_OPENING_INPUT_MAX_LENGTH } from '@/features/drills/constants';
 import { useDrillOpeningField } from '@/features/drills/hooks/use-drill-opening-field';
 
-
-
-
 const OPENING_INPUT_ID = 'drill-opening';
 const OPENING_HINT_ID = 'drill-opening-hint';
 const OPENING_LIST_ID = 'drill-opening-suggestions';
-
 
 function openingOptionId(suggestion: OpeningSuggestion): string {
   return `drill-opening-option-${suggestion.kind}-${suggestion.name}`;
 }
 
-
 function suggestionCode(suggestion: OpeningSuggestion): string {
   return suggestion.kind === 'family' ? suggestion.code : suggestion.eco;
 }
-
 
 function OpeningFilterSuggestions({
   suggestions,
@@ -47,7 +41,7 @@ function OpeningFilterSuggestions({
           id={openingOptionId(suggestion)}
           role="option"
           aria-selected={index === activeIndex}
-          
+
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => onChoose(suggestion)}
           className={cn(
@@ -65,7 +59,6 @@ function OpeningFilterSuggestions({
   );
 }
 
-
 function OpeningFilterBody({
   value,
   chosen,
@@ -81,8 +74,7 @@ function OpeningFilterBody({
 }) {
   const field = useDrillOpeningField(value, onChoose, onClear);
   const active = field.activeIndex >= 0 ? field.suggestions[field.activeIndex] : undefined;
-  
-  
+
   const invalid = Boolean(value.trim()) && !chosen;
 
   return (
@@ -131,7 +123,6 @@ function OpeningFilterBody({
   );
 }
 
-
 export function OpeningFilter({
   value,
   chosen,
@@ -140,7 +131,7 @@ export function OpeningFilter({
   onClear,
 }: {
   value: string;
-  
+
   chosen: boolean;
   onChange: (next: string) => void;
   onChoose: (suggestion: OpeningSuggestion) => void;

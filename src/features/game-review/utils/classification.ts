@@ -3,11 +3,7 @@ import { bandOf, type MoveQualityId } from '@/lib/move-quality';
 import { scoreToCp } from '@/lib/eval-score';
 import { REVIEW_QUALITY_BANDS } from '@/features/game-review/constants';
 
-
-
-
 export type MoveLabel = 'brilliant' | 'great' | MoveQualityId | 'miss';
-
 
 export const MOVE_LABEL_ORDER: readonly MoveLabel[] = [
   'brilliant',
@@ -21,39 +17,32 @@ export const MOVE_LABEL_ORDER: readonly MoveLabel[] = [
   'blunder',
 ];
 
-
 export interface MoveVerdict {
   label: MoveLabel;
   lossCp: number;
 }
 
-
 export const BRILLIANT_MIN_ADVANTAGE_CP = 200;
-
 
 export const GREAT_SWING_BEFORE_CP = 75;
 export const GREAT_SWING_AFTER_CP = 150;
 
-
 export const MISS_MIN_LOSS_CP = 100;
-
 
 export const MISS_WIN_BEFORE_CP = 150;
 export const MISS_WIN_AFTER_CP = 100;
 
 export interface ClassifyInput {
-  
   scoreBefore: EngineScore | null;
-  
+
   scoreAfter: EngineScore | null;
-  
+
   isSacrifice: boolean;
-  
+
   isPromotion: boolean;
-  
+
   isBestMove: boolean;
 }
-
 
 function playerCp(score: EngineScore | null, afterMove: boolean): number | null {
   const cp = scoreToCp(score);
@@ -61,11 +50,9 @@ function playerCp(score: EngineScore | null, afterMove: boolean): number | null 
   return afterMove ? -cp : cp;
 }
 
-
 function mateForPlayer(score: EngineScore | null): boolean {
   return score?.kind === 'mate' && score.value > 0;
 }
-
 
 export function classifyMove(input: ClassifyInput): MoveVerdict | null {
   const before = playerCp(input.scoreBefore, false);
@@ -73,26 +60,14 @@ export function classifyMove(input: ClassifyInput): MoveVerdict | null {
   if (before === null || after === null) return null;
 
   const rawLoss = before - after;
-  
-  
-  
+
   const loss = input.isBestMove ? Math.min(rawLoss, 0) : rawLoss;
   const keptLoss = Math.max(0, loss);
 
-  
-  
-  
-  
-  
-  
-  
   if (!input.isPromotion && input.isSacrifice && loss <= 0 && after >= BRILLIANT_MIN_ADVANTAGE_CP) {
     return { label: 'brilliant', lossCp: keptLoss };
   }
 
-  
-  
-  
   if (
     (input.isSacrifice && loss <= 0) ||
     (before < GREAT_SWING_BEFORE_CP && after > GREAT_SWING_AFTER_CP)
@@ -100,8 +75,6 @@ export function classifyMove(input: ClassifyInput): MoveVerdict | null {
     return { label: 'great', lossCp: keptLoss };
   }
 
-  
-  
   const lostWin = before > MISS_WIN_BEFORE_CP && after < MISS_WIN_AFTER_CP;
   if (
     !mateForPlayer(input.scoreAfter) &&

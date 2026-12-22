@@ -5,12 +5,10 @@ import {
   type RadarInput,
 } from '@/features/stats/utils/radar-geometry';
 
-
 const RADAR_LABEL_PAD_X = 64;
 const RADAR_LABEL_PAD_Y = 18;
 
 const RADAR_LABEL_LINE = 15;
-
 
 export function RadarChart({
   geometry,
@@ -19,14 +17,14 @@ export function RadarChart({
   className,
 }: {
   geometry: RadarGeometry;
-  
+
   ariaLabel: string;
-  
+
   labels?: boolean;
   className?: string;
 }) {
   const center = RADAR_SIZE / 2;
-  
+
   const viewBox = labels
     ? `${-RADAR_LABEL_PAD_X} ${-RADAR_LABEL_PAD_Y} ${RADAR_SIZE + RADAR_LABEL_PAD_X * 2} ${RADAR_SIZE + RADAR_LABEL_PAD_Y * 2}`
     : `0 0 ${RADAR_SIZE} ${RADAR_SIZE}`;
@@ -40,7 +38,6 @@ export function RadarChart({
     >
       <title>{ariaLabel}</title>
 
-      
       {geometry.rings.map((ring) => (
         <polygon key={ring} points={ring} fill="none" stroke="currentColor" strokeOpacity={0.1} />
       ))}
@@ -57,7 +54,6 @@ export function RadarChart({
         />
       ))}
 
-      
       <polygon
         points={geometry.polygon}
         fill="currentColor"
@@ -68,7 +64,6 @@ export function RadarChart({
         className="text-accent-text"
       />
 
-      
       {geometry.vertices.map((vertex) => (
         <circle
           key={vertex.axis.color}
@@ -81,7 +76,6 @@ export function RadarChart({
         />
       ))}
 
-      
       {labels
         ? geometry.labels.map((label) => (
             <text
@@ -92,7 +86,7 @@ export function RadarChart({
               textAnchor={label.anchor}
               fontSize={13}
               fill="currentColor"
-              
+
               className="text-ink-2 font-semibold"
             >
               {label.text}
@@ -110,7 +104,6 @@ export function RadarChart({
   );
 }
 
-
 export function RadarAxisLine({ axis, on = true }: { axis: RadarInput; on?: boolean }) {
   return (
     <>
@@ -122,7 +115,7 @@ export function RadarAxisLine({ axis, on = true }: { axis: RadarInput; on?: bool
           on ? 'opacity-100' : 'opacity-25',
         )}
       />
-      
+
       <span className={cn('min-w-0 flex-1 truncate', !on && 'text-ink-2')}>{axis.label}</span>
       <span className="figure shrink-0 text-xs text-ink-2">{Math.round(axis.value)}</span>
     </>

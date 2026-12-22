@@ -6,7 +6,6 @@ import { TopSearchIcon } from '@/features/shell/components/top-bar-icons';
 import { TopThemeToggle } from '@/features/theme/components/top-theme-toggle';
 import { STR } from '@/ui/strings';
 
-
 export function DesktopTopBar() {
   const { isMobile } = useSidebar();
 

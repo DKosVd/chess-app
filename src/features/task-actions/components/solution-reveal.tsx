@@ -4,7 +4,6 @@ import type { TreeViewerState } from '@/features/board/hooks/use-tree-viewer';
 import { STR } from '@/ui/strings';
 import { TaskActions } from './task-actions';
 
-
 export function SolutionRevealPanel({
   viewer,
   onSkip,
@@ -15,21 +14,20 @@ export function SolutionRevealPanel({
   showNav = true,
   showText = true,
 }: {
-  
   viewer: TreeViewerState;
-  
+
   onSkip?: () => void;
-  
+
   extra?: ReactNode;
-  
+
   moves?: 'list' | 'nav';
-  
+
   announce?: boolean;
-  
+
   text?: string;
-  
+
   showNav?: boolean;
-  
+
   showText?: boolean;
 }) {
   return (
@@ -53,7 +51,7 @@ export function SolutionRevealPanel({
                 onPrev: viewer.goBack,
                 onNext: viewer.toNext,
                 onEnd: viewer.toEnd,
-                
+
                 ply: viewer.ply,
               }
             : undefined
@@ -66,7 +64,6 @@ export function SolutionRevealPanel({
         </p>
       ) : null}
 
-      
       {extra}
 
       <TaskActions onSkip={onSkip} />

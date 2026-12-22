@@ -9,28 +9,24 @@ import {
   type MarkModifiers,
 } from '@/features/board/utils/board-marks';
 
-
 const NO_MARKS: BoardMarks = {};
-
 
 export interface BoardMarksSurface {
   marks: BoardMarks;
-  
+
   key: string;
   onChange: (next: BoardMarks) => void;
 }
 
 export interface BoardMarksState {
-  
   styles: Record<string, CSSProperties>;
-  
+
   rememberModifiers: (modifiers: MarkModifiers) => void;
-  
+
   toggleMark: (square: string) => void;
-  
+
   clearMarks: () => void;
 }
-
 
 export function useBoardMarks(
   fen: string,
@@ -44,23 +40,15 @@ export function useBoardMarks(
       marks: surface?.marks ?? NO_MARKS,
     }),
   );
-  
-  
-  
-  
-  
+
   const roleRef = useRef<BoardMarkRole>('success');
 
-  
   if (state.fen !== fen || state.key !== (surface?.key ?? null)) {
     setState({ fen, key: surface?.key ?? null, marks: surface?.marks ?? NO_MARKS });
   }
 
-  
-  
   const marks = (enabled || surface) && state.fen === fen ? state.marks : NO_MARKS;
 
-  
   const styles = useMemo(
     () => (Object.keys(marks).length === 0 ? EMPTY_SQUARE_STYLES : markSquareStyles(marks)),
     [marks],
@@ -80,7 +68,6 @@ export function useBoardMarks(
     [fen, state.fen, state.marks, surface],
   );
 
-  
   const clearMarks = useCallback(() => {
     setState((previous) =>
       previous.fen === fen && previous.marks === NO_MARKS

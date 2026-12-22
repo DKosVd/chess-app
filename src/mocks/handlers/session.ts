@@ -12,7 +12,6 @@ import {
 import { UNAUTHORIZED, jsonError } from './helpers';
 import { userIdFromBearer } from './auth';
 
-
 export const sessionHandlers = [
   http.post('/api/v1/sessions', async ({ request }) => {
     const userId = userIdFromBearer(request);
@@ -22,11 +21,9 @@ export const sessionHandlers = [
       positionIds?: string[];
     };
     if (body.type === 'DAILY_PLAN') {
-      
       return HttpResponse.json(createSession(userId, 'DAILY_PLAN', []));
     }
-    
-    
+
     if (body.type === 'REVIEW' && body.positionIds?.length) {
       return HttpResponse.json(createSession(userId, 'REVIEW', body.positionIds));
     }

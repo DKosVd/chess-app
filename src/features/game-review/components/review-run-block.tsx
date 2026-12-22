@@ -4,10 +4,7 @@ import { fill } from '@/lib/fill';
 import type { GameReviewRun } from '@/features/game-review/hooks/use-game-review-run';
 import { positionsToMoves } from '@/features/game-review/utils/position-count';
 
-
-
 const BLOCK = 'flex flex-col gap-3 rounded-lg bg-surface p-4 shadow-[var(--shadow-1)]';
-
 
 function ProgressBar({ done, total }: { done: number; total: number }) {
   const percent = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
@@ -27,9 +24,9 @@ export function ReviewRunBlock({
   onRetry,
 }: {
   run: GameReviewRun;
-  
+
   onAnalyze: () => void;
-  
+
   onRetry: () => void;
 }) {
   if (!run.supported) {
@@ -43,7 +40,6 @@ export function ReviewRunBlock({
   if (run.status === 'running') {
     return (
       <section className={BLOCK}>
-        
         <p role="status" className="figure text-[17px] font-semibold tabular-nums text-live-text">
           {fill(STR.gameReview.runProgress, {
             done: String(positionsToMoves(run.done)),
@@ -52,7 +48,7 @@ export function ReviewRunBlock({
           })}
         </p>
         <ProgressBar done={run.done} total={run.total} />
-        
+
         <p className="text-xs text-ink-3">{STR.gameReview.runProgressNote}</p>
         <Button variant="outline" size="sm" className="self-start" onClick={run.stop}>
           {STR.gameReview.runStop}
@@ -78,7 +74,7 @@ export function ReviewRunBlock({
           })}
         </p>
       ) : null}
-      
+
       {!failed && !run.stopped && run.dropped > 0 ? (
         <p role="status" className="text-[15px] text-hint-text">
           {fill(STR.gameReview.runDropped, {
@@ -88,7 +84,6 @@ export function ReviewRunBlock({
         </p>
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
-        
         {failed ? (
           <>
             <Button size="sm" onClick={onRetry}>

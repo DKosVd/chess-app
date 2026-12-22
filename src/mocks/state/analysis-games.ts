@@ -5,8 +5,6 @@ import { ApiError } from '@/lib/api';
 import { parsePgn } from '@/lib/pgn';
 import { uuid } from '@/mocks/uuid';
 
-
-
 interface StoredAnalysis {
   id: string;
   pgn: string;
@@ -15,9 +13,7 @@ interface StoredAnalysis {
   createdAt: string;
 }
 
-
 const byUser = new Map<string, StoredAnalysis[]>();
-
 
 export function resetAnalysisGamesState(): void {
   byUser.clear();
@@ -31,11 +27,9 @@ function fullOf(entry: StoredAnalysis): GameAnalysis {
   return { ...summaryOf(entry), pgn: entry.pgn, analysis: entry.analysis };
 }
 
-
 export function historyLimitFor(paid: boolean): number {
   return paid ? HISTORY_LIMIT_PAID : HISTORY_LIMIT_FREE;
 }
-
 
 export function saveAnalysisGame(
   userId: string,
@@ -58,12 +52,10 @@ export function saveAnalysisGame(
     createdAt: new Date().toISOString(),
   };
   const entries = byUser.get(userId) ?? [];
-  
-  
+
   byUser.set(userId, [entry, ...entries].slice(0, Math.max(1, limit)));
   return fullOf(entry);
 }
-
 
 export function listAnalysisGames(userId: string, pgn?: string | null): GameAnalysisSummary[] {
   const entries = byUser.get(userId) ?? [];
@@ -72,7 +64,6 @@ export function listAnalysisGames(userId: string, pgn?: string | null): GameAnal
     .filter((entry) => wanted === null || entry.pgn.trim() === wanted.trim())
     .map(summaryOf);
 }
-
 
 export function analysisGameOf(userId: string, id: string): GameAnalysis {
   const entry = (byUser.get(userId) ?? []).find((candidate) => candidate.id === id);

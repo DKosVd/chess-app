@@ -1,20 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-
 export const HOVER_CLOSE_MS = 150;
-
 
 const HOVER_QUERY = '(hover: hover) and (pointer: fine)';
 
 export interface CourseSettingsHelp {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  
+
   triggerProps: {
     onMouseEnter: () => void;
     onMouseLeave: () => void;
   };
-  
+
   contentProps: {
     onMouseEnter: () => void;
     onMouseLeave: () => void;

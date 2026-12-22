@@ -34,7 +34,6 @@ const QUEST_ICON: Record<QuestCode, PhosphorIcon> = {
   ROTATION: Target,
 };
 
-
 const SEGMENTS = 5;
 
 function questTitle(code: QuestCode): string {
@@ -42,10 +41,9 @@ function questTitle(code: QuestCode): string {
   const label = key
     ? (STR.gamification.quest as Record<string, string | undefined>)[key]
     : undefined;
-  
+
   return label ?? humanizeKey(code);
 }
-
 
 function QuestSegments({ done, target }: { done: number; target: number }) {
   const filled =
@@ -64,7 +62,6 @@ function QuestSegments({ done, target }: { done: number; target: number }) {
     </span>
   );
 }
-
 
 function QuestRewardTile({ item }: { item: QuestItem }) {
   const challenge = item.code === 'CHALLENGE';
@@ -94,7 +91,6 @@ function QuestRewardTile({ item }: { item: QuestItem }) {
     </span>
   );
 }
-
 
 function QuestRow({ item, dayDate }: { item: QuestItem; dayDate: string }) {
   const title = questTitle(item.code);
@@ -137,7 +133,6 @@ function QuestRow({ item, dayDate }: { item: QuestItem; dayDate: string }) {
   );
 }
 
-
 function DayQuestsLoading() {
   return (
     <section
@@ -148,7 +143,6 @@ function DayQuestsLoading() {
     </section>
   );
 }
-
 
 export function DayQuestsCard({ variant = 'secondary' }: { variant?: 'primary' | 'secondary' }) {
   const query = useGamification();

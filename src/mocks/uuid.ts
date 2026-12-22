@@ -1,4 +1,3 @@
-
 export function uuid(): string {
   try {
     return globalThis.crypto.randomUUID();

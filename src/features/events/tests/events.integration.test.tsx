@@ -11,7 +11,6 @@ vi.mock('@/features/board/hooks/use-outcome-sound', () => ({
   useOutcomeSound: () => playOutcome,
 }));
 
-
 describe('События', () => {
   beforeEach(() => playOutcome.mockClear());
 
@@ -73,7 +72,7 @@ describe('События', () => {
     expect(
       await screen.findByRole('heading', { name: 'Мост через пропасть', level: 1 }),
     ).toBeInTheDocument();
-    
+
     expect(document.querySelector('[data-play-board]')).not.toBeNull();
   });
 

@@ -1,17 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { getDailyPlan, recordPlanAttempt, resetPlanState } from './plan';
 
-
 describe('демо-план дня', () => {
   beforeEach(() => {
     resetPlanState();
   });
 
   it('раздаёт по три задачи каждой категории', () => {
-    
     const plan = getDailyPlan('user-1');
 
-    
     expect(plan.blocks).toHaveLength(5);
     expect(plan.blocks?.map((block) => block.themeCode)).toEqual([
       'tactics',
@@ -31,14 +28,12 @@ describe('демо-план дня', () => {
   });
 
   it('закрывает только карточку своей категории', () => {
-    
     const plan = getDailyPlan('user-1');
     const [first, second] = plan.blocks ?? [];
     const target = first?.positions?.[0];
     const peer = second?.positions?.[0];
     if (!target || !peer) throw new Error('В демо-плане нет карточек');
 
-    
     const next = recordPlanAttempt('user-1', {
       positionId: target.id,
       result: 'SOLVED',
@@ -50,7 +45,6 @@ describe('демо-план дня', () => {
       timeSpentSeconds: 5,
     });
 
-    
     expect(target.id).not.toBe(peer.id);
     expect(next.blocks?.[0]?.done).toBe(1);
     expect(next.blocks?.[1]?.done).toBe(0);

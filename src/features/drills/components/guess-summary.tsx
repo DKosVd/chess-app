@@ -16,13 +16,9 @@ import {
 import type { GuessCounters, GuessMoveRecord } from '@/features/drills/utils/guess-moves';
 import type { GuessRatingEstimate } from '@/features/drills/utils/guess-rating';
 
-
-
-
 function share(part: number, total: number): number {
   return total > 0 ? Math.round((part / total) * 100) : 0;
 }
-
 
 function CounterCard({
   label,
@@ -54,7 +50,6 @@ function CounterCard({
   );
 }
 
-
 function lossLabel(record: GuessMoveRecord): string | null {
   const loss = moveLoss(record);
   if (loss === null || loss === 0) return null;
@@ -62,7 +57,6 @@ function lossLabel(record: GuessMoveRecord): string | null {
   if (after !== null && Math.abs(after) >= MATE_SCORE_CP) return STR.drills.guessLossMate;
   return `−${(loss / 100).toFixed(2)}`;
 }
-
 
 function evalPair(record: GuessMoveRecord): string | null {
   if (record.rootCp === null && record.userCp === null) return null;
@@ -76,7 +70,6 @@ function evalPair(record: GuessMoveRecord): string | null {
       : formatEvaluation(whitePovCp(record.userCp, record.beforeFen));
   return `${STR.drills.guessEvalBefore} ${before} → ${STR.drills.guessEvalAfter} ${after}`;
 }
-
 
 function MoveRow({ record }: { record: GuessMoveRecord }) {
   const tone = guessMoveTone(record);
@@ -105,7 +98,7 @@ function MoveRow({ record }: { record: GuessMoveRecord }) {
           {matched}
         </span>
       ) : null}
-      
+
       {shared !== null ? <span className="text-xs text-ink-3">{shared}</span> : null}
       {!record.same ? (
         <span className="text-xs text-ink-3">
@@ -115,14 +108,13 @@ function MoveRow({ record }: { record: GuessMoveRecord }) {
       {record.bestSan !== null && record.bestUci !== record.userUci ? (
         <span className="figure text-xs text-ink-3">
           {STR.drills.guessMovesEngine}: {record.bestSan}
-          
           {record.rootCp !== null
             ? ` ${formatEvaluation(whitePovCp(record.rootCp, record.beforeFen))}`
             : ''}
         </span>
       ) : null}
       {evals !== null ? <span className="figure ml-auto text-xs text-ink-3">{evals}</span> : null}
-      
+
       <AnalyzeButton
         fen={record.beforeFen}
         pgn={record.linePgn || undefined}
@@ -131,7 +123,6 @@ function MoveRow({ record }: { record: GuessMoveRecord }) {
     </li>
   );
 }
-
 
 function RatingBlock({ estimate }: { estimate: GuessRatingEstimate }) {
   return (
@@ -178,7 +169,6 @@ function RatingBlock({ estimate }: { estimate: GuessRatingEstimate }) {
   );
 }
 
-
 export function GuessSummary({
   counters,
   records,
@@ -188,7 +178,7 @@ export function GuessSummary({
   counters: GuessCounters;
   records: GuessMoveRecord[];
   estimate: GuessRatingEstimate | null;
-  
+
   completed?: boolean;
 }) {
   return (

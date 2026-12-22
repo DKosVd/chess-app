@@ -1,17 +1,14 @@
 import { useState } from 'react';
 import { STR } from '@/ui/strings';
 
-
 export interface PasswordReveal {
-  
   inputType: 'password' | 'text';
-  
+
   revealed: boolean;
   toggle: () => void;
-  
+
   toggleLabel: string;
 }
-
 
 export function usePasswordReveal(): PasswordReveal {
   const [revealed, setRevealed] = useState(false);

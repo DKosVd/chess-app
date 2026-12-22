@@ -7,30 +7,28 @@ import type { MoveListToken } from '@/lib/move-tree';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 export interface CompactHistoryProps {
   tokens: MoveListToken[];
   currentId?: string | null;
-  
+
   onJump?: (nodeId: string) => void;
   onPrev?: () => void;
   onNext?: () => void;
   canPrev?: boolean;
   canNext?: boolean;
-  
+
   title?: string;
 }
 
 interface StripStep {
   nodeId: string;
-  
+
   label: string;
-  
+
   open?: boolean;
-  
+
   close?: boolean;
 }
-
 
 function compactSteps(tokens: MoveListToken[]): StripStep[] {
   const steps: StripStep[] = [];
@@ -47,7 +45,6 @@ function compactSteps(tokens: MoveListToken[]): StripStep[] {
   }
   return steps;
 }
-
 
 function StripNavButton({
   label,
@@ -89,9 +86,6 @@ export function CompactHistoryRow({
   const stripRef = useRef<HTMLDivElement>(null);
   const interactive = Boolean(onJump);
 
-  
-  
-  
   useEffect(() => {
     const strip = stripRef.current;
     const current = strip?.querySelector<HTMLElement>('[data-current="true"]');

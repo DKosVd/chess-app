@@ -29,9 +29,6 @@ import {
 } from '@/features/playground/hooks/use-playground-fight';
 import { useBossList } from '@/features/playground/hooks/use-playground-hub';
 
-
-
-
 function BossHeader({ boss }: { boss: BossProfile }) {
   return (
     <div className="flex items-start gap-3">
@@ -41,13 +38,12 @@ function BossHeader({ boss }: { boss: BossProfile }) {
           {boss.name}
         </h1>
         <p className="figure text-[15px] text-ink-2">{eloLabel(boss)}</p>
-        
+
         {boss.description ? <p className="text-[15px] text-ink-2">{boss.description}</p> : null}
       </div>
     </div>
   );
 }
-
 
 function FightIntro({
   boss,
@@ -62,7 +58,7 @@ function FightIntro({
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
         <p className="text-[17px] font-semibold text-ink">{STR.playground.startTitle}</p>
-        
+
         <p className="text-[15px] text-ink-2">
           {needsSideChoice
             ? STR.playground.bossPlaysAny
@@ -91,7 +87,6 @@ function FightIntro({
   );
 }
 
-
 function BossStatus({ fight }: { fight: PlaygroundFight }) {
   const problem = searchProblem(fight.search);
 
@@ -112,14 +107,12 @@ function BossStatus({ fight }: { fight: PlaygroundFight }) {
     );
   }
 
-  
-  
   if (fight.phase !== 'fight' || fight.turn === fight.side) return null;
 
   return (
     <p role="status" className="text-[15px] text-ink-2">
       {STR.playground.thinking}
-      
+
       {fight.search.depth > 0 ? (
         <>
           {' · '}
@@ -133,7 +126,6 @@ function BossStatus({ fight }: { fight: PlaygroundFight }) {
   );
 }
 
-
 function verdictText(outcome: FightOutcome): { headline: string; reason: string | null } {
   const reasonOf: Record<FightReason, string | null> = {
     checkmate: STR.playground.reasonCheckmate,
@@ -145,8 +137,6 @@ function verdictText(outcome: FightOutcome): { headline: string; reason: string 
     time: STR.playground.reasonTime,
   };
   if (outcome.kind === 'win') {
-    
-    
     return { headline: STR.playground.winText, reason: reasonOf[outcome.reason] };
   }
   if (outcome.kind === 'loss') {
@@ -158,7 +148,6 @@ function verdictText(outcome: FightOutcome): { headline: string; reason: string 
   }
   return { headline: STR.playground.drawText, reason: reasonOf[outcome.reason] };
 }
-
 
 function NextBossLink({ boss }: { boss: BossProfile }) {
   const { bosses } = useBossList();
@@ -175,7 +164,6 @@ function NextBossLink({ boss }: { boss: BossProfile }) {
   );
 }
 
-
 function Verdict({
   fight,
   onRestart,
@@ -184,22 +172,22 @@ function Verdict({
 }: {
   fight: PlaygroundFight;
   onRestart: () => void;
-  
+
   showNextBoss?: boolean;
-  
+
   winActions?: ReactNode;
 }) {
   if (!fight.outcome) return null;
 
   const { headline, reason } = verdictText(fight.outcome);
-  
+
   const line =
     fight.outcome.kind === 'win'
       ? STR.playground.replies.resign
       : fight.outcome.kind === 'loss'
         ? STR.playground.replies.victory
         : STR.playground.replies.draw;
-  
+
   const pgn = fightPgnOf(fight.boss.fen, fight.sans);
 
   return (
@@ -227,7 +215,7 @@ function Verdict({
         {fight.outcome.kind === 'win' && showNextBoss ? <NextBossLink boss={fight.boss} /> : null}
         {winActions}
       </div>
-      
+
       {pgn ? (
         <div className="flex flex-wrap items-center gap-2">
           <AnalyzeButton fen={fight.fen} pgn={pgn} text={STR.playground.fightReviewCta} />
@@ -238,11 +226,9 @@ function Verdict({
   );
 }
 
-
 function FightActions({ fight }: { fight: PlaygroundFight }) {
   if (fight.phase !== 'fight') return null;
 
-  
   return (
     <div className="flex flex-col gap-2 border-t border-border pt-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -301,7 +287,6 @@ function FightActions({ fight }: { fight: PlaygroundFight }) {
   );
 }
 
-
 function FightBoard({
   fight,
   exit: customExit,
@@ -310,9 +295,9 @@ function FightBoard({
   winActions,
 }: {
   fight: PlaygroundFight;
-  
+
   exit?: TaskExit;
-  
+
   header?: ReactNode;
   showNextBoss?: boolean;
   winActions?: ReactNode;
@@ -321,11 +306,10 @@ function FightBoard({
   const look = useBoardLook();
   const [, navigate] = useLocation();
 
-  
   const history = usePlayedHistory(fight.boss.fen, fight.fen, fight.records);
-  
+
   const frozen = history.viewing || fight.phase !== 'fight';
-  
+
   const exit = customExit ?? {
     label: STR.playground.toLadderCta,
     onExit: () => navigate(PLAYGROUND_HREF),
@@ -337,7 +321,7 @@ function FightBoard({
         <div className="flex flex-col gap-3">
           {header}
           <BossHeader boss={fight.boss} />
-          
+
           {fight.clock.control ? (
             <FightClocks
               control={fight.clock.control}
@@ -349,12 +333,12 @@ function FightBoard({
         </div>
       }
       back={<TaskBack exit={exit} />}
-      
+
       turn={fight.phase === 'fight' ? turnOf(fight.fen) : null}
-      
+
       turnSpace
       flip={fight.flip}
-      
+
       listView
       board={
         <InteractiveBoard
@@ -415,7 +399,6 @@ function FightBoard({
   );
 }
 
-
 export function PlaygroundFightBoard({
   boss,
   exit,
@@ -429,7 +412,7 @@ export function PlaygroundFightBoard({
   header?: ReactNode;
   showNextBoss?: boolean;
   winActions?: ReactNode;
-  
+
   onOutcome?: (outcome: FightOutcome) => void;
 }) {
   const fight = usePlaygroundFight(boss);

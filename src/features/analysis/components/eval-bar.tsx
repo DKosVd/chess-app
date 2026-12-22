@@ -5,9 +5,6 @@ import { evalBarLabel } from '@/features/engine/utils/score-label';
 import { cn } from '@/lib/cn';
 import { whitePovCp, whiteWinPercent } from '@/lib/eval-score';
 
-
-
-
 function barParts(score: EngineScore | null, turn: 'w' | 'b') {
   const cp = whitePovCp(score, turn);
   const percent =
@@ -21,7 +18,6 @@ function barParts(score: EngineScore | null, turn: 'w' | 'b') {
   return { share: percent / 100, label: evalBarLabel(score, turn) };
 }
 
-
 export function EvalBarVertical({
   score,
   turn,
@@ -30,7 +26,7 @@ export function EvalBarVertical({
 }: {
   score: EngineScore | null;
   turn: 'w' | 'b';
-  
+
   orientation: BoardOrientation;
   className?: string;
 }) {
@@ -41,7 +37,7 @@ export function EvalBarVertical({
       aria-label={label}
       className={cn(
         'eval-bar eval-bar-v w-2.5 shrink-0 rounded-full border border-border-strong',
-        
+
         orientation === 'black' && 'eval-bar-v-flipped',
         className,
       )}

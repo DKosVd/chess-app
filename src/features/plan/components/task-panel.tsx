@@ -10,9 +10,6 @@ import {
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
-
-
 export function TaskProgress({ index, total }: { index: number; total: number }) {
   const segments = Math.max(1, total);
 
@@ -36,7 +33,6 @@ export function TaskProgress({ index, total }: { index: number; total: number })
   );
 }
 
-
 export function TaskTopRow({
   exit,
   index,
@@ -46,7 +42,7 @@ export function TaskTopRow({
   exit: { label: string; onExit: () => void };
   index: number;
   total: number;
-  
+
   children?: ReactNode;
 }) {
   return (
@@ -69,7 +65,6 @@ export function TaskTopRow({
   );
 }
 
-
 export function TaskSoundButton() {
   const { enabled, setEnabled } = useBoardSoundSetting();
 
@@ -88,7 +83,6 @@ export function TaskSoundButton() {
     </button>
   );
 }
-
 
 export function TaskHeroCard({
   label,
@@ -122,7 +116,6 @@ export function TaskHeroCard({
   );
 }
 
-
 function NavButton({
   label,
   icon,
@@ -153,7 +146,6 @@ function NavButton({
     </button>
   );
 }
-
 
 export function TaskBottomBar({
   nav,
@@ -206,7 +198,6 @@ export function TaskBottomBar({
   );
 }
 
-
 export type TaskMascotState = 'hint' | 'correct' | 'wrong';
 
 const MASCOT_ART: Record<TaskMascotState, string> = {
@@ -214,7 +205,6 @@ const MASCOT_ART: Record<TaskMascotState, string> = {
   correct: '/home/task-correct.png',
   wrong: '/home/task-wrong.png',
 };
-
 
 export function TaskMascot({ state, children }: { state: TaskMascotState; children?: ReactNode }) {
   return (
@@ -246,7 +236,6 @@ export function TaskMascot({ state, children }: { state: TaskMascotState; childr
     </div>
   );
 }
-
 
 export function TaskHintIcon({ className }: { className?: string }) {
   return <TaskLampIcon className={className} />;

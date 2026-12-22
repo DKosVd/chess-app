@@ -13,17 +13,12 @@ import { Select } from '@/components/ui/select';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
 
-
 const DEPTH_FULL = 'full';
-
 
 function depthLabel(choice: number | null): string {
   if (choice === null) return STR.courseReview.depthFull;
   return `${choice} ${pluralForm(choice, STR.courseReview.depthMovesForms)}`;
 }
-
-
-
 
 function SettingCaption({ children }: { children: ReactNode }) {
   return <span className="text-[15px] text-ink-2">{children}</span>;
@@ -38,33 +33,30 @@ export function CourseReviewSettings({
   saved,
   error,
 }: {
-  
   requiredAttempts: number;
-  
+
   quizTiming: CourseQuizTiming | null;
-  
+
   quizDepthMoves: number | null;
-  
+
   autoNextRepetition: boolean;
-  
+
   onSave: (patch: Partial<UserCourseSettings>) => void;
-  
+
   saving: boolean;
-  
+
   saved: boolean;
-  
+
   error: boolean;
 }) {
   const timing = quizTiming ?? DEFAULT_QUIZ_TIMING;
 
   return (
     <div className="flex flex-col gap-4">
-      
       <h2 className="pr-8 text-[17px] font-semibold tracking-[-0.01em] text-ink">
         {STR.courseReview.settingsSection}
       </h2>
 
-      
       <div className="flex flex-col gap-1.5">
         <SettingCaption>{STR.courseReview.settingsTitle}</SettingCaption>
         <Segmented
@@ -79,7 +71,6 @@ export function CourseReviewSettings({
         />
       </div>
 
-      
       <div className="flex flex-col gap-1.5">
         <SettingCaption>{STR.courseReview.timingTitle}</SettingCaption>
         <Segmented
@@ -94,7 +85,6 @@ export function CourseReviewSettings({
         />
       </div>
 
-      
       <Select
         label={STR.courseReview.depthTitle}
         className="flex-col items-start gap-1 text-[15px]"
@@ -108,7 +98,6 @@ export function CourseReviewSettings({
         }))}
       />
 
-      
       <div className="flex flex-col gap-1.5">
         <SettingCaption>{STR.courseReview.autoNextTitle}</SettingCaption>
         <label className="flex items-center gap-2">

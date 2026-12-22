@@ -2,10 +2,9 @@ import { useCallback, useState } from 'react';
 import { reviewApi } from '@/api/review';
 import { STR } from '@/ui/strings';
 
-
 export function useReviewStart() {
   const [starting, setStarting] = useState(false);
-  
+
   const [error, setError] = useState<string | null>(null);
 
   const start = useCallback(async (): Promise<string | null> => {

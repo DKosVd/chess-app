@@ -19,14 +19,13 @@ import {
   type PuzzleRatingsView,
 } from '@/features/puzzles/utils/puzzle-ratings';
 
-
 function PuzzleRunHeader({ card }: { card: PuzzleNextResponse }) {
   return (
     <div className="flex flex-col gap-3">
       <h1 className="text-[19px] leading-tight font-semibold tracking-[-0.01em] text-ink">
         {STR.puzzles.cardKicker}
       </h1>
-      
+
       <p className="sr-only">
         №{card.puzzleId}
         <span aria-hidden="true"> · </span>
@@ -35,7 +34,6 @@ function PuzzleRunHeader({ card }: { card: PuzzleNextResponse }) {
     </div>
   );
 }
-
 
 function PuzzleRunMeta({ ratings }: { ratings: PuzzleRatingsView }) {
   const categoryRating = ratings.category?.rating?.rating;
@@ -72,19 +70,17 @@ function PuzzleRunMeta({ ratings }: { ratings: PuzzleRatingsView }) {
           </dd>
         </div>
       </dl>
-      
+
       <PuzzleAutoNextToggle />
     </div>
   );
 }
-
 
 function RatingLine({
   title,
   after,
   delta,
 }: {
-  
   title: string;
   after: number | null | undefined;
   delta: number | null | undefined;
@@ -93,14 +89,12 @@ function RatingLine({
   return (
     <p className="text-sm text-ink-2">
       {title}:{' '}
-      
       {change ? (
         <span className="whitespace-nowrap">
           {STR.puzzles.ratingBefore} {formatRating(change.before)} <span aria-hidden="true">→</span>{' '}
           {STR.puzzles.ratingAfter}
         </span>
       ) : null}{' '}
-      
       <span className="whitespace-nowrap">
         <span className="font-medium tabular-nums text-ink">
           {after != null ? formatRating(after) : STR.puzzles.ratingUnknown}
@@ -117,7 +111,6 @@ function RatingLine({
   );
 }
 
-
 function PuzzleOutcome({
   outcome,
   hinted,
@@ -125,15 +118,12 @@ function PuzzleOutcome({
   onNext,
 }: {
   outcome: PuzzleCompleteResponse;
-  
+
   hinted: boolean;
-  
+
   errored: boolean;
   onNext: () => void;
 }) {
-  
-  
-  
   const verdict = outcome.win
     ? STR.puzzles.winText
     : hinted
@@ -153,7 +143,7 @@ function PuzzleOutcome({
       >
         {verdict}
       </p>
-      
+
       {outcome.ratingTag && outcome.tagRating != null ? (
         <RatingLine
           title={categoryNameOf(outcome.ratingKind, outcome.ratingTag)}
@@ -170,7 +160,6 @@ function PuzzleOutcome({
     </div>
   );
 }
-
 
 export function PuzzleLoadError({
   emptyPool,
@@ -199,7 +188,6 @@ export function PuzzleLoadError({
   );
 }
 
-
 export function PuzzleRun({
   card,
   ratings,
@@ -213,12 +201,12 @@ export function PuzzleRun({
   onRetry,
 }: {
   card: PuzzleNextResponse;
-  
+
   ratings: PuzzleRatingsView;
   outcome: PuzzleCompleteResponse | null;
-  
+
   hinted: boolean;
-  
+
   errored: boolean;
   sending: boolean;
   sendError: boolean;
@@ -227,7 +215,7 @@ export function PuzzleRun({
   onRetry: () => void;
 }) {
   const [, navigate] = useLocation();
-  
+
   const exit = useMemo(
     () => ({
       label: STR.puzzles.toPick,
@@ -235,13 +223,12 @@ export function PuzzleRun({
     }),
     [navigate],
   );
-  
+
   const closeWithShownSolution = useCallback(
     (closed: SolvedAttempt) => onAttempt(closed),
     [onAttempt],
   );
 
-  
   const panelExtra = (
     <>
       {sending ? (
@@ -262,14 +249,10 @@ export function PuzzleRun({
     </>
   );
 
-  
   const result = outcome ? (
     <PuzzleOutcome outcome={outcome} hinted={hinted} errored={errored} onNext={onNext} />
   ) : null;
-  
-  
-  
-  
+
   const line = useMemo(() => solutionFromCard(card), [card]);
   if (!line) {
     return (
@@ -287,31 +270,29 @@ export function PuzzleRun({
 
   return (
     <div className="flex flex-col gap-4">
-      
       <SolutionBoardBody
         key={card.puzzleId}
         line={line}
         onAttempt={onAttempt}
-        
+
         mateWins
-        
-        
+
         submitOnSolve="delayed"
-        
+
         hintNotice={STR.puzzles.hintNotice}
-        
+
         wrongNotice={STR.puzzles.errorNotice}
-        
+
         verdictInPanel
-        
+
         moves="nav"
         header={<PuzzleRunHeader card={card} />}
         meta={<PuzzleRunMeta ratings={ratings} />}
         exit={exit}
-        
+
         onRevealSolved={closeWithShownSolution}
         revealSkip={false}
-        
+
         panelExtra={panelExtra}
         result={result}
       />

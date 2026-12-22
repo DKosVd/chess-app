@@ -16,8 +16,6 @@ import {
 import { evalCategoryOf } from '@/features/drills/utils/eval';
 import type { DrillAnswer } from '@/features/drills/hooks/use-drill-solver';
 
-
-
 function CandidateList({
   fen,
   moves,
@@ -25,7 +23,7 @@ function CandidateList({
 }: {
   fen: string;
   moves: readonly DrillTopMove[];
-  
+
   playedUci: string | null;
 }) {
   return (
@@ -75,7 +73,6 @@ function CandidateList({
   );
 }
 
-
 function bestMovesOf(
   item: DrillItem,
   candidates: readonly DrillTopMove[] | null,
@@ -91,13 +88,13 @@ function PlayedMoveLine({
 }: {
   fen: string;
   playedUci: string | null;
-  
+
   correct: boolean;
   lossCp: number | null;
 }) {
   const san = playedUci ? uciToSan(fen, playedUci) : null;
   if (!san) return null;
-  
+
   const band = correct ? null : moveQualityOf(lossCp);
   return (
     <p className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
@@ -129,9 +126,9 @@ export function DrillSolution({
 }: {
   item: DrillItem;
   answer: DrillAnswer;
-  
+
   playedLossCp?: number | null;
-  
+
   candidates?: readonly DrillTopMove[] | null;
 }) {
   if (item.kind === 'INTUITION') {
@@ -156,7 +153,6 @@ export function DrillSolution({
     const fen = item.fen ?? '';
     return (
       <div className="flex flex-col gap-1.5">
-        
         <PlayedMoveLine
           fen={fen}
           playedUci={answer.playedUci ?? null}
@@ -171,7 +167,7 @@ export function DrillSolution({
   if (item.kind === 'EVAL') {
     const sideToMove = turnOf(item.fen ?? '');
     const category = evalCategoryOf(item.evaluation ?? 0);
-    
+
     const shown = evalCategoryDisplay(category, sideToMove);
     return (
       <div className="flex flex-col gap-1.5">

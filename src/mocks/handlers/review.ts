@@ -13,7 +13,6 @@ import { UNAUTHORIZED, jsonError } from './helpers';
 import { userIdFromBearer } from './auth';
 import { recordPlanAttempt } from '@/mocks/state/plan';
 
-
 export const reviewHandlers = [
   http.get('/api/v1/review', ({ request }) => {
     const userId = userIdFromBearer(request);
@@ -22,7 +21,7 @@ export const reviewHandlers = [
     const filter = (url.searchParams.get('filter') as ReviewFilter | null) ?? 'ALL';
     const page = Number(url.searchParams.get('page') ?? '1') || 1;
     const pageSize = Math.min(50, Number(url.searchParams.get('pageSize') ?? '20') || 20);
-    
+
     const requestedKind = url.searchParams.get('kind') as ReviewKind | null;
     const kind = requestedKind && supportsReviewKind(filter) ? requestedKind : null;
     const all = listReviews(userId, filter, kind);
@@ -39,7 +38,7 @@ export const reviewHandlers = [
   http.get('/api/v1/review/due', ({ request }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
-    
+
     return HttpResponse.json(listReviews(userId, 'READY'));
   }),
 
@@ -65,7 +64,7 @@ export const reviewHandlers = [
     if (!userId) return UNAUTHORIZED();
     const body = (await request.json().catch(() => ({}))) as SessionAttempt;
     submitReviewAttempt(userId, body);
-    
+
     return HttpResponse.json(recordPlanAttempt(userId, body));
   }),
 ];

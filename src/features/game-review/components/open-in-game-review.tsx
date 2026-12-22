@@ -5,16 +5,13 @@ import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { gameReviewLink } from '@/features/game-review/constants';
 
-
-
-
 function useGameReviewLink(pgn: string): string | null {
   return useMemo(() => gameReviewLink(pgn), [pgn]);
 }
 
 export function GameReviewLink({
   pgn,
-  
+
   label,
   className,
 }: {
@@ -28,11 +25,10 @@ export function GameReviewLink({
   return (
     <a
       href={href}
-      
-      
+
       target="_blank"
       rel="noopener noreferrer"
-      
+
       aria-label={label}
       className={cn(
         buttonVariants({ variant: 'outline', size: 'sm' }),

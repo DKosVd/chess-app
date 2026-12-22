@@ -7,21 +7,20 @@ import { analysisReport } from '@/features/game-review/utils/analysis-report';
 import type { ReviewGame } from '@/features/game-review/utils/review-game';
 import type { GameReviewRun } from './use-game-review-run';
 
-
 export type AnalysisSaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
 
 export interface GameAnalysisSave {
   status: AnalysisSaveStatus;
-  
+
   retry: () => void;
 }
 
 export function useGameAnalysisSave(game: ReviewGame, run: GameReviewRun): GameAnalysisSave {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<AnalysisSaveStatus>('idle');
-  
+
   const savedRef = useRef(new Set<string>());
-  
+
   const payloadRef = useRef<GameAnalysisInput | null>(null);
 
   const save = useCallback(
@@ -29,8 +28,7 @@ export function useGameAnalysisSave(game: ReviewGame, run: GameReviewRun): GameA
       setStatus('saving');
       try {
         await analysisGamesApi.save(payload);
-        
-        
+
         await queryClient.invalidateQueries({ queryKey: analysisGamesKeys.all });
         setStatus('saved');
       } catch {
@@ -43,7 +41,6 @@ export function useGameAnalysisSave(game: ReviewGame, run: GameReviewRun): GameA
   const analysis = run.analysis;
   const key = `${game.key}#${run.depth}`;
   useEffect(() => {
-    
     if (run.restored) return;
     if (run.status !== 'ready' || analysis === null) return;
     if (savedRef.current.has(key)) return;

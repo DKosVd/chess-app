@@ -1,11 +1,9 @@
 import { create } from 'zustand';
 import type { AccessFeature } from '@/features/access/constants';
 
-
 export interface PaidGateState {
-  
   feature: AccessFeature | null;
-  
+
   ask: (feature: AccessFeature) => void;
   close: () => void;
 }

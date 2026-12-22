@@ -17,11 +17,7 @@ import { videoSourceOf } from '@/features/video/utils/video-source';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
-
-
 type ChapterView = ReturnType<typeof useCourseChapter>;
-
 
 function repNote(view: ChapterView) {
   if (!view.repError) return null;
@@ -31,7 +27,6 @@ function repNote(view: ChapterView) {
     </p>
   );
 }
-
 
 function CourseChapterBody() {
   const [match, params] = useRoute(ROUTES.courseChapter);
@@ -47,22 +42,17 @@ function CourseChapterBody() {
 
   if (view.notFound || !view.course) return <CourseNotFound />;
 
-  
   if (view.gated) return <CoursePremiumGate />;
 
-  
   if (view.chapterMissing || !view.chapter) {
     return <CourseChapterNotFound courseId={view.course.id} />;
   }
 
-  
   if (view.selected) {
-    
     const next = view.nextLine;
-    
+
     const kind = lineKindOf(view.selected);
-    
-    
+
     const firstPass = view.firstPass && kind !== 'exercise';
     return (
       <MoveTrainer
@@ -71,35 +61,27 @@ function CourseChapterBody() {
         kind={kind}
         courseColor={view.course.color}
         onRefresh={() => void view.refetch()}
-        
-        
-        
+
         onContinue={
           next && courseId && chapterId
             ? () => go(courseLineHref(courseId, chapterId, next.id))
             : undefined
         }
-        
-        
+
         onComplete={(result) => {
           view.recordRep(result.perfect);
           void view.refetchProgress();
         }}
-        
-        
-        
+
         autoAdvance={view.autoNextRepetition}
-        
+
         series={view.series}
-        
-        
-        
-        
+
         firstPass={firstPass}
         showLine={view.showLine && kind !== 'exercise'}
-        
+
         depthMoves={view.depthMoves}
-        
+
         note={repNote(view)}
       />
     );
@@ -116,7 +98,6 @@ function CourseChapterBody() {
         ) : null}
       </div>
 
-      
       <VideoBlock
         source={videoSourceOf(view.chapter)}
         title={STR.video.titles.chapter}
@@ -131,7 +112,6 @@ function CourseChapterBody() {
           {STR.course.errorLoad}
         </p>
       ) : view.lines.variations.length === 0 ? (
-        
         <p className="text-sm text-ink-2">{STR.course.emptyLines}</p>
       ) : (
         <CourseChapterLines
@@ -151,7 +131,6 @@ function CourseChapterBody() {
     </article>
   );
 }
-
 
 export function CourseChapterPage() {
   return <CourseChapterBody />;

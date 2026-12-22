@@ -5,7 +5,6 @@ import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 export function ProBanner() {
   const access = useAccess();
 

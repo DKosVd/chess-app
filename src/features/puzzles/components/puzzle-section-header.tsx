@@ -1,15 +1,13 @@
 import { type Icon as PhosphorIcon } from '@phosphor-icons/react';
 
-
 export function PuzzleSectionHeader({
   id,
   icon: Icon,
   title,
   lead,
 }: {
-  
   id: string;
-  
+
   icon?: PhosphorIcon;
   title: string;
   lead: string;

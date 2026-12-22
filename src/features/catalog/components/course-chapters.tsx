@@ -16,9 +16,6 @@ import {
 } from '@/features/catalog/constants';
 import { STR } from '@/ui/strings';
 
-
-
-
 function ChapterLearned({ chapter }: { chapter: CourseChapter }) {
   const percent = chapterLearnedPercent(chapter);
   const label = chapterProgressLabel(chapter);
@@ -32,7 +29,6 @@ function ChapterLearned({ chapter }: { chapter: CourseChapter }) {
   );
 }
 
-
 function CourseChapterCard({ courseId, chapter }: { courseId: string; chapter: CourseChapter }) {
   return (
     <li className="min-w-0">
@@ -41,11 +37,8 @@ function CourseChapterCard({ courseId, chapter }: { courseId: string; chapter: C
         aria-label={`${STR.course.openChapter}: ${chapter.title}`}
         className="block h-full rounded-md"
       >
-        
         <Card className={`flex h-full flex-col overflow-hidden rounded-md ${CARD_HOVER}`}>
-          
           <div className="flex min-w-0 flex-1 flex-col gap-1 px-3 py-2.5">
-            
             <CardTitle as="h3" className={CHAPTER_CARD_TITLE_BOX}>
               {chapter.title}
             </CardTitle>
@@ -55,7 +48,7 @@ function CourseChapterCard({ courseId, chapter }: { courseId: string; chapter: C
               </CardDescription>
             ) : null}
             <ChapterLearned chapter={chapter} />
-            
+
             <span className="mt-0.5 flex items-center gap-1 text-[15px] font-medium text-accent-text">
               {STR.course.openChapter}
               <CaretRight aria-hidden="true" className="size-4" />
@@ -67,7 +60,6 @@ function CourseChapterCard({ courseId, chapter }: { courseId: string; chapter: C
   );
 }
 
-
 export function CourseChapters({
   courseId,
   chapters,
@@ -75,7 +67,7 @@ export function CourseChapters({
 }: {
   courseId: string;
   chapters: readonly CourseChapter[];
-  
+
   action?: ReactNode;
 }) {
   if (chapters.length === 0) {

@@ -32,22 +32,17 @@ import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 function CoursesSection() {
-  
-  
   const { filters, setFilters, hasFilters } = useCourseFilters();
-  
-  
+
   const access = useAccess();
   const { courses, page, setPage, totalPages, total, isLoading, isError, isFetching, refetch } =
     useCatalogCourses(filters);
-  
+
   const firstLoad = isLoading && courses.length === 0;
 
   return (
     <div className="flex flex-col gap-8">
-      
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <h1 className={CATALOG_SECTION_TITLE}>{STR.catalog.coursesTitle}</h1>
         <CourseFilterPills
@@ -62,16 +57,11 @@ function CoursesSection() {
       ) : isError ? (
         <CatalogLoadError tab="courses" onRetry={refetch} back={false} />
       ) : courses.length === 0 ? (
-        
-        
-        
-        
         <div className="flex max-w-xl flex-col items-start gap-3">
           {hasFilters ? (
             <p className="text-sm text-ink-2">{STR.catalog.filtersEmpty}</p>
           ) : (
             <>
-              
               <p className="text-sm text-ink-2">
                 {total > 0 ? STR.catalog.emptyPage : STR.catalog.empty}
               </p>
@@ -87,7 +77,6 @@ function CoursesSection() {
           )}
         </div>
       ) : (
-        
         <ul aria-busy={isFetching} className={COURSE_CARD_GRID}>
           {courses.map((course) => (
             <li key={course.id} className="min-w-0">
@@ -97,7 +86,6 @@ function CoursesSection() {
         </ul>
       )}
 
-      
       {isFetching && !firstLoad ? (
         <p role="status" className="text-[15px] text-ink-2">
           {STR.catalog.updating}
@@ -113,7 +101,6 @@ function CoursesSection() {
     </div>
   );
 }
-
 
 function IdeaDayCard({
   idea,
@@ -132,7 +119,6 @@ function IdeaDayCard({
           <CardDescription className="line-clamp-3">{idea.body}</CardDescription>
         </CardHeader>
         <CardContent>
-          
           <Link href={ideaHref(idea.id)} className={cn(buttonVariants({ size: 'sm' }))}>
             {STR.catalog.ideaDay.open}
           </Link>
@@ -160,7 +146,6 @@ function IdeaDayCard({
   return null;
 }
 
-
 function IdeaArchiveCard({ idea }: { idea: Idea }) {
   return (
     <Card className="flex flex-row items-center gap-2">
@@ -181,7 +166,6 @@ function IdeaArchiveCard({ idea }: { idea: Idea }) {
   );
 }
 
-
 function IdeasSection() {
   const today = useIdeaOfToday();
   const archive = useCatalogIdeas();
@@ -190,12 +174,10 @@ function IdeasSection() {
   const scrollToArchive = () => {
     const node = document.getElementById(archiveRef);
     if (!node) return;
-    
-    
+
     const smooth = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     node.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
-    
-    
+
     node.focus({ preventScroll: true });
   };
 
@@ -244,7 +226,6 @@ function IdeasSection() {
   );
 }
 
-
 function MasterGameCard({ game }: { game: MasterGameSummary }) {
   return (
     <Card className="flex flex-row items-center gap-3">
@@ -268,7 +249,6 @@ function MasterGameCard({ game }: { game: MasterGameSummary }) {
     </Card>
   );
 }
-
 
 function GamesSection() {
   const list = useMasterGames();
@@ -299,20 +279,15 @@ function GamesSection() {
   );
 }
 
-
 function CatalogBody() {
   const { tab, hasTab, setTab } = useCatalogTab();
   const { limit } = useAccess();
-  
-  
-  
+
   const { isMobile } = useSidebar();
   useCatalogTabDefault(!isMobile);
-  
+
   const limited = limit('catalogIdeas') !== Number.POSITIVE_INFINITY;
 
-  
-  
   if (isMobile && !hasTab) {
     return <CatalogHub onSelect={setTab} />;
   }
@@ -350,7 +325,6 @@ function CatalogBody() {
     </div>
   );
 }
-
 
 export function CatalogPage() {
   return <CatalogBody />;

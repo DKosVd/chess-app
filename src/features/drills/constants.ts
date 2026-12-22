@@ -20,14 +20,9 @@ import { MOVE_QUALITY_GOOD_MAX_CP, type MoveQualityId } from '@/lib/move-quality
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
-
-
 export const IMPLEMENTED_DRILL_KINDS: DrillKind[] = ['INTUITION', 'QUIET', 'EVAL', 'GUESS'];
 
-
 export const HUB_DRILL_KINDS: DrillKind[] = ['INTUITION', 'QUIET', 'EVAL'];
-
 
 export const DRILL_KIND_ICONS: Record<DrillKind, PhosphorIcon> = {
   INTUITION: Eye,
@@ -36,20 +31,13 @@ export const DRILL_KIND_ICONS: Record<DrillKind, PhosphorIcon> = {
   GUESS: Crown,
 };
 
-
 export const EDITORIAL_DRILL_KINDS: ReadonlySet<DrillKind> = new Set<DrillKind>(['GUESS']);
-
 
 export const DRILL_KINDS: DrillKind[] = ['INTUITION', 'QUIET', 'EVAL', 'GUESS'];
 
-
 export const MOVE_DRILL_KINDS: DrillKind[] = ['INTUITION', 'QUIET'];
 
-
 export const EVAL_DRILL_KIND: DrillKind = 'EVAL';
-
-
-
 
 export type EvalCategoryId =
   | 'losing'
@@ -60,21 +48,19 @@ export type EvalCategoryId =
   | 'bigEdge'
   | 'winning';
 
-
 export interface EvalCategory {
   id: EvalCategoryId;
-  
+
   symbol: string;
   min: number;
   max: number;
-  
+
   rangeLabel: string;
-  
+
   side: 'mover' | 'opponent' | 'equal';
-  
+
   degree: 'winning' | 'big' | 'slight' | 'equal';
 }
-
 
 export const EVAL_CATEGORIES: EvalCategory[] = [
   {
@@ -142,18 +128,13 @@ export const EVAL_CATEGORIES: EvalCategory[] = [
   },
 ];
 
-
 export const EVAL_SCORE_BY_DISTANCE = [1, 0.5, 0.1] as const;
-
 
 export const EVAL_MIN_SCORE = 0;
 
-
 export const GUESS_GOOD_THRESHOLD_CP = MOVE_QUALITY_GOOD_MAX_CP;
 
-
 export const GUESS_DRILL_KIND: DrillKind = 'GUESS';
-
 
 export const GUESS_RATING_BASE = 3100;
 
@@ -166,9 +147,6 @@ export const GUESS_RATING_MAX = 3000;
 
 export const GUESS_ACPL_FALLBACK = 100;
 
-
-
-
 export const GUESS_ANALYZE_BUDGET_MS = 6000;
 
 export const GUESS_BEAT_MS = 500;
@@ -177,7 +155,6 @@ export const GUESS_DECIDED_CP = 500;
 
 export const GUESS_SHARED_MISTAKE_IDS: readonly MoveQualityId[] = ['mistake', 'blunder'];
 
-
 export const GUESS_ACPL_ADVANTAGE_STEPS = [
   { min: 500, factor: 0.2 },
   { min: 300, factor: 0.4 },
@@ -185,56 +162,42 @@ export const GUESS_ACPL_ADVANTAGE_STEPS = [
   { min: 50, factor: 0.8 },
 ] as const;
 
-
 export const STORM_REVIEW_MS = 1500;
-
 
 export const STORM_TIME_LIMIT_SECONDS: Partial<Record<DrillKind, number>> = {
   INTUITION: 180,
 };
 
-
 export function stormTimeLimitSeconds(kind: DrillKind): number | null {
   return STORM_TIME_LIMIT_SECONDS[kind] ?? null;
 }
 
-
 export const VERDICT_BUDGET_MS = 5000;
-
 
 export const CANDIDATES_BUDGET_MS = 10_000;
 
-
 export const DEFAULT_DRILL_MODE: DrillMode = 'single';
 
-
 export const IMPLEMENTED_DRILL_MODES: DrillMode[] = ['single', 'storm'];
-
 
 export function canStorm(kind: DrillKind): boolean {
   return STORM_DRILL_KINDS.includes(kind);
 }
 
-
 export const DRILL_MODE_QUERY_PARAM = 'drillMode';
-
 
 export function blankToUndefined(value: string | null | undefined): string | undefined {
   const trimmed = value?.trim();
   return trimmed ? trimmed : undefined;
 }
 
-
 export const DRILL_FILTER_MAX_LENGTH = 60;
 
-
 export const DRILL_OPENING_INPUT_MAX_LENGTH = 60;
-
 
 export function normalizeDrillFamily(value: string | null | undefined): string | undefined {
   return normalizeDrillPlayer(value);
 }
-
 
 export function hasDrillFilter(filter: DrillFilter): boolean {
   return Boolean(
@@ -242,12 +205,10 @@ export function hasDrillFilter(filter: DrillFilter): boolean {
   );
 }
 
-
 export function normalizeDrillColor(value: string | null | undefined): DrillColor | undefined {
   const normalized = value?.trim().toLowerCase();
   return normalized === 'w' || normalized === 'b' ? normalized : undefined;
 }
-
 
 export function normalizeDrillPlayer(value: string | null | undefined): string | undefined {
   const normalized = blankToUndefined(value?.replace(/\s+/g, ' '));
@@ -255,11 +216,9 @@ export function normalizeDrillPlayer(value: string | null | undefined): string |
   return normalized.slice(0, DRILL_FILTER_MAX_LENGTH).trim() || undefined;
 }
 
-
 export function normalizeDrillOpening(value: string | null | undefined): string | undefined {
   return normalizeDrillPlayer(value);
 }
-
 
 export function normalizeDrillResult(value: string | null | undefined): DrillResult | undefined {
   const normalized = value?.trim().toUpperCase();
@@ -268,13 +227,10 @@ export function normalizeDrillResult(value: string | null | undefined): DrillRes
     : undefined;
 }
 
-
 export function normalizeDrillFen(value: string | null | undefined): string | undefined {
   const trimmed = blankToUndefined(value);
   return trimmed ? (normalizeFen(trimmed) ?? undefined) : undefined;
 }
-
-
 
 export function parseDrillFilter(search: string): DrillFilter {
   const params = new URLSearchParams(search);
@@ -284,8 +240,7 @@ export function parseDrillFilter(search: string): DrillFilter {
   const result = normalizeDrillResult(params.get(DRILL_RESULT_PARAM));
   const fen = normalizeDrillFen(params.get(DRILL_FEN_PARAM));
   const color = normalizeDrillColor(params.get(DRILL_COLOR_PARAM));
-  
-  
+
   return {
     ...(family ? { family } : null),
     ...(opening ? { opening } : null),
@@ -296,7 +251,6 @@ export function parseDrillFilter(search: string): DrillFilter {
   };
 }
 
-
 export function drillFilterText(filter: DrillFilter): string {
   return [
     filter.color ? STR.drills.colorWords[filter.color] : undefined,
@@ -304,41 +258,37 @@ export function drillFilterText(filter: DrillFilter): string {
     filter.opening,
     filter.player,
     filter.result ? STR.drills.resultWords[filter.result] : undefined,
-    
+
     filter.fen ? STR.drills.filterFenChip : undefined,
   ]
     .filter(Boolean)
     .join(' · ');
 }
 
-
 export const DRILL_SETUP_PARAM = 'setup';
-
 
 export function drillSetupHref(kind: DrillKind): string {
   return `${drillRunHref(kind, DEFAULT_DRILL_MODE)}&${DRILL_SETUP_PARAM}=1`;
 }
 
-
 export function hasDrillSetup(search: string): boolean {
   return new URLSearchParams(search).get(DRILL_SETUP_PARAM) === '1';
 }
-
 
 export function drillRunHref(
   kind: DrillKind,
   mode: DrillMode,
   filter: DrillFilter = {},
-  
+
   base: string = ROUTES.drillRun,
-  
+
   pgn?: string,
 ): string {
   const params = new URLSearchParams({ [DRILL_MODE_QUERY_PARAM]: mode });
-  
+
   const color = normalizeDrillColor(filter.color);
   if (color) params.set(DRILL_COLOR_PARAM, color);
-  
+
   const family = normalizeDrillFamily(filter.family);
   if (family) params.set(DRILL_FAMILY_PARAM, family);
   const opening = normalizeDrillOpening(filter.opening);
@@ -349,17 +299,15 @@ export function drillRunHref(
   if (result) params.set(DRILL_RESULT_PARAM, result);
   const fen = normalizeDrillFen(filter.fen);
   if (fen) params.set(DRILL_FEN_PARAM, fen);
-  
+
   const game = pgn?.trim();
   if (game) params.set(DRILL_PGN_PARAM, game);
   return `${base.replace(':kind', drillKindPath(kind))}?${params.toString()}`;
 }
 
-
 export function parseDrillPgn(search: string): string {
   return (new URLSearchParams(search).get(DRILL_PGN_PARAM) ?? '').trim();
 }
-
 
 export function drillHub(kind: DrillKind): { href: string; label: string } {
   return kind === GUESS_DRILL_KIND
@@ -367,23 +315,20 @@ export function drillHub(kind: DrillKind): { href: string; label: string } {
     : { href: ROUTES.trainDrills, label: STR.drills.backToHub };
 }
 
-
 export function masterMovesHref(
   filter: DrillFilter = {},
   mode: DrillMode = DEFAULT_DRILL_MODE,
-  
+
   pgn?: string,
 ): string {
   return drillRunHref(GUESS_DRILL_KIND, mode, filter, ROUTES.trainMasterMoves, pgn);
 }
-
 
 export function parseDrillKind(value: string | undefined): DrillKind | null {
   if (!value) return null;
   const upper = value.toUpperCase();
   return (DRILL_KINDS as readonly string[]).includes(upper) ? (upper as DrillKind) : null;
 }
-
 
 export function parseDrillMode(kind: DrillKind, search: string): DrillMode {
   const raw = new URLSearchParams(search).get(DRILL_MODE_QUERY_PARAM);

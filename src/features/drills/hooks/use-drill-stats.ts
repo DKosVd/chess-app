@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import type { DrillKind, DrillKindStats } from '@/api/drills';
 import { useProfile } from '@/features/profile/hooks/use-profile';
 
-
 export function useDrillStats(): Partial<Record<DrillKind, DrillKindStats>> {
   const { profile } = useProfile();
 

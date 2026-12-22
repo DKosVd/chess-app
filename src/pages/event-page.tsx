@@ -25,7 +25,6 @@ import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 function BackToEvents() {
   return (
     <Link
@@ -37,7 +36,6 @@ function BackToEvents() {
     </Link>
   );
 }
-
 
 function EventHero({ event }: { event: EventDetail }) {
   const background = event.backgroundUrl ?? event.assets?.backgroundUrl;
@@ -66,7 +64,6 @@ function EventHero({ event }: { event: EventDetail }) {
     </div>
   );
 }
-
 
 function EventProgressPanel({ event }: { event: EventDetail }) {
   if (event.status === 'UPCOMING') {
@@ -119,7 +116,6 @@ function EventProgressPanel({ event }: { event: EventDetail }) {
   );
 }
 
-
 function EventMapCard({ event }: { event: EventDetail }) {
   if (event.locked) {
     return <PaidPlaceholder titleAs="h2" />;
@@ -138,7 +134,6 @@ function EventMapCard({ event }: { event: EventDetail }) {
   );
 }
 
-
 function EventRewards({ event }: { event: EventDetail }) {
   return (
     <section aria-labelledby="event-rewards" className="flex flex-col gap-3">
@@ -154,7 +149,6 @@ function EventRewards({ event }: { event: EventDetail }) {
     </section>
   );
 }
-
 
 function EventBody({ eventId }: { eventId: string }) {
   const query = useEvent(eventId);
@@ -211,7 +205,6 @@ function EventBody({ eventId }: { eventId: string }) {
     </div>
   );
 }
-
 
 export function EventPage() {
   const [, params] = useRoute(ROUTES.event);

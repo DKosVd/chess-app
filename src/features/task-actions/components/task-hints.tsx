@@ -4,16 +4,13 @@ import { Button } from '@/components/ui/button';
 import { STR } from '@/ui/strings';
 import { useHintChain, type HintStepId } from '@/features/task-actions/hooks/use-hint-chain';
 
-
 export interface TaskHintsProps {
-  
   onHighlight?: () => void;
-  
+
   onWords?: () => void;
-  
+
   onMove?: () => void;
 }
-
 
 const STEP_VIEW: Record<HintStepId, { icon: ReactNode; label: string }> = {
   highlight: {
@@ -36,11 +33,10 @@ export function TaskHintButton({
   children,
   className,
 }: {
-  
   icon: ReactNode;
   onClick: () => void;
   children: ReactNode;
-  
+
   className?: string;
 }) {
   return (
@@ -50,7 +46,6 @@ export function TaskHintButton({
     </Button>
   );
 }
-
 
 export function TaskHints({ onHighlight, onWords, onMove }: TaskHintsProps) {
   const { current, take } = useHintChain({ onHighlight, onWords, onMove });

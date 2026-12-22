@@ -12,9 +12,7 @@ import { useSubscriptionStore } from '@/features/billing/hooks/subscription-stor
 import { LEGAL } from '@/ui/legal';
 import { STR } from '@/ui/strings';
 
-
 export type BillingViewStatus = 'NONE' | 'TRIALING' | 'ACTIVE';
-
 
 export function useBilling() {
   const user = useAuthStore((s) => s.user);
@@ -23,20 +21,17 @@ export function useBilling() {
   const grant = useSubscriptionStore((s) => s.grant);
   const clearSub = useSubscriptionStore((s) => s.clear);
 
-  
   const { plan } = useAccess();
   const tier: Tier = plan.tier ?? 'FREE';
   const isPro = plan.isPro;
   const serverStatus: SubscriptionInfo | null = plan.serverStatus;
   const subscription: BillingViewStatus = plan.subscriptionStatus;
 
-  
   useEffect(() => {
     if (userId) attachUser(userId);
     else clearSub();
   }, [userId, attachUser, clearSub]);
 
-  
   const trialDaysLeft = useMemo(() => {
     if (serverStatus?.status !== 'TRIALING' || !serverStatus.trialEndsAt) return 0;
     return Math.max(
@@ -45,11 +40,10 @@ export function useBilling() {
     );
   }, [serverStatus]);
 
-  
   const applyGranted = useCallback(
     (info: SubscriptionInfo) => {
       if (!userId) return;
-      
+
       useProfileStore.getState().setTier('LITE');
       grant(userId, info);
     },
@@ -65,8 +59,6 @@ export function useBilling() {
   }, []);
 
   const startTrial = useMutation({
-    
-    
     mutationFn: () =>
       billingApi.trial(BILLING_TRIAL_TOKEN, {
         offerAccepted: true,

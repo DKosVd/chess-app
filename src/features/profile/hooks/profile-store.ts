@@ -4,33 +4,30 @@ import type { DrillKind, DrillKindStats } from '@/api/drills';
 import { profileApi } from '@/api/profile';
 import type { BoardSettingsDto, ProfileResponse, PuzzleMixStrategy } from '@/api/profile';
 
-
-
-
 export type ProfileStatus = 'loading' | 'ready' | 'error';
 
 interface ProfileStoreState {
   profile: ProfileResponse | null;
   status: ProfileStatus;
-  
+
   loadProfile: () => Promise<void>;
-  
+
   setProfile: (profile: ProfileResponse) => void;
-  
+
   setTier: (tier: ProfileResponse['tier']) => void;
-  
+
   patchBoardSettings: (settings: BoardSettingsDto) => void;
-  
+
   patchPuzzleMixStrategy: (strategy: PuzzleMixStrategy) => void;
-  
+
   patchDrillStats: (kind: DrillKind, stats: Omit<DrillKindStats, 'kind'>) => void;
-  
+
   patchPuzzleRating: (rating: number) => void;
-  
+
   patchPuzzleTagRating: (kind: string | null | undefined, tag: string, rating: number) => void;
-  
+
   patchTrackedThemes: (themeIds: string[]) => void;
-  
+
   clear: () => void;
 }
 
@@ -45,7 +42,6 @@ export const useProfileStore = create<ProfileStoreState>()(
         try {
           set({ profile: await profileApi.get(), status: 'ready' });
         } catch {
-          
           set({ profile: null, status: 'error' });
         }
       },

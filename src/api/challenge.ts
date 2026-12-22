@@ -1,28 +1,22 @@
 import { request } from '@/lib/api';
 
-
-
-
 export interface LichessPuzzleCard {
-  
   puzzleId: string;
-  
+
   fen: string;
-  
+
   moves: string;
-  
+
   rating?: number;
-  
+
   pgn?: string | null;
 }
-
 
 export interface ChallengeSet {
   date: string;
   puzzles: LichessPuzzleCard[];
   timeLimitSeconds?: number;
 }
-
 
 export interface LeaderboardEntry {
   userId: string;
@@ -32,7 +26,6 @@ export interface LeaderboardEntry {
   timeSpentSeconds: number;
   rank: number;
 }
-
 
 export interface ChallengeAttempt {
   id: string;
@@ -45,18 +38,15 @@ export interface ChallengeAttempt {
 }
 
 export const challengeApi = {
-  
   async today(): Promise<ChallengeSet> {
     return request<ChallengeSet>('/challenge');
   },
 
-  
   async leaderboard(date?: string): Promise<LeaderboardEntry[]> {
     const qs = date ? `?date=${encodeURIComponent(date)}` : '';
     return request<LeaderboardEntry[]>(`/challenge/leaderboard${qs}`);
   },
 
-  
   async submit(input: {
     date?: string;
     correct: number;

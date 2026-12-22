@@ -3,9 +3,8 @@ import type { DailyRatingChange } from '@/api/progress';
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 export interface StreakFacts {
-  
   trainingDays: number;
-  
+
   positions: number;
 }
 
@@ -16,12 +15,11 @@ export interface StreakMonthDay {
 }
 
 export interface StreakMonth {
-  
   key: string;
   year: number;
-  
+
   month: number;
-  
+
   leading: number;
   days: StreakMonthDay[];
   trainedDays: number;
@@ -42,14 +40,12 @@ function trainedDates(history: readonly Pick<DailyRatingChange, 'date' | 'ratedP
   return { dates, positions };
 }
 
-
 export function streakFacts(
   history: readonly Pick<DailyRatingChange, 'date' | 'ratedPositions'>[],
 ): StreakFacts {
   const { dates, positions } = trainedDates(history);
   return { trainingDays: dates.size, positions };
 }
-
 
 export function streakMonths(
   history: readonly Pick<DailyRatingChange, 'date' | 'ratedPositions'>[],

@@ -2,7 +2,6 @@ import * as React from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { cn } from '@/lib/cn';
 
-
 export interface DialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -19,29 +18,23 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
   );
 }
 
-
 const DialogOpenContext = React.createContext(true);
 
 export interface DialogContentProps {
-  
   overlay?: 'full' | 'soft' | 'attention';
-  
+
   layer?: 'in-surface' | 'viewport';
-  
+
   outsideClick?: 'close' | 'keep';
-  
+
   mobile?: 'panel' | 'fullscreen';
   className?: string;
   children: React.ReactNode;
 }
 
-
 export function DialogContent(props: DialogContentProps) {
-  
-  
   return React.use(DialogOpenContext) ? <DialogLayer {...props} /> : null;
 }
-
 
 function usePageScrollLock() {
   React.useEffect(() => {
@@ -60,7 +53,6 @@ function usePageScrollLock() {
   }, []);
 }
 
-
 function DialogLayer({
   className,
   children,
@@ -69,12 +61,9 @@ function DialogLayer({
   outsideClick = 'close',
   mobile = 'panel',
 }: DialogContentProps) {
-  
-  
   usePageScrollLock();
   const layerClass = layer === 'viewport' ? 'fixed inset-0 z-50' : 'absolute inset-0 z-10';
-  
-  
+
   const veil = (
     <div
       aria-hidden="true"
@@ -89,13 +78,12 @@ function DialogLayer({
 
   return (
     <>
-      
       {outsideClick === 'close' ? (
         <DialogPrimitive.Close asChild>{veil}</DialogPrimitive.Close>
       ) : (
         veil
       )}
-      
+
       <div
         className={cn(
           'pointer-events-none grid place-items-center',
@@ -106,18 +94,12 @@ function DialogLayer({
         )}
       >
         <DialogPrimitive.Content
-          
-          
-          
           aria-modal="true"
-          
-          
-          
+
           onInteractOutside={(event) => {
             if (outsideClick === 'keep') event.preventDefault();
           }}
-          
-          
+
           aria-describedby={undefined}
           className={cn(
             'pointer-events-auto flex max-w-full flex-col items-center gap-3',
@@ -135,7 +117,6 @@ function DialogLayer({
   );
 }
 
-
 export function DialogTitle({
   className,
   children,
@@ -149,7 +130,6 @@ export function DialogTitle({
     </DialogPrimitive.Title>
   );
 }
-
 
 export function DialogClose({ children }: { children: React.ReactElement }) {
   return <DialogPrimitive.Close asChild>{children}</DialogPrimitive.Close>;

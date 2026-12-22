@@ -4,7 +4,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { STR } from '@/ui/strings';
 import { useCourseSettingsHelp } from '@/features/catalog/hooks/use-course-settings-help';
 
-
 export function CourseSettingsHelp() {
   const help = useCourseSettingsHelp();
 

@@ -12,7 +12,6 @@ import {
 import { UNAUTHORIZED, jsonError } from './helpers';
 import { userIdFromBearer } from './auth';
 
-
 export const eventHandlers = [
   http.get('/api/v1/events', ({ request }) => {
     const userId = userIdFromBearer(request);
@@ -49,7 +48,6 @@ export const eventHandlers = [
     if (!userId) return UNAUTHORIZED();
     const body = (await request.json().catch(() => ({}))) as EventResultRequest;
     try {
-      
       return HttpResponse.json(submitEventResult(String(params.attemptId), body));
     } catch (err) {
       if (err instanceof ApiError) return jsonError(err.status, err.message);

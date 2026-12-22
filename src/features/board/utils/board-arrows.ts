@@ -1,12 +1,10 @@
 import type { ArrowRole } from '@/features/board/constants';
 
-
 export interface DrawnArrow {
   from: string;
   to: string;
   role: ArrowRole;
 }
-
 
 export function withArrow(
   arrows: readonly DrawnArrow[],

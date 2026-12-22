@@ -1,6 +1,3 @@
-
-
-
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -15,16 +12,13 @@ export class ApiError extends Error {
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
-  
+
   headers?: Record<string, string>;
 }
 
-
 const JSON_CONTENT_TYPE = /^application\/(?:[\w.+-]+\+)?json\b/i;
 
-
 export const API_BASE = '/api/v1';
-
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body } = options;
@@ -52,7 +46,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
   const text = await response.text();
   const isJson = JSON_CONTENT_TYPE.test(response.headers.get('content-type') ?? '');
-  
+
   if (text && !isJson) {
     throw new ApiError('unexpected_content', response.status);
   }
@@ -62,7 +56,6 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     try {
       data = JSON.parse(text);
     } catch {
-      
       throw new ApiError('unexpected_content', response.status);
     }
   }
@@ -81,7 +74,6 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
   return data as T;
 }
-
 
 export async function requestText(path: string, options: RequestOptions = {}): Promise<string> {
   let response: Response;
@@ -103,9 +95,7 @@ export async function requestText(path: string, options: RequestOptions = {}): P
       const data = JSON.parse(text) as { detail?: unknown; code?: unknown };
       detail = String(data.detail ?? '');
       code = data.code === undefined ? undefined : String(data.code);
-    } catch {
-      
-    }
+    } catch {}
     throw new ApiError(detail || `HTTP ${response.status}`, response.status, code);
   }
 

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 
-
 export interface RunSummaryDialog {
   open: boolean;
   onOpenChange: (open: boolean) => void;

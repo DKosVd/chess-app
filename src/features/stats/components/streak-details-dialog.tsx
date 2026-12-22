@@ -15,7 +15,6 @@ function Fact({ value, label }: { value: string | number; label: string }) {
   );
 }
 
-
 function MonthCalendar({ month }: { month: StreakMonth }) {
   const label = `${STR.date.monthsNom[month.month - 1]} ${month.year}`;
   const aria = fill(STR.home.streakMonthAria, {
@@ -57,7 +56,6 @@ function MonthCalendar({ month }: { month: StreakMonth }) {
     </section>
   );
 }
-
 
 export function StreakDetailsDialog({
   open,

@@ -11,11 +11,7 @@ import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { STR } from '@/ui/strings';
 
-
-
-
 export type { TreeViewerState } from '@/features/board/hooks/use-tree-viewer';
-
 
 export function TreeViewerHeader({
   title,
@@ -24,7 +20,7 @@ export function TreeViewerHeader({
 }: {
   title: string;
   description?: string | null;
-  
+
   back?: ReactNode;
 }) {
   return (
@@ -38,36 +34,34 @@ export function TreeViewerHeader({
   );
 }
 
-
 function TreeViewerBody({
   header,
   state,
   onExit,
   video,
 }: {
-  
   header?: ReactNode;
   state: TreeViewerState;
-  
+
   onExit?: () => void;
-  
+
   video?: ReactNode;
 }) {
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
-  
+
   const flip = useBoardFlip();
 
   return (
     <BoardLayout
       header={header}
       turn={turnOf(state.fen)}
-      
+
       turnSpace
       flip={flip}
-      
+
       videoPanel={video != null}
-      
+
       listView
       board={
         <InteractiveBoard
@@ -76,17 +70,15 @@ function TreeViewerBody({
           orientation={flip.flipped ? 'black' : 'white'}
           look={look}
           showNotation={prefs.showNotation}
-          
+
           arrows={state.arrows}
           squareStyles={state.squareStyles}
         />
       }
       panel={
         <>
-          
           {video}
 
-          
           <HistoryPanel
             list={{
               tokens: state.tokens,
@@ -116,7 +108,6 @@ function TreeViewerBody({
   );
 }
 
-
 export function TreeViewer({
   title,
   description,
@@ -132,11 +123,11 @@ export function TreeViewer({
   tree: SolutionTree;
   startFen: string;
   onExit?: () => void;
-  
+
   back?: ReactNode;
-  
+
   header?: ReactNode;
-  
+
   video?: ReactNode;
 }) {
   const state = useTreeViewer(tree, startFen);

@@ -8,7 +8,6 @@ import { markOnboardingDone } from '@/features/onboarding/hooks/onboarding-statu
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 export interface OnboardingFormValues {
   noRating: boolean;
   reportedRating: string;
@@ -22,7 +21,6 @@ function parseRating(raw: string): number | null {
   const value = Number(raw);
   return Number.isFinite(value) ? value : null;
 }
-
 
 export function useOnboardingForm() {
   const { user } = useAuth();
@@ -44,10 +42,8 @@ export function useOnboardingForm() {
     },
   });
 
-  
   register('timeBudget');
 
-  
   const noRating = useWatch({ control, name: 'noRating', defaultValue: false });
   const selectedBudget = useWatch({ control, name: 'timeBudget', defaultValue: '' });
 
@@ -75,7 +71,6 @@ export function useOnboardingForm() {
   });
 
   function validate(values: OnboardingFormValues): boolean {
-    
     clearErrors(['reportedRating', 'timeBudget']);
     let hasError = false;
 

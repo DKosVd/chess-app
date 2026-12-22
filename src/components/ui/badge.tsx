@@ -3,7 +3,6 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/cn';
 import { TONE } from '@/ui/tone';
 
-
 const badgeVariants = cva(
   [
     'inline-flex min-w-0 items-center gap-1 rounded-full border font-medium whitespace-nowrap',
@@ -11,8 +10,6 @@ const badgeVariants = cva(
   ].join(' '),
   {
     variants: {
-      
-      
       variant: TONE,
       size: {
         sm: 'px-2 py-0.5 text-[13px]',
@@ -21,11 +18,6 @@ const badgeVariants = cva(
       },
     },
     defaultVariants: {
-      
-      
-      
-      
-      
       variant: 'accent',
       size: 'md',
     },
@@ -34,7 +26,6 @@ const badgeVariants = cva(
 
 export interface BadgeProps
   extends React.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof badgeVariants> {}
-
 
 export function Badge({ className, variant, size, ...props }: BadgeProps) {
   return <span className={cn(badgeVariants({ variant, size }), className)} {...props} />;

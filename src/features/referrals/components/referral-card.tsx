@@ -6,7 +6,6 @@ import { copyToClipboard } from '@/lib/clipboard';
 import { useReferral } from '@/features/referrals/hooks/use-referral';
 import { STR } from '@/ui/strings';
 
-
 export function ReferralCard() {
   const referral = useReferral();
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');

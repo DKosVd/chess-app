@@ -6,7 +6,6 @@ import { shopItemColor, shopItemTitle } from '@/features/gamification/utils/labe
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 export function ShopItemCard({
   item,
   balance,
@@ -30,7 +29,6 @@ export function ShopItemCard({
     >
       <div className="relative h-24">
         {item.asset ? (
-          
           <img
             src={item.asset}
             alt=""

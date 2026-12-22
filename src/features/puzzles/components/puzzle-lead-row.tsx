@@ -4,7 +4,6 @@ import { Link } from 'wouter';
 import { CARD_HOVER } from '@/components/ui/card';
 import { STR } from '@/ui/strings';
 
-
 export function PuzzleLeadRow({
   href,
   label,
@@ -15,16 +14,16 @@ export function PuzzleLeadRow({
   onClick,
 }: {
   href: string;
-  
+
   label: string;
-  
+
   hint?: string;
-  
+
   rating?: string | null;
   icon: PhosphorIcon;
-  
+
   marker?: string;
-  
+
   onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   return (
@@ -48,14 +47,13 @@ export function PuzzleLeadRow({
         >
           <Icon className="size-5" />
         </span>
-        
+
         <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
           <span className="flex min-w-0 flex-col gap-0.5 sm:flex-1">
-            
             <span className="text-[19px] leading-tight font-semibold tracking-[-0.01em] text-ink">
               {label}
             </span>
-            
+
             {hint ? (
               <span className="hidden truncate text-[15px] text-ink-3 sm:block">{hint}</span>
             ) : null}
@@ -65,7 +63,7 @@ export function PuzzleLeadRow({
               <span className="figure text-[24px] leading-none font-semibold text-ink">
                 {rating}
               </span>
-              
+
               <span className="hidden text-[14px] text-ink-3 sm:block">
                 {STR.puzzles.cardRatingLabel}
               </span>

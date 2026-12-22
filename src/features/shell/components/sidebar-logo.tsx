@@ -1,6 +1,5 @@
 import type { SVGProps } from 'react';
 
-
 export function SidebarLogo({ className }: SVGProps<SVGSVGElement>) {
   return (
     <svg

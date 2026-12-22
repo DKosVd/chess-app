@@ -1,6 +1,5 @@
 import { cn } from '@/lib/cn';
 
-
 export function Meter({
   percent,
   label,
@@ -9,15 +8,14 @@ export function Meter({
   size = 'sm',
   className,
 }: {
-  
   percent: number;
-  
+
   label: string;
-  
+
   showValue?: boolean;
-  
+
   tone?: 'surface' | 'on-accent';
-  
+
   size?: 'sm' | 'md';
   className?: string;
 }) {

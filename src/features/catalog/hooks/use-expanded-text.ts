@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react';
 
-
 export interface ExpandedText {
   expanded: boolean;
   toggle: () => void;

@@ -9,22 +9,19 @@ import {
 import type { BossProfile } from '@/features/playground/utils/boss-profile';
 import { bossMoveOf } from '@/features/playground/utils/boss-move';
 
-
-
 export type BossSearchStatus = 'idle' | 'searching' | 'ready' | 'unsupported' | 'error';
 
 export interface BossSearch {
   status: BossSearchStatus;
-  
+
   move: string | null;
-  
+
   score: EngineScore | null;
-  
+
   depth: number;
-  
+
   retry: () => void;
 }
-
 
 interface SearchState {
   status: BossSearchStatus;
@@ -40,10 +37,9 @@ export function useBossSearch({
   boss,
   enabled,
 }: {
-  
   fen: string;
   boss: BossProfile;
-  
+
   enabled: boolean;
 }): BossSearch {
   const [attempt, setAttempt] = useState(0);
@@ -59,8 +55,6 @@ export function useBossSearch({
       return;
     }
 
-    
-    
     let alive = true;
     setState({ ...IDLE, status: 'searching' });
 
@@ -72,8 +66,7 @@ export function useBossSearch({
       threads: boss.threads === 'max' ? ENGINE_THREADS_MAX : boss.threads,
       onProgress: (evaluation) => {
         if (!alive) return;
-        
-        
+
         setState((prev) =>
           prev.status === 'searching' && prev.depth !== evaluation.depth
             ? { ...prev, depth: evaluation.depth }

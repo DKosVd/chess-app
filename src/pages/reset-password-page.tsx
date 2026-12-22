@@ -80,7 +80,6 @@ function ResetPasswordBody() {
   );
 }
 
-
 export function ResetPasswordPage() {
   return (
     <div className="flex w-full flex-col items-center">

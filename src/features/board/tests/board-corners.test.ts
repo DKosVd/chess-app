@@ -2,12 +2,10 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-
 const CSS = readFileSync(
   fileURLToPath(new URL('../../../styles/global.css', import.meta.url)),
   'utf8',
 );
-
 
 function ruleOf(selector: string): string {
   const at = CSS.indexOf(selector);

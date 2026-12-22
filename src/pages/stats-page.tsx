@@ -13,11 +13,9 @@ import { StatsError } from '@/features/stats/components/stats-error';
 import { WeekFigures } from '@/features/stats/components/week-figures';
 import { STR } from '@/ui/strings';
 
-
 function StatsHeader() {
   return <PageHeader title={STR.stats.title} />;
 }
-
 
 function OverviewCards({ userId }: { userId?: string }) {
   const { data, isLoading, isError, refetch } = useProgress(userId);
@@ -32,7 +30,6 @@ function OverviewCards({ userId }: { userId?: string }) {
 
   return (
     <div className="grid grid-cols-2 items-baseline gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-5">
-      
       <Figure
         value={Math.round(data.trainingRating)}
         label={STR.stats.labels.trainingRating}
@@ -47,13 +44,10 @@ function OverviewCards({ userId }: { userId?: string }) {
   );
 }
 
-
 function RatingCard({ userId }: { userId?: string }) {
   const { data, isLoading, isError, refetch } = useProgress(userId);
   const history = data?.history ?? [];
-  
-  
-  
+
   const points = useMemo(() => ratingPointsFrom(history), [history]);
 
   return (
@@ -77,7 +71,6 @@ function RatingCard({ userId }: { userId?: string }) {
   );
 }
 
-
 function WeekCard({ userId }: { userId?: string }) {
   return (
     <Card>
@@ -91,12 +84,10 @@ function WeekCard({ userId }: { userId?: string }) {
   );
 }
 
-
 function CategoryCurvesCard({ userId }: { userId?: string }) {
   const { data, isLoading, isError, refetch } = useProgress(userId);
   const categories = (data?.categories ?? []).filter((c) => c.history.length >= 2);
-  
-  
+
   const curves = useMemo(
     () => categories.map((c) => ({ category: c.category, points: ratingPointsFrom(c.history) })),
     [categories],
@@ -112,7 +103,6 @@ function CategoryCurvesCard({ userId }: { userId?: string }) {
         {isLoading ? (
           <LoadingArea />
         ) : isError ? (
-          
           <StatsError onRetry={refetch} />
         ) : categories.length === 0 ? (
           <p className="text-sm text-ink-2">{STR.stats.categoriesEmpty}</p>
@@ -121,7 +111,7 @@ function CategoryCurvesCard({ userId }: { userId?: string }) {
             {curves.map((c) => (
               <div key={c.category} className="flex flex-col gap-1.5">
                 <p className="text-sm font-medium text-ink">{progressCategoryName(c.category)}</p>
-                
+
                 <RatingChart points={c.points} hint={false} />
               </div>
             ))}
@@ -131,7 +121,6 @@ function CategoryCurvesCard({ userId }: { userId?: string }) {
     </Card>
   );
 }
-
 
 function StatsBody() {
   const { user } = useAuth();
@@ -148,19 +137,16 @@ function StatsBody() {
 
       <RatingCard userId={userId} />
 
-      
       <WeekCard userId={userId} />
 
       <DrillRatingsCard />
 
-      
       <PuzzleRadarCard />
 
       <CategoryCurvesCard userId={userId} />
     </div>
   );
 }
-
 
 export function StatsPage() {
   return (

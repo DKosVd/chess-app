@@ -8,22 +8,18 @@ import { renderApp } from '@/test/render-app';
 import { watchRequests } from '@/test/requests';
 import { STR } from '@/ui/strings';
 
-
 describe('Задания дня', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
   });
 
   it('LITE видит маршрут плана и квесты', async () => {
-    
     const block = getDailyPlan(PERSONAS.lite.userId).blocks?.[0] as DailyPlanBlock;
     const first = block.positions?.[0] as { id: string; questionTitle: string };
     const taskName = `${block.topic}: ${first.questionTitle} — ${STR.home.planStart}`;
 
-    
     await renderApp(ROUTES.tasks);
 
-    
     expect(
       await screen.findByRole('heading', { name: STR.tasks.title, level: 1 }),
     ).toBeInTheDocument();
@@ -35,15 +31,12 @@ describe('Задания дня', () => {
   });
 
   it('FREE после триала видит мягкую плашку и не запрашивает план', async () => {
-    
     vi.stubEnv('VITE_MOCK_TRIAL', '0');
     const requests = watchRequests(['/plans/daily']);
 
     try {
-      
       await renderApp(ROUTES.tasks, { as: 'free' });
 
-      
       expect(
         await screen.findByRole('heading', { name: STR.gamification.plan.gate.title }),
       ).toBeInTheDocument();

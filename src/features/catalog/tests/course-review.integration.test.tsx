@@ -13,9 +13,6 @@ import { play } from '@/features/board/utils/chess-utils';
 import { courseLine } from '@/features/catalog/utils/course-line';
 import { courseHref, courseReviewHref } from '@/features/catalog/constants';
 
-
-
-
 function seededCourse() {
   const page = COURSE_PAGES.find((item) => item.progress.variations.length > 0);
   if (!page) throw new Error('В сиде нет курса с прогрессом линий');
@@ -34,14 +31,12 @@ function lineById(variationId: string) {
   throw new Error(`В курсе нет линии ${variationId}`);
 }
 
-
 function keyUci(variationId: string): string {
   const line = courseLine(lineById(variationId), COURSE.color);
   const key = line?.plies.find((ply) => ply.key);
   if (!key) throw new Error(`У линии ${variationId} нет ключевого хода`);
   return key.uci;
 }
-
 
 function playWrong(variationId: string): void {
   const line = courseLine(lineById(variationId), COURSE.color);
@@ -60,7 +55,6 @@ function playWrong(variationId: string): void {
   }
 }
 
-
 function positionAfter(line: NonNullable<ReturnType<typeof courseLine>>, uci: string): string {
   let fen = line.fen;
   for (const ply of line.plies) {
@@ -72,14 +66,12 @@ function positionAfter(line: NonNullable<ReturnType<typeof courseLine>>, uci: st
   return fen;
 }
 
-
 function queueRow(variationId: string): HTMLElement {
   const href = courseReviewHref(COURSE.id, variationId);
   const row = screen.getAllByRole('link').find((link) => link.getAttribute('href') === href);
   if (!row) throw new Error(`В очереди нет строки линии ${variationId}`);
   return row;
 }
-
 
 function queueOrder(): string[] {
   const href = courseReviewHref(COURSE.id, '').replace('line=', 'line=');
@@ -89,14 +81,12 @@ function queueOrder(): string[] {
     .map((link) => (link.getAttribute('href') ?? '').split('line=')[1] ?? '');
 }
 
-
 function firstSan(variationId: string): string {
   const line = courseLine(lineById(variationId), COURSE.color);
   const first = line?.plies[0];
   if (!first) throw new Error(`У линии ${variationId} нет ходов`);
   return first.san;
 }
-
 
 function mockRequiredAttempts(count: number) {
   server.use(
@@ -106,7 +96,6 @@ function mockRequiredAttempts(count: number) {
   );
 }
 
-
 function seriesBlock() {
   const box = screen.getByText(STR.trainer.seriesTitle).parentElement;
   if (!box) throw new Error('Блок серии не найден в панели тренажёра');
@@ -115,10 +104,8 @@ function seriesBlock() {
 
 describe('Каталог: повторение линий курса', () => {
   it('очередь показывает само-тесты впереди созревших', async () => {
-    
     await renderApp(courseReviewHref(COURSE.id), { as: 'lite' });
 
-    
     await waitFor(() => expect(queueOrder()).toHaveLength(2));
     expect(queueOrder()[0]).toBe(LEARNING_LINE_ID);
     expect(within(queueRow(LEARNING_LINE_ID)).getByText(STR.courseReview.status.LEARNING));
@@ -127,43 +114,33 @@ describe('Каталог: повторение линий курса', () => {
   });
 
   it('в повторении курса настроек нет: они живут на странице курса', async () => {
-    
     await renderApp(courseReviewHref(COURSE.id), { as: 'lite' });
     await waitFor(() => expect(queueOrder()).toHaveLength(2));
 
-    
-    
     expect(screen.queryByRole('tablist', { name: STR.courseReview.settingsTitle })).toBeNull();
   });
 
   it('строка очереди открывает тренажёр линии, а выход возвращает к очереди', async () => {
-    
     const user = userEvent.setup();
     await renderApp(courseReviewHref(COURSE.id), { as: 'lite' });
     await waitFor(() => expect(queueOrder()).toHaveLength(2));
 
-    
     await user.click(queueRow(LEARNING_LINE_ID));
 
-    
     await expectEmptyMoveList();
     expect(screen.queryByText(STR.courseReview.queueTitle)).not.toBeInTheDocument();
 
-    
     await user.click(screen.getByRole('button', { name: STR.courseReview.backToQueue }));
 
-    
     await waitFor(() => expect(screen.getByText(STR.courseReview.queueTitle)).toBeInTheDocument());
     expect(queueOrder()).toHaveLength(2);
   });
 
   it('верный реп без ошибок уходит на сервер и выпускает линию из очереди', async () => {
-    
     mockRequiredAttempts(1);
     await renderApp(`${courseReviewHref(COURSE.id)}`, { as: 'lite' });
     await waitFor(() => expect(queueOrder()).toHaveLength(2));
 
-    
     const uci = keyUci(LEARNING_LINE_ID);
     fireEvent.click(queueRow(LEARNING_LINE_ID));
     await expectEmptyMoveList();
@@ -171,52 +148,37 @@ describe('Каталог: повторение линий курса', () => {
     clickSquare(uci.slice(2, 4));
     await screen.findByText(STR.trainer.doneTitle);
 
-    
     fireEvent.click(screen.getByRole('button', { name: STR.courseReview.backToQueue }));
 
-    
-    
     await waitFor(() => expect(queueOrder()).toHaveLength(1));
   });
 
   it('линия показывает серию повторов и добирает её до нормы курса', async () => {
-    
-    
     await renderApp(courseReviewHref(COURSE.id, LEARNING_LINE_ID), { as: 'lite' });
 
-    
     expect(await screen.findByText(STR.trainer.seriesTitle)).toBeInTheDocument();
     expect(seriesBlock().getByText('1 / 2')).toBeInTheDocument();
-    
+
     expect(seriesBlock().queryByText(STR.trainer.seriesHint)).toBeNull();
-    
-    
+
     expect(seriesBlock().queryByText(STR.trainer.seriesDone)).toBeNull();
 
-    
-    
     expect(screen.queryByRole('tablist', { name: STR.courseReview.settingsTitle })).toBeNull();
 
-    
     const uci = keyUci(LEARNING_LINE_ID);
     await expectEmptyMoveList();
     clickSquare(uci.slice(0, 2));
     clickSquare(uci.slice(2, 4));
     await screen.findByText(STR.trainer.doneTitle);
 
-    
-    
     await waitFor(() =>
       expect(seriesBlock().getByText(STR.trainer.seriesDone)).toBeInTheDocument(),
     );
-    
-    
+
     expect(seriesBlock().queryByText(/^\d+ \/ \d+$/)).toBeNull();
   });
 
   it('на первом проходе (0 из n) ходы линии открыты сразу, кнопка их прячет', async () => {
-    
-    
     server.use(
       http.get(`/api/v1/catalog/courses/${COURSE.id}/review`, () =>
         HttpResponse.json({
@@ -237,60 +199,45 @@ describe('Каталог: повторение линий курса', () => {
       ),
     );
 
-    
     await renderApp(courseReviewHref(COURSE.id, LEARNING_LINE_ID), { as: 'lite' });
 
-    
-    
     expect(await screen.findByText(STR.trainer.seriesTitle)).toBeInTheDocument();
     expect(seriesBlock().getByText('0 / 2')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: STR.trainer.hideMoves })).toBeInTheDocument();
     expect(screen.getByText(firstSan(LEARNING_LINE_ID))).toBeInTheDocument();
 
-    
     fireEvent.click(screen.getByRole('button', { name: STR.trainer.hideMoves }));
 
-    
     await expectEmptyMoveList();
   });
 
   it('вход в повторение виден и когда повторять нечего', async () => {
-    
     const empty = COURSE_PAGES.find((page) => page.progress.variations.length === 0);
     if (!empty) throw new Error('В сиде нет курса без прогресса линий');
     const user = userEvent.setup();
 
-    
     await renderApp(courseHref(empty.id), { as: 'lite' });
 
-    
     expect(await screen.findByText(STR.courseReview.nothingDue)).toBeInTheDocument();
 
-    
     await user.click(screen.getByRole('link', { name: STR.courseReview.open }));
 
-    
-    
     expect(await screen.findByText(STR.courseReview.queueEmpty)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: STR.courseReview.title })).toBeInTheDocument();
   });
 
   it('линия с ошибкой остаётся в очереди: серия сброшена', async () => {
-    
     mockRequiredAttempts(1);
     await renderApp(courseReviewHref(COURSE.id), { as: 'lite' });
     await waitFor(() => expect(queueOrder()).toHaveLength(2));
 
-    
     fireEvent.click(queueRow(LEARNING_LINE_ID));
     await expectEmptyMoveList();
     playWrong(LEARNING_LINE_ID);
 
-    
     await screen.findByText(STR.trainer.doneTitle);
     fireEvent.click(screen.getByRole('button', { name: STR.courseReview.backToQueue }));
 
-    
     await waitFor(() => expect(queueOrder()).toHaveLength(2));
   });
 });

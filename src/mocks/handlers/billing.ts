@@ -7,9 +7,7 @@ import { confirmLite, startTrial } from '@/mocks/state/billing';
 import { UNAUTHORIZED, jsonError } from './helpers';
 import { effectiveMockTier, seedTierOf, setMockTier, userIdFromBearer } from './auth';
 
-
 export const billingHandlers = [
-  
   http.get('/api/v1/billing/plans', ({ request }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
@@ -25,13 +23,13 @@ export const billingHandlers = [
       offerAccepted?: boolean;
       personalDataConsent?: boolean;
     };
-    
+
     if (body.offerAccepted !== true || body.personalDataConsent !== true) {
       return jsonError(HTTP_STATUS.BAD_REQUEST, 'Offer and consent are required');
     }
     try {
       const info = startTrial(userId, body.paymentMethodToken ?? '');
-      
+
       setMockTier(userId, 'LITE' as Tier);
       return HttpResponse.json(info);
     } catch (err) {

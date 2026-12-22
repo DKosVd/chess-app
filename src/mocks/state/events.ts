@@ -28,7 +28,6 @@ import {
 import { seedTierOf } from '@/mocks/handlers/auth';
 import { uuid } from '@/mocks/uuid';
 
-
 interface Attempt {
   id: string;
   userId: string;
@@ -427,7 +426,6 @@ export function submitEventResult(
   };
 }
 
-
 function solutionMovesOf(level: EventLevel): string[] {
   const position = DEMO_POSITIONS.find((item) => item.fen === level.payload.fen);
   if (!position) return [];
@@ -444,7 +442,6 @@ function solutionMovesOf(level: EventLevel): string[] {
   }
   return moves;
 }
-
 
 export function eventSolution(
   userId: string,
@@ -473,7 +470,6 @@ export function eventSolution(
     solution: { moves: solutionMovesOf(detail), alternatives: [] },
   };
 }
-
 
 export function eventHistory(userId: string, eventId: string): EventHistoryResponse {
   const record = findRecord(eventId);
@@ -534,7 +530,6 @@ export function eventHistory(userId: string, eventId: string): EventHistoryRespo
     levels,
   };
 }
-
 
 export function resetEventsState(): void {
   progressByUser.clear();

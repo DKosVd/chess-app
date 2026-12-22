@@ -12,11 +12,9 @@ import { PuzzleLoadError, PuzzleRun } from '@/features/puzzles/components/puzzle
 import { usePuzzleRun } from '@/features/puzzles/hooks/use-puzzle-run';
 import { usePuzzleStats } from '@/features/puzzles/hooks/use-puzzle-stats';
 
-
 function PuzzlesRunBody({ pool }: { pool: PuzzlePool }) {
   const run = usePuzzleRun(pool);
-  
-  
+
   const stats = usePuzzleStats();
   const ratings = puzzleRatingsView(
     stats.tags,
@@ -27,7 +25,6 @@ function PuzzlesRunBody({ pool }: { pool: PuzzlePool }) {
 
   if (run.loading) return <AreaLoader />;
 
-  
   if (run.error || !run.card) {
     return <PuzzleLoadError emptyPool={run.emptyPool} onRetry={() => void run.reload()} />;
   }
@@ -48,13 +45,10 @@ function PuzzlesRunBody({ pool }: { pool: PuzzlePool }) {
   );
 }
 
-
 export function PuzzlesRunPage() {
   const [match, params] = useRoute(ROUTES.puzzlesRun);
   if (!match) return null;
 
-  
-  
   const pool = parsePuzzlePool(params?.angle) ?? DEFAULT_PUZZLE_POOL;
 
   return (

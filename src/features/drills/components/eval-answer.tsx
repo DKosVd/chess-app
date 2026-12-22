@@ -5,13 +5,9 @@ import { STR } from '@/ui/strings';
 import { EVAL_CATEGORIES, type EvalCategoryId } from '@/features/drills/constants';
 import { evalCategoryDisplay, evalCategoryLabel } from '@/features/drills/utils/eval-label';
 
-
-
-
 function EvalAnswerHeader() {
   return <p className="text-[15px] font-medium text-ink-3">{STR.drills.evalQuestion}</p>;
 }
-
 
 function EvalChoices({
   onPick,
@@ -28,8 +24,7 @@ function EvalChoices({
     <div className="flex flex-col gap-1">
       {EVAL_CATEGORIES.map((category) => {
         const label = evalCategoryLabel(category, sideToMove);
-        
-        
+
         const shown = evalCategoryDisplay(category, sideToMove);
         const isPicked = picked === category.id;
         return (
@@ -39,7 +34,7 @@ function EvalChoices({
             disabled={disabled}
             aria-label={`${shown.symbol} ${label}, ${shown.rangeLabel}`}
             aria-pressed={isPicked}
-            
+
             title={`${label}, ${shown.rangeLabel}`}
             onClick={() => onPick(category.id)}
             className={cn(
@@ -57,7 +52,7 @@ function EvalChoices({
               {shown.symbol}
             </span>
             <span className="min-w-0 flex-1 truncate text-sm">{label}</span>
-            
+
             {isPicked ? (
               <Check aria-hidden="true" className="size-4 shrink-0 text-accent" />
             ) : (
@@ -71,7 +66,6 @@ function EvalChoices({
     </div>
   );
 }
-
 
 export function EvalAnswer(props: {
   sideToMove: 'w' | 'b';

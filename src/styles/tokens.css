@@ -1,50 +1,41 @@
-
-
 :root {
   color-scheme: dark;
 
-  
-  --bg: #151a22; 
-  --bg-section: #1c2129; 
-  --surface: #202733; 
-  --surface-2: #2b3442; 
-  --surface-3: #343d46; 
+  --bg: #151a22;
+  --bg-section: #1c2129;
+  --surface: #202733;
+  --surface-2: #2b3442;
+  --surface-3: #343d46;
 
-  
   --border: #364252;
   --border-strong: #454e60;
 
-  
-  --ink: #edf2fa; 
-  --ink-2: #a3b0c1; 
-  --ink-3: #bbc7d7; 
-  --on-bright: #142033; 
+  --ink: #edf2fa;
+  --ink-2: #a3b0c1;
+  --ink-3: #bbc7d7;
+  --on-bright: #142033;
 
-  
-  --accent: #c3d575; 
+  --accent: #c3d575;
   --accent-hover: #b4c861;
-  --accent-ink: #142033; 
-  --accent-text: #91b4f7; 
-  
+  --accent-ink: #142033;
+  --accent-text: #91b4f7;
+
   --accent-on-text: #142033;
-  --accent-soft: #293f61; 
-  --accent-edge: #4a6b9b; 
-  
+  --accent-soft: #293f61;
+  --accent-edge: #4a6b9b;
+
   --glow-page: #2c382a;
-  
+
   --streak-gradient: linear-gradient(45deg, #465f99, #6685ce);
   --streak-ink: #f1f5ff;
   --streak-number: #e7f3a7;
 
-  
-  --accent-deep: #c3d575; 
-  --accent-ink-2: #303d2a; 
+  --accent-deep: #c3d575;
+  --accent-ink-2: #303d2a;
 
-  
-  --eval-white: #edf2fa; 
-  --eval-black: #2b3442; 
+  --eval-white: #edf2fa;
+  --eval-black: #2b3442;
 
-  
   --gold: #c3d575;
   --premium-gradient: linear-gradient(120deg, #304b79 0%, #465e92 100%);
   --premium-ink: #ffffff;
@@ -52,13 +43,11 @@
   --gold-soft: rgba(195, 213, 117, 0.16);
   --gold-edge: rgba(195, 213, 117, 0.42);
 
-  
-  --flame: #f6cf78; 
-  --flame-text: #f6cf78; 
+  --flame: #f6cf78;
+  --flame-text: #f6cf78;
   --flame-soft: rgba(246, 207, 120, 0.16);
   --flame-edge: rgba(246, 207, 120, 0.42);
 
-  
   --good: #c3d575;
   --good-text: #c3d575;
   --good-soft: rgba(195, 213, 117, 0.16);
@@ -78,28 +67,23 @@
   --on-good: #142033;
   --on-miss: #2b0713;
 
-  
   --miss-solid: #b34337;
   --on-miss-solid: #ffffff;
 
-  
   --board-verdict-good: color-mix(in srgb, var(--good) 30%, transparent);
   --board-verdict-miss: color-mix(in srgb, var(--miss-solid) 28%, transparent);
 
-  
   --caution: #f6cf78;
   --caution-text: #f6cf78;
   --caution-soft: rgba(246, 207, 120, 0.16);
   --caution-edge: rgba(246, 207, 120, 0.42);
   --on-caution: #2b1a04;
 
-  
   --live: #a3b0c1;
   --live-text: #bbc7d7;
   --live-soft: rgba(163, 176, 193, 0.14);
   --live-edge: rgba(163, 176, 193, 0.36);
 
-  
   --label-brilliant: #3fd0c4;
   --label-great: #b1a4ff;
   --label-best: #46d07a;
@@ -110,7 +94,6 @@
   --label-miss: #ff8f99;
   --label-blunder: #ff7b7b;
 
-  
   --series-1: #6f9dff;
   --series-2: #b18cff;
   --series-3: #ff8ab5;
@@ -120,13 +103,11 @@
   --series-7: #e8c15a;
   --series-8: #a3b0c2;
 
-  
   --focus: var(--accent-text);
   --overlay: rgba(6, 8, 12, 0.76);
-  
+
   --overlay-soft: rgba(6, 8, 12, 0.54);
 
-  
   --font-ui:
     'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-display:
@@ -135,37 +116,31 @@
   --font-mono:
     'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Consolas, monospace;
 
-  
-  --radius-sm: 8px; 
-  --radius-md: 12px; 
-  --radius-lg: 16px; 
-  --radius-card: 20px; 
-  --radius-full: 999px; 
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-card: 20px;
+  --radius-full: 999px;
 
-  
-  --control-compact: 34px; 
-  --control-sm: 40px; 
-  --control-md: 44px; 
-  --control-lg: 48px; 
-  --hit-min: 44px; 
-  
+  --control-compact: 34px;
+  --control-sm: 40px;
+  --control-md: 44px;
+  --control-lg: 48px;
+  --hit-min: 44px;
+
   --nav-bar-h: 3.5rem;
-  
+
   --top-bar-h: 3.5rem;
 
-  
   --duration-fast: 150ms;
   --duration-base: 180ms;
   --duration-modal: 220ms;
   --duration-progress: 300ms;
 
-  
   --shadow-1: 0 4px 16px rgba(0, 0, 0, 0.28);
   --shadow-2: 0 8px 28px rgba(0, 0, 0, 0.36);
   --shadow-3: 0 16px 48px rgba(0, 0, 0, 0.48);
 }
-
-
 
 [data-theme='light'] {
   color-scheme: light;
@@ -187,23 +162,21 @@
   --ink-3: #66665c;
   --on-bright: #1a1a1a;
 
-  
   --accent: #bfce66;
   --accent-hover: #afc157;
   --accent-ink: #1a1a1a;
   --accent-text: #465f99;
-  
+
   --accent-on-text: #ffffff;
   --accent-soft: #e1ebfe;
   --accent-edge: #7ea0e1;
-  
+
   --glow-page: #edecd0;
-  
+
   --streak-gradient: linear-gradient(45deg, #43598c, #4f6aa6);
   --streak-ink: #ffffff;
   --streak-number: #ffffff;
 
-  
   --accent-deep: #bfce66;
   --accent-ink-2: #4a5320;
 
@@ -214,13 +187,11 @@
   --gold-soft: rgba(191, 206, 102, 0.2);
   --gold-edge: rgba(191, 206, 102, 0.5);
 
-  
   --flame: #ffd56b;
   --flame-text: #8a5a00;
   --flame-soft: rgba(255, 213, 107, 0.2);
   --flame-edge: rgba(255, 213, 107, 0.5);
 
-  
   --live: #b1b1b0;
   --live-text: #5f5f55;
   --live-soft: rgba(177, 177, 176, 0.16);
@@ -255,11 +226,9 @@
   --on-good: #ffffff;
   --on-miss: #ffffff;
 
-  
   --miss-solid: #b34337;
   --on-miss-solid: #ffffff;
 
-  
   --caution: #ffd56b;
   --caution-text: #8a5a00;
   --caution-soft: #fff8d2;

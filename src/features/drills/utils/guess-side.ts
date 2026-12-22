@@ -1,13 +1,9 @@
 import type { DrillColor, DrillGame } from '@/api/drills';
 import { turnOf } from '@/features/board/utils/chess-utils';
 
-
-
-
 function sameName(left: string | null | undefined, right: string): boolean {
   return (left ?? '').trim().toLowerCase() === right.trim().toLowerCase();
 }
-
 
 export function sideOfPlayer(
   game: DrillGame | null | undefined,
@@ -19,7 +15,6 @@ export function sideOfPlayer(
   return null;
 }
 
-
 export function guessSide(
   item: {
     colorToMove?: 'w' | 'b' | null;
@@ -28,9 +23,6 @@ export function guessSide(
   },
   filter: { player?: string | null; color?: DrillColor | null; fen?: string | null } = {},
 ): DrillColor {
-  
-  
-  
   if (filter.fen) {
     const turn = turnOf(filter.fen);
     if (turn === 'w' || turn === 'b') return turn;
@@ -39,8 +31,7 @@ export function guessSide(
   if (player) {
     const named = sideOfPlayer(item.game, player);
     if (named) return named;
-    
-    
+
     if (filter.color === 'w' || filter.color === 'b') return filter.color;
   }
   if (item.colorToMove === 'w' || item.colorToMove === 'b') return item.colorToMove;

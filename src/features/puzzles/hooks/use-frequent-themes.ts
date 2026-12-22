@@ -6,18 +6,16 @@ import { puzzleCatalogQueryOptions } from '@/features/puzzles/api/queries';
 import { catalogSize, frequentThemes } from '@/features/puzzles/utils/suggestions';
 import { useWeakThemes } from './use-weak-themes';
 
-
 export function useFrequentThemes(): {
-  
   loading: boolean;
-  
+
   error: boolean;
-  
+
   empty: boolean;
-  
+
   refetch: () => void;
   themes: PuzzleCatalogEntry[];
-  
+
   size: number;
 } {
   const query = useQuery(puzzleCatalogQueryOptions());

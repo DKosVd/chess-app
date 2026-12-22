@@ -10,7 +10,6 @@ import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 export function DayResultSheet({ day, streak }: { day: GamificationDay; streak: number }) {
   const resultSeen = useResultSeen();
   const result = day.result;

@@ -7,7 +7,6 @@ import { cn } from '@/lib/cn';
 import { fill } from '@/lib/fill';
 import { STR } from '@/ui/strings';
 
-
 export function TaskNextRow({
   onNext,
   label,
@@ -17,12 +16,12 @@ export function TaskNextRow({
   className,
 }: {
   onNext: () => void;
-  
+
   label: string;
   disabled?: boolean;
-  
+
   analysis?: AnalysisTarget | null;
-  
+
   reward?: number | null;
   className?: string;
 }) {

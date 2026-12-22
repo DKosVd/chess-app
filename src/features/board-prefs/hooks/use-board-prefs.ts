@@ -10,13 +10,12 @@ import { useProfileStore } from '@/features/profile/hooks/profile-store';
 import { useProfilePatch, type ProfileSaveState } from '@/features/profile/hooks/use-profile-patch';
 import { useBoardAppearanceStore } from './appearance-store';
 
-
 export function useBoardPrefs(): {
   prefs: BoardPrefs;
   loading: boolean;
-  
+
   canSave: boolean;
-  
+
   saveState: ProfileSaveState;
   setPrefs: (patch: Partial<BoardPrefs>) => void;
 } {
@@ -40,15 +39,13 @@ export function useBoardPrefs(): {
         appearance,
       );
       const next = { ...current, ...patch };
-      
-      
+
       if (patch.appearance) {
         const { active, dots, shadow, size } = next.appearance;
         setAppearance({ active, dots, shadow, size });
       }
       if (!userId || !profile) return;
-      
-      
+
       const dto = {
         ...boardPrefsToDto(next),
         pieceSetId: profile.boardSettings.pieceSetId ?? null,
@@ -63,7 +60,7 @@ export function useBoardPrefs(): {
     prefs,
     loading: false,
     canSave: userId !== null && profile !== null,
-    
+
     saveState,
     setPrefs,
   };

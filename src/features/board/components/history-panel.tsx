@@ -4,20 +4,17 @@ import { MoveList, type MoveListProps } from './move-list';
 import { useIsMobilePanel } from '@/features/board/hooks/use-is-mobile-panel';
 import type { ReactNode } from 'react';
 
-
 export function HistoryPanel({
   list,
   nav,
   bottom,
 }: {
-  
   list?: MoveListProps;
-  
+
   nav?: GameHistoryNavProps;
-  
+
   bottom?: ReactNode;
 }) {
-  
   const mobile = useIsMobilePanel();
 
   return (
@@ -34,9 +31,9 @@ export function HistoryPanel({
           title={list.title}
         />
       ) : null}
-      
+
       {list && mobile && list.header ? <div className="min-w-0">{list.header}</div> : null}
-      
+
       {list && mobile && bottom ? (
         <div className="flex max-h-[45dvh] min-h-0 flex-col overflow-y-auto rounded-lg border border-border bg-surface-2">
           {bottom}
@@ -45,14 +42,12 @@ export function HistoryPanel({
       {!mobile && list ? (
         <MoveList
           {...list}
-          
-          
-          
+
           nav={nav ? <GameHistoryNav {...nav} embedded /> : undefined}
           footer={bottom}
         />
       ) : null}
-      
+
       {!list && nav ? <GameHistoryNav {...nav} /> : null}
     </>
   );

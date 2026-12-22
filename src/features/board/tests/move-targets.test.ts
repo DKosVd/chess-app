@@ -8,11 +8,7 @@ import {
   targetSquareStyles,
 } from '@/features/board/utils/move-targets';
 
-
-
-
 const AFTER_E4_D5 = 'rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
-
 
 const CAN_CASTLE = 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1';
 
@@ -20,11 +16,10 @@ describe('Последний ход', () => {
   it('по умолчанию — последний сыгранный, по номеру шага — показанный', () => {
     const moves = [{ uci: 'e2e4' }, { uci: 'e7e5' }, { uci: 'g1f3' }];
 
-    
     expect(lastMoveOf(moves)).toEqual({ from: 'g1', to: 'f3' });
     expect(lastMoveOf(moves, 1)).toEqual({ from: 'e2', to: 'e4' });
     expect(lastMoveOf(moves, 0)).toBeNull();
-    
+
     expect(lastMoveOf(moves, 99)).toEqual({ from: 'g1', to: 'f3' });
   });
 
@@ -46,7 +41,7 @@ describe('Цели фигуры', () => {
   it('взятие — заливкой, тихий ход — точкой', () => {
     expect(targetSquareStyle('capture').backgroundColor).toBe('var(--board-active)');
     expect(targetSquareStyle('quiet').backgroundImage).toContain('radial-gradient');
-    
+
     expect(targetSquareStyle(undefined).backgroundImage).toContain('radial-gradient');
   });
 
@@ -61,11 +56,8 @@ describe('Цели фигуры', () => {
   });
 
   it('рокировка подсвечивает и ладью: её тоже можно взять и поставить короля', () => {
-    
     const styles = targetSquareStyles(CAN_CASTLE, 'e1');
 
-    
-    
     expect(styles.g1).toEqual(targetSquareStyle('move'));
     expect(styles.h1).toEqual(targetSquareStyle('castle'));
     expect(styles.c1).toEqual(targetSquareStyle('move'));
@@ -74,7 +66,6 @@ describe('Цели фигуры', () => {
   });
 
   it('без права рокировки ладья целью не становится', () => {
-    
     const noRights = 'r3k2r/8/8/8/8/8/8/R3K2R w - - 0 1';
     const styles = targetSquareStyles(noRights, 'e1');
 
@@ -84,25 +75,20 @@ describe('Цели фигуры', () => {
   });
 
   it('подсветка не путает ладью на e1 с королём: край — обычная цель', () => {
-    
     const rookOnE1 = '4k3/8/8/8/8/8/8/1K2R3 w - - 0 1';
 
-    
     const styles = targetSquareStyles(rookOnE1, 'e1');
 
-    
-    
     expect(styles.h1).toEqual(targetSquareStyle('move'));
     expect(styles.g1).toEqual(targetSquareStyle('move'));
   });
 
   it('стиль рокировки — мягкая заливка, а не точка и не заливка взятия', () => {
     const castle = targetSquareStyle('castle');
-    
-    
+
     expect(castle.backgroundColor).toBe('var(--board-active-soft)');
     expect(castle.backgroundImage).toBeUndefined();
-    
+
     expect(castle.backgroundColor).not.toBe(targetSquareStyle('capture').backgroundColor);
   });
 

@@ -2,7 +2,6 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { OtterThink } from './otter-think';
 
-
 describe('Задумчивая выдра', () => {
   it('рендерит SVG с доступным описанием', () => {
     render(<OtterThink />);

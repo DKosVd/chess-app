@@ -10,19 +10,15 @@ export type PuzzlePhase = 'solving' | 'solved' | 'failed';
 
 export type PuzzleResult = 'correct' | 'wrong';
 
-
 export type PuzzleMoveMark = { square: string; verdict: 'correct' | 'wrong' };
-
 
 function phaseOfResult(result: PuzzleResult): PuzzlePhase {
   return result === 'correct' ? 'solved' : 'failed';
 }
 
-
 function matchNode(nodes: SolutionNode[], uci: string): SolutionNode | undefined {
   return nodes.find((n) => n.uciMove === uci || (n.acceptedAlternatives ?? []).includes(uci));
 }
-
 
 export function useChallengePuzzle(
   line: SolutionLine,
@@ -31,7 +27,7 @@ export function useChallengePuzzle(
   const game = useChessGame(line.fen);
   const [phase, setPhase] = useState<PuzzlePhase>('solving');
   const [expectedSan, setExpectedSan] = useState<string | null>(null);
-  
+
   const [lastMoveMark, setLastMoveMark] = useState<PuzzleMoveMark | null>(null);
 
   const doneRef = useRef(false);
@@ -48,7 +44,6 @@ export function useChallengePuzzle(
     [onDone],
   );
 
-  
   const makeMove = useCallback(
     (from: string, to: string, promotion?: string): boolean => {
       if (phase !== 'solving' || doneRef.current) return false;
@@ -56,7 +51,6 @@ export function useChallengePuzzle(
       const node = matchNode(childrenRef.current, uci);
       const fenBefore = game.fen;
 
-      
       if (isMateMove(fenBefore, uci)) {
         const mate = game.play(uci);
         if (!mate) return false;
@@ -70,14 +64,13 @@ export function useChallengePuzzle(
         return true;
       }
 
-      
       if (!node) {
         const played = game.play(uci);
         if (!played) return false;
         const expected = childrenRef.current[0]?.uciMove;
         const expectedSan = expected ? uciToSan(fenBefore, expected) : null;
         setLastMoveMark({ square: to, verdict: 'wrong' });
-        
+
         finish('wrong', {
           sans: game.currentSans(),
           playedSan: played.san,
@@ -87,7 +80,6 @@ export function useChallengePuzzle(
         return true;
       }
 
-      
       const played = game.play(uci);
       if (!played) return false;
       setLastMoveMark({ square: to, verdict: 'correct' });
@@ -103,8 +95,7 @@ export function useChallengePuzzle(
         });
         return true;
       }
-      
-      
+
       if (replyUci) game.playSequence([replyUci], BOARD_ANIMATION_MS);
       childrenRef.current = children;
       return true;
@@ -117,7 +108,6 @@ export function useChallengePuzzle(
     onMove: makeMove,
   });
 
-  
   const lineFenRef = useRef(line.fen);
   useEffect(() => {
     if (lineFenRef.current === line.fen) return;
@@ -130,14 +120,12 @@ export function useChallengePuzzle(
     childrenRef.current = line.tree.rootChildren;
   }, [input.clearSelection, line.fen, line.tree.rootChildren]);
 
-  
   useEffect(() => {
     if (lastMoveMark === null) return;
     const timer = window.setTimeout(() => setLastMoveMark(null), MOVE_MARK_MS);
     return () => window.clearTimeout(timer);
   }, [lastMoveMark]);
 
-  
   const skip = useCallback(() => {
     if (phase !== 'solving' || doneRef.current) return;
     const expected = childrenRef.current[0]?.uciMove;
@@ -151,7 +139,7 @@ export function useChallengePuzzle(
 
   return {
     fen: game.fen,
-    
+
     startFen: line.fen,
     moves: game.moveHistory.map((m) => ({
       san: m.san,

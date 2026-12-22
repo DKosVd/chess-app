@@ -1,9 +1,7 @@
 import { ARROW_COLORS } from '@/features/board/constants';
 import type { BoardArrow } from '@/features/board/components/interactive-board';
 
-
 const UCI_MOVE = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
-
 
 export function arrowOfBookMove(uci: string): BoardArrow | null {
   const move = uci.trim().toLowerCase();

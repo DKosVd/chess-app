@@ -55,13 +55,11 @@ import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import { STATUS_STRIP_CLASS } from '@/ui/tone';
 
-
 function secondsLeft(startedAt: number | null, timeLimit: number): number {
   if (startedAt === null) return timeLimit;
   const spent = Math.floor((Date.now() - startedAt) / 1000);
   return Math.max(0, timeLimit - Math.max(0, spent));
 }
-
 
 function ChallengeHeader({ date, compact = false }: { date?: string; compact?: boolean }) {
   return (
@@ -73,7 +71,6 @@ function ChallengeHeader({ date, compact = false }: { date?: string; compact?: b
   );
 }
 
-
 function LeaderboardCard({ children }: { children: ReactNode }) {
   return (
     <Card>
@@ -84,7 +81,6 @@ function LeaderboardCard({ children }: { children: ReactNode }) {
     </Card>
   );
 }
-
 
 function LeaderboardShell({ plain, children }: { plain?: boolean; children: ReactNode }) {
   if (!plain) return <LeaderboardCard>{children}</LeaderboardCard>;
@@ -99,7 +95,6 @@ function LeaderboardShell({ plain, children }: { plain?: boolean; children: Reac
   );
 }
 
-
 function LeaderboardPanel({
   entries,
   error,
@@ -108,12 +103,12 @@ function LeaderboardPanel({
   plain,
 }: {
   entries: LeaderboardEntry[] | undefined;
-  
+
   error?: boolean;
   myUserId: string | undefined;
-  
+
   onRetry: () => void;
-  
+
   plain?: boolean;
 }) {
   if (error) {
@@ -147,7 +142,6 @@ function LeaderboardPanel({
 
   return (
     <LeaderboardShell plain={plain}>
-      
       <p className="text-[15px] text-ink-2">{STR.challenge.leaderboardHint}</p>
       <ol aria-label={STR.challenge.leaderboardTitle} className="flex flex-col gap-1.5">
         {entries.map((entry) => {
@@ -156,13 +150,10 @@ function LeaderboardPanel({
             <li
               key={entry.userId}
               className={cn(
-                
-                
                 'flex flex-col gap-0.5 rounded-md px-3 py-2',
                 isMe ? MINE_ROW : 'bg-surface-2 text-ink',
               )}
             >
-              
               <span className="flex min-w-0 items-baseline gap-2 text-sm">
                 <span className="figure shrink-0 text-[15px] text-ink-3">{entry.rank}</span>
                 <span className="truncate" title={entry.displayName}>
@@ -174,7 +165,7 @@ function LeaderboardPanel({
                   </span>
                 )}
               </span>
-              
+
               <span className="figure text-[15px] text-ink-2">
                 {STR.challenge.runSolved} <span className="text-good-text">{entry.correct}</span>{' '}
                 {STR.challenge.outOf} {entry.correct + entry.errors}
@@ -194,22 +185,20 @@ function LeaderboardPanel({
   );
 }
 
-
 function ReadyScene({ date, onShowIntro }: { date?: string; onShowIntro: () => void }) {
-  
   const flip = useBoardFlip();
 
   return (
     <BoardLayout
       header={<ChallengeHeader date={date} compact />}
-      
+
       turn={null}
       flip={flip}
       board={
         <InteractiveBoard
           fen={START_FEN}
           orientation={flip.flipped ? 'black' : 'white'}
-          
+
           showNotation
         />
       }
@@ -226,7 +215,6 @@ function ReadyScene({ date, onShowIntro }: { date?: string; onShowIntro: () => v
     />
   );
 }
-
 
 function ChallengeIntroDialog({
   open,
@@ -253,14 +241,12 @@ function ChallengeIntroDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      
       <DialogContent
         layer="viewport"
         overlay="attention"
         mobile="fullscreen"
         className="relative w-full max-w-xl items-stretch gap-0 overflow-y-auto p-5 sm:max-h-[85dvh] sm:p-6"
       >
-        
         <DialogClose>
           <Button
             variant="ghost"
@@ -274,7 +260,6 @@ function ChallengeIntroDialog({
 
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-1.5 pr-12">
-            
             <DialogTitle className="text-[19px] leading-tight font-semibold tracking-[-0.01em] text-ink">
               {STR.challenge.title}
             </DialogTitle>
@@ -288,7 +273,6 @@ function ChallengeIntroDialog({
             <Figure value={formatTime(timeLimit)} label={STR.challenge.limit} size="lg" />
           </div>
 
-          
           <p className="max-w-[68ch] text-sm text-ink-2">{challengeRules()}</p>
 
           <LeaderboardPanel
@@ -300,7 +284,6 @@ function ChallengeIntroDialog({
           />
 
           <div className="flex flex-col items-start gap-1.5">
-            
             <p className="text-[15px] text-ink-2">{STR.challenge.startPrice}</p>
             <Button type="button" size="lg" onClick={onStart}>
               {STR.challenge.start}
@@ -313,17 +296,15 @@ function ChallengeIntroDialog({
   );
 }
 
-
 function PuzzleMeta({
   index,
   total,
   date,
 }: {
-  
   index: number;
-  
+
   total: number;
-  
+
   date?: string;
 }) {
   return (
@@ -336,7 +317,6 @@ function PuzzleMeta({
   );
 }
 
-
 function RunStatus({
   correct,
   errors,
@@ -347,7 +327,7 @@ function RunStatus({
   correct: number;
   errors: number;
   timeLimit: number;
-  
+
   startedAt: number | null;
   onExpire: () => void;
 }) {
@@ -371,7 +351,6 @@ function RunStatus({
   );
 }
 
-
 const ChallengePuzzle = memo(function ChallengePuzzle({
   puzzle,
   index,
@@ -389,29 +368,27 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
   exit,
 }: {
   puzzle: LichessPuzzleCard;
-  
+
   index: number;
   total: number;
-  
+
   date?: string;
   correct: number;
   errors: number;
-  
+
   results: readonly ChallengePuzzleResult[];
-  
+
   submitting: boolean;
   timeLimit: number;
-  
+
   startedAt: number | null;
   onExpire: () => void;
   onDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
-  
+
   onFinish: () => void;
-  
+
   exit: TaskExit;
 }) {
-  
-  
   const line = solutionFromCard(puzzle);
   if (!line)
     return (
@@ -441,7 +418,6 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
   );
 });
 
-
 const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
   line,
   header,
@@ -459,25 +435,25 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
   exit,
 }: {
   line: SolutionLine;
-  
+
   header: ReactNode;
-  
+
   index: number;
-  
+
   total: number;
   correct: number;
   errors: number;
-  
+
   results: readonly ChallengePuzzleResult[];
   submitting: boolean;
   timeLimit: number;
-  
+
   startedAt: number | null;
   onExpire: () => void;
   onDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
-  
+
   onFinish: () => void;
-  
+
   exit: TaskExit;
 }) {
   const {
@@ -497,13 +473,11 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
   } = useChallengePuzzle(line, onDone);
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
-  
+
   const flip = useBoardFlip();
-  
-  
+
   const history = usePlayedHistory(startFen, fen, moves, undefined, undefined, undefined, false);
-  
-  
+
   const orientation = orientationForSide(turnOf(line.fen), flip.flipped);
 
   const solved = phase === 'solved';
@@ -512,18 +486,17 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
   return (
     <BoardLayout
       header={header}
-      
+
       back={<TaskBack exit={exit} />}
-      
+
       turn={turnOf(fen)}
-      
+
       turnSpace
-      
+
       verdict={
         !solved && !failed ? null : (
           <div className="flex flex-col gap-1.5">
             {solved ? (
-              
               <p
                 role="status"
                 className={cn(
@@ -535,7 +508,6 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
               </p>
             ) : null}
             {failed ? (
-              
               <p
                 role="alert"
                 className={cn(
@@ -559,7 +531,7 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
         <InteractiveBoard
           fen={history.fen}
           lastMove={history.lastMove}
-          
+
           pieceBadge={
             lastMoveMark ? moveVerdictBadge(lastMoveMark.verdict, lastMoveMark.square) : null
           }
@@ -576,8 +548,6 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
       }
       panel={
         <>
-          
-          
           <div className="flex flex-col gap-2 rounded-md bg-surface-2 px-3 py-2 shadow-[var(--shadow-1)]">
             <ChallengeProgress items={challengeProgress(total, results, index)} />
             <RunStatus
@@ -588,14 +558,13 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
               onExpire={onExpire}
             />
           </div>
-          
+
           {errorsAreCritical(errors) && (
             <p role="alert" className="text-sm text-hint-text">
               {STR.challenge.errorsWarning}
             </p>
           )}
-          
-          
+
           {submitting && (
             <p role="status" className="text-sm text-ink-2">
               {STR.challenge.sending}
@@ -604,13 +573,11 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
           {!submitting ? (
             <TaskActions onSkip={phase === 'solving' ? skip : undefined} onFinish={onFinish} />
           ) : null}
-          
         </>
       }
     />
   );
 });
-
 
 function RunningTimer({
   startedAt,
@@ -636,8 +603,6 @@ function RunningTimer({
     return () => window.clearInterval(id);
   }, [startedAt, timeLimit, onExpire]);
 
-  
-  
   const low = seconds <= 30;
 
   return (
@@ -646,7 +611,6 @@ function RunningTimer({
       aria-label={`${low ? STR.challenge.timeLow : STR.challenge.timeLeft} ${formatTime(seconds)}`}
       className="flex items-baseline gap-1.5"
     >
-      
       <span className={cn('text-[15px]', low ? 'text-miss-text' : 'text-ink-3')}>
         {low ? STR.challenge.timeLow : STR.challenge.timeLeft}
       </span>
@@ -656,7 +620,6 @@ function RunningTimer({
     </span>
   );
 }
-
 
 function RunningPanel({
   puzzles,
@@ -678,32 +641,29 @@ function RunningPanel({
   puzzles: LichessPuzzleCard[];
   index: number;
   total: number;
-  
+
   date?: string;
   timeLimit: number;
   correct: number;
   errors: number;
-  
+
   results: readonly ChallengePuzzleResult[];
-  
+
   submitting: boolean;
   containerRef: RefObject<HTMLDivElement | null>;
-  
+
   startedAt: number | null;
   onExpire: () => void;
   onPuzzleDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
-  
+
   onFinish: () => void;
-  
+
   exit: TaskExit;
 }) {
   const puzzle = puzzles[index];
   if (!puzzle) return <AreaLoader />;
 
   return (
-    
-    
-    
     <div ref={containerRef} tabIndex={-1} className="outline-none">
       <ChallengePuzzle
         key={puzzle.puzzleId}
@@ -726,7 +686,6 @@ function RunningPanel({
   );
 }
 
-
 function FinishedPanel({
   correct,
   errors,
@@ -747,9 +706,9 @@ function FinishedPanel({
   timeSpentSeconds: number | undefined;
   reason: ChallengeFinishReason | null;
   results: ChallengePuzzleResult[];
-  
+
   notSent: boolean;
-  
+
   sending: boolean;
   onRetry: () => void;
   leaderboard: LeaderboardEntry[] | undefined;
@@ -764,20 +723,16 @@ function FinishedPanel({
       tabIndex={-1}
       className="grid grid-cols-1 items-start gap-6 outline-none lg:grid-cols-[minmax(0,1fr)_340px]"
     >
-      
       <Card className="w-full">
         <CardHeader>
-          
           <CardTitle as="h2" className="flex items-center gap-2">
             <Trophy aria-hidden="true" className="size-4 text-gold-text" />
             {STR.challenge.finishTitle}
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-5">
-          
           {reason && <p className="text-sm font-medium text-ink">{finishReasonText(reason)}</p>}
           {notSent ? (
-            
             <div className="flex flex-col items-start gap-4">
               <p role="alert" className="text-sm text-miss-text">
                 {STR.challenge.sendError}
@@ -796,8 +751,6 @@ function FinishedPanel({
               </Button>
             </div>
           ) : sending ? (
-            
-            
             <div className="flex flex-col items-start gap-4">
               <p role="status" className="text-sm text-ink-2">
                 {STR.challenge.sending}
@@ -822,7 +775,7 @@ function FinishedPanel({
                   size="lg"
                   tone="miss"
                 />
-                
+
                 {typeof timeSpentSeconds === 'number' && (
                   <Figure
                     value={formatTime(timeSpentSeconds)}
@@ -834,7 +787,7 @@ function FinishedPanel({
               <p className="text-sm text-ink-2">{STR.challenge.repeatHint}</p>
             </>
           )}
-          
+
           {results.length > 0 && <ChallengeReview results={results} />}
         </CardContent>
       </Card>
@@ -848,28 +801,21 @@ function FinishedPanel({
   );
 }
 
-
 function ChallengeFlow() {
   const { user } = useAuth();
   const userId = user?.id;
   const [, navigate] = useLocation();
 
-  
   const challenge = useChallenge(userId);
   const leaderboard = useLeaderboard(userId, challenge.setData?.date);
   const phaseRef = useChallengeFocus<HTMLDivElement>(challenge.phase);
-  
+
   const [introOpen, setIntroOpen] = useState(true);
 
-  
   useEffect(() => {
     if (challenge.phase === 'ready') setIntroOpen(true);
   }, [challenge.phase]);
 
-  
-  
-  
-  
   const challengeExit = useMemo<TaskExit>(
     () => ({
       label: STR.challenge.exitLabel,
@@ -881,14 +827,10 @@ function ChallengeFlow() {
     [challenge.abort, navigate],
   );
 
-  
-  
-  
   const result = challenge.attempt;
 
   if (challenge.isLoading) return <AreaLoader />;
 
-  
   if (challenge.notFound) {
     return (
       <div className="flex flex-col gap-6">
@@ -905,7 +847,6 @@ function ChallengeFlow() {
       <div className="flex flex-col gap-6">
         <ChallengeHeader date={challenge.setData?.date} />
         <div className="flex flex-col items-start gap-4">
-          
           <p role="alert" className="max-w-xl text-sm text-miss-text">
             {STR.challenge.error}
           </p>
@@ -918,8 +859,6 @@ function ChallengeFlow() {
   }
 
   if (challenge.phase === 'ready') {
-    
-    
     if (challenge.total === 0) {
       return (
         <div className="flex flex-col gap-6">
@@ -932,7 +871,6 @@ function ChallengeFlow() {
     }
     return (
       <>
-        
         <div inert={introOpen || undefined}>
           <ReadyScene date={challenge.setData?.date} onShowIntro={() => setIntroOpen(true)} />
         </div>
@@ -947,7 +885,6 @@ function ChallengeFlow() {
           onRetryLeaderboard={leaderboard.refetch}
           myUserId={userId}
           onStart={() => {
-            
             setIntroOpen(false);
             challenge.start();
           }}
@@ -957,8 +894,6 @@ function ChallengeFlow() {
   }
 
   if (challenge.phase === 'running') {
-    
-    
     return (
       <RunningPanel
         containerRef={phaseRef}
@@ -1006,7 +941,6 @@ function ChallengeFlow() {
   return <AreaLoader />;
 }
 
-
 function ChallengeLockedBody() {
   return (
     <div className="flex flex-col gap-6">
@@ -1016,17 +950,14 @@ function ChallengeLockedBody() {
   );
 }
 
-
 function ChallengeBody() {
   const { status, canAccess } = useAccess();
 
-  
   if (status !== 'ready') return <AreaLoader />;
   if (!canAccess('challenge')) return <ChallengeLockedBody />;
 
   return <ChallengeFlow />;
 }
-
 
 export function ChallengePage() {
   return <ChallengeBody />;

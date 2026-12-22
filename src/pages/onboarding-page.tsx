@@ -15,7 +15,6 @@ import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 function SectionTitle({ id, children }: { id: string; children: ReactNode }) {
   return (
     <h2 id={id} className="text-sm font-medium text-ink">
@@ -23,7 +22,6 @@ function SectionTitle({ id, children }: { id: string; children: ReactNode }) {
     </h2>
   );
 }
-
 
 function OptionChip({
   selected,
@@ -51,7 +49,6 @@ function OptionChip({
   );
 }
 
-
 function FieldError({ id, children }: { id: string; children: ReactNode }) {
   return (
     <p id={id} role="alert" className="text-sm text-miss-text">
@@ -59,7 +56,6 @@ function FieldError({ id, children }: { id: string; children: ReactNode }) {
     </p>
   );
 }
-
 
 function OnboardingBody() {
   const {
@@ -77,7 +73,6 @@ function OnboardingBody() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-7">
-      
       <section className="flex flex-col gap-3" aria-labelledby="ob-rating-title">
         <SectionTitle id="ob-rating-title">{STR.onboarding.ratingTitle}</SectionTitle>
         <p className="-mt-1 text-sm text-ink-2">{STR.onboarding.ratingHint}</p>
@@ -112,7 +107,6 @@ function OnboardingBody() {
         )}
       </section>
 
-      
       <section className="flex flex-col gap-2.5" aria-labelledby="ob-budget-title">
         <SectionTitle id="ob-budget-title">{STR.onboarding.budgetTitle}</SectionTitle>
         <div className="flex flex-wrap gap-2" role="group" aria-label={STR.onboarding.budgetTitle}>
@@ -139,7 +133,6 @@ function OnboardingBody() {
     </form>
   );
 }
-
 
 export function OnboardingPage() {
   return (

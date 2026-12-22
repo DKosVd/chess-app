@@ -11,7 +11,6 @@ interface ResetPasswordValues {
   confirm: string;
 }
 
-
 export function useResetPasswordForm() {
   const search = useSearch();
   const token = new URLSearchParams(search).get('token')?.trim() ?? '';

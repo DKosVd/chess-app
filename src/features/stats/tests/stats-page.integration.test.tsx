@@ -12,22 +12,17 @@ import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 
-
-
-
 function metric(label: string): string {
   const block = screen.getByText(label).closest('div');
   if (!block) throw new Error(`Блок метрики «${label}» не найден`);
   return block.querySelector('span')?.textContent?.trim() ?? '';
 }
 
-
 function cardOf(title: string): HTMLElement {
   const card = screen.getByText(title).closest<HTMLElement>('div.rounded-card');
   if (!card) throw new Error(`Карточка «${title}» не найдена`);
   return card;
 }
-
 
 function progressWith(over: Partial<ProgressSnapshot> = {}): ProgressSnapshot {
   return {
@@ -48,12 +43,10 @@ function progressWith(over: Partial<ProgressSnapshot> = {}): ProgressSnapshot {
   };
 }
 
-
 async function openStats() {
   await renderApp(ROUTES.stats);
   await screen.findByText(STR.stats.title);
 }
-
 
 function weeklyWith(over: Partial<WeeklyReview> = {}): WeeklyReview {
   return {
@@ -72,7 +65,6 @@ function weeklyWith(over: Partial<WeeklyReview> = {}): WeeklyReview {
   };
 }
 
-
 async function weekMetric(label: string): Promise<string> {
   const row = (await screen.findByText(label)).closest('li');
   if (!row) throw new Error(`Строка недели «${label}» не найдена`);
@@ -81,27 +73,22 @@ async function weekMetric(label: string): Promise<string> {
 
 describe('Статистика: показатели', () => {
   it('показывает метрики из прогресса и график рейтинга', async () => {
-    
     server.use(http.get('/api/v1/progress', () => HttpResponse.json(progressWith())));
 
-    
     await openStats();
 
-    
     expect(await screen.findByText(STR.stats.labels.trainingRating)).toBeInTheDocument();
     expect(metric(STR.stats.labels.streak)).toBe('3');
     expect(metric(STR.stats.labels.days30)).toBe('18');
     expect(metric(STR.stats.labels.positions30)).toBe('34');
     expect(metric(STR.stats.labels.mastered)).toBe('12');
-    
-    
+
     const chart = screen.getByRole('group', { name: STR.stats.chartAria });
     expect(chart.querySelector('path.text-accent-text')).not.toBeNull();
     expect(within(chart).getAllByText('1500').length).toBeGreaterThan(0);
   });
 
   it('пока прогресс грузится, видно ожидание, а не формы блоков', async () => {
-    
     server.use(
       http.get('/api/v1/progress', async () => {
         await delay(200);
@@ -109,48 +96,38 @@ describe('Статистика: показатели', () => {
       }),
     );
 
-    
     await renderApp(ROUTES.stats);
 
-    
-    
     const statuses = await screen.findAllByRole('status');
     expect(statuses[0]).toHaveTextContent(STR.common.loading);
   });
 
   it('одна точка истории — не график: объясняем, что линия появится позже', async () => {
-    
     server.use(
       http.get('/api/v1/progress', () =>
         HttpResponse.json(progressWith({ history: [progressWith().history[0]!] })),
       ),
     );
 
-    
     await openStats();
 
-    
     expect(await screen.findByText(STR.stats.ratingEmpty)).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: STR.stats.chartAria })).not.toBeInTheDocument();
   });
 
   it('сбой прогресса объясняется, а не показывает нули', async () => {
-    
     server.use(
       http.get('/api/v1/progress', () =>
         HttpResponse.json({ detail: 'Internal' }, { status: HTTP_STATUS.BAD_REQUEST }),
       ),
     );
 
-    
     await openStats();
 
-    
     expect((await screen.findAllByText(STR.stats.errorLoad)).length).toBeGreaterThan(0);
   });
 
   it('сбой блока даёт выход: повтор возвращает данные', async () => {
-    
     let attempts = 0;
     server.use(
       http.get('/api/v1/progress', () => {
@@ -163,20 +140,16 @@ describe('Статистика: показатели', () => {
     );
     await openStats();
 
-    
     const retries = await screen.findAllByRole('button', { name: STR.common.retry });
     expect(retries.length).toBeGreaterThan(0);
 
-    
     await userEvent.click(retries[0]!);
 
-    
     expect(await screen.findByText(STR.stats.labels.streak)).toBeInTheDocument();
     await waitFor(() => expect(attempts).toBeGreaterThan(1));
   });
 
   it('кривые по типам показываем только там, где есть динамика', async () => {
-    
     server.use(
       http.get('/api/v1/progress', () =>
         HttpResponse.json(
@@ -190,10 +163,8 @@ describe('Статистика: показатели', () => {
       ),
     );
 
-    
     await openStats();
 
-    
     expect(await screen.findByText(STR.session.categoryLabels.TACTICS)).toBeInTheDocument();
     const card = cardOf(STR.stats.categoriesTitle);
     expect(within(card).queryByText(STR.session.categoryLabels.ENDGAME)).not.toBeInTheDocument();
@@ -202,49 +173,39 @@ describe('Статистика: показатели', () => {
 
 describe('Статистика: режимы', () => {
   it('точность режимов приходит из профиля, а без попыток пишет «нет попыток»', async () => {
-    
     recordDrillAttempt(PERSONAS.lite.userId, 'd1000000-0000-4000-8000-000000000001', {
       correct: true,
     });
 
-    
     await openStats();
 
-    
     expect(await screen.findByText(STR.stats.modesTitle)).toBeInTheDocument();
     const card = cardOf(STR.stats.modesTitle);
     const intuition = within(card).getByText(STR.drills.kinds.INTUITION).closest('div');
     expect(intuition).toHaveTextContent(`${STR.drills.solved} 1 ${STR.drills.ofTotal} 1`);
     expect(intuition).toHaveTextContent('100%');
 
-    
     const quiet = within(card).getByText(STR.drills.kinds.QUIET).closest('div');
     expect(quiet).toHaveTextContent(STR.drills.noAttempts);
     expect(quiet).not.toHaveTextContent('0%');
 
-    
     expect(screen.getByText(STR.stats.puzzleTitle)).toBeInTheDocument();
   });
 
   it('недоступный профиль не ломает приложение: экран ошибки с повтором', async () => {
-    
     server.use(
       http.get('/api/v1/profile', () =>
         HttpResponse.json({ detail: 'Internal' }, { status: HTTP_STATUS.BAD_REQUEST }),
       ),
     );
 
-    
     await renderApp(ROUTES.stats);
 
-    
     expect(await screen.findByText(STR.access.errorTitle)).toBeInTheDocument();
 
-    
     server.resetHandlers();
     await userEvent.click(screen.getByRole('button', { name: STR.access.errorCta }));
 
-    
     await waitFor(() => expect(screen.getByText(STR.stats.title)).toBeInTheDocument());
     expect(metric(STR.stats.labels.streak)).toBe('3');
   });
@@ -252,16 +213,11 @@ describe('Статистика: режимы', () => {
 
 describe('Статистика: неделя', () => {
   it('считает доли попыток: решённые и самостоятельные', async () => {
-    
     const weekly = weeklyWith();
     server.use(http.get('/api/v1/progress/weekly-review', () => HttpResponse.json(weekly)));
 
-    
     await openStats();
 
-    
-    
-    
     expect(screen.getByText(STR.stats.weekTitle)).toBeInTheDocument();
     expect(await weekMetric(STR.stats.weekLabels.days)).toBe(`${weekly.trainingDays}`);
     expect(await weekMetric(STR.stats.weekLabels.positions)).toBe(`${weekly.positionsAttempted}`);
@@ -270,7 +226,6 @@ describe('Статистика: неделя', () => {
   });
 
   it('доля решённых не превышает 100 %, даже если счётчики спорят', async () => {
-    
     server.use(
       http.get('/api/v1/progress/weekly-review', () =>
         HttpResponse.json(
@@ -279,15 +234,12 @@ describe('Статистика: неделя', () => {
       ),
     );
 
-    
     await openStats();
 
-    
     expect(await weekMetric(STR.stats.weekLabels.solved)).toBe('100%');
   });
 
   it('пустая неделя — спокойный текст вместо нулей', async () => {
-    
     server.use(
       http.get('/api/v1/progress/weekly-review', () =>
         HttpResponse.json(
@@ -303,26 +255,21 @@ describe('Статистика: неделя', () => {
       ),
     );
 
-    
     await openStats();
 
-    
     expect(await screen.findByText(STR.weekly.empty)).toBeInTheDocument();
     expect(screen.queryByText(STR.stats.weekLabels.solved)).toBeNull();
   });
 
   it('сбой недели не гасит страницу', async () => {
-    
     server.use(
       http.get('/api/v1/progress/weekly-review', () =>
         HttpResponse.json({ detail: 'Internal' }, { status: HTTP_STATUS.BAD_REQUEST }),
       ),
     );
 
-    
     await openStats();
 
-    
     expect(await screen.findByText(STR.weekly.error)).toBeInTheDocument();
     expect(screen.getByText(STR.stats.title)).toBeInTheDocument();
   });

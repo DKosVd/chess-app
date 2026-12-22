@@ -9,8 +9,6 @@ import {
   evalValueLabel,
 } from '@/features/drills/utils/eval-label';
 
-
-
 function category(id: EvalCategoryId): EvalCategory {
   const found = EVAL_CATEGORIES.find((candidate) => candidate.id === id);
   if (!found) throw new Error(`Категория не найдена в шкале: ${id}`);
@@ -19,16 +17,13 @@ function category(id: EvalCategoryId): EvalCategory {
 
 describe('EVAL: подписи категории', () => {
   it('пишет категорию с заглавной буквы', () => {
-    
     expect(capitalizeFirst('небольшой перевес')).toBe('Небольшой перевес');
     expect(capitalizeFirst('')).toBe('');
   });
 
   it('называет сторону, которая лучше, а не знак оценки', () => {
-    
     const winning = category('winning');
 
-    
     expect(evalCategoryLabel(winning, 'w')).toBe(
       `${STR.drills.evalPhrases.winning} ${STR.drills.sideWhite}`,
     );
@@ -38,8 +33,6 @@ describe('EVAL: подписи категории', () => {
   });
 
   it('переворачивает сторону для категорий соперника и не называет её при равенстве', () => {
-    
-    
     expect(evalCategoryLabel(category('losing'), 'w')).toBe(
       `${STR.drills.evalPhrases.winning} ${STR.drills.sideBlack}`,
     );
@@ -52,7 +45,6 @@ describe('EVAL: подписи категории', () => {
 
 describe('EVAL: символ и диапазон', () => {
   it('за белых показывает категорию как есть', () => {
-    
     expect(evalCategoryDisplay(category('winning'), 'w')).toEqual({
       symbol: category('winning').symbol,
       rangeLabel: category('winning').rangeLabel,
@@ -60,7 +52,6 @@ describe('EVAL: символ и диапазон', () => {
   });
 
   it('за чёрных зеркалит категорию: символ и диапазон читаются глазами белых', () => {
-    
     expect(evalCategoryDisplay(category('winning'), 'b')).toEqual({
       symbol: category('losing').symbol,
       rangeLabel: category('losing').rangeLabel,
@@ -78,7 +69,6 @@ describe('EVAL: символ и диапазон', () => {
 
 describe('EVAL: число в итоге', () => {
   it('показывает оценку в кадре белых: за чёрных знак переворачивается', () => {
-    
     expect(evalValueLabel(250, 'w')).toBe('+2.50');
     expect(evalValueLabel(250, 'b')).toBe('-2.50');
     expect(evalValueLabel(-120, 'b')).toBe('+1.20');

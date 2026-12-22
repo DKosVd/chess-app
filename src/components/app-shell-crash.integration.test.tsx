@@ -6,14 +6,12 @@ import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 
-
 vi.mock('@/features/session/components/position-player', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/features/session/components/position-player')>()),
   PositionBoardBody: () => {
     throw new Error('Страница сломалась');
   },
 }));
-
 
 const POSITION = {
   id: 'aaaaaaaa-bbbb-4ccc-8ddd-111111111111',
@@ -33,18 +31,12 @@ describe('Каркас: падение страницы', () => {
   });
 
   it('оставляет меню на месте и показывает экран ошибки вместо страницы', async () => {
-    
     server.use(http.get('/api/v1/positions/:positionId', () => HttpResponse.json(POSITION)));
 
-    
     await renderApp(ROUTES.reviewPosition.replace(':positionId', POSITION.id), { as: 'lite' });
 
-    
     expect(await screen.findByText(STR.errorBoundary.title)).toBeInTheDocument();
 
-    
-    
-    
     expect(screen.queryByRole('complementary')).toBeNull();
     expect(screen.getByRole('link', { name: STR.common.backHome })).toHaveAttribute(
       'href',

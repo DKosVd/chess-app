@@ -2,7 +2,6 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 export function Pager({
   page,
   totalPages,

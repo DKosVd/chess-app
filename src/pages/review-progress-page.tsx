@@ -14,9 +14,6 @@ import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
-
-
 function ReviewProgressMissing() {
   return (
     <div className="flex flex-col gap-6">
@@ -32,7 +29,6 @@ function ReviewProgressMissing() {
   );
 }
 
-
 function ReviewProgressBody() {
   const search = useSearch();
   const [, navigate] = useLocation();
@@ -43,8 +39,6 @@ function ReviewProgressBody() {
   if (run.status === 'loading') return <AreaLoader />;
   if (!sessionId || run.status === 'missing') return <ReviewProgressMissing />;
 
-  
-  
   if (run.queue.length === 0) {
     return (
       <div className="flex flex-col gap-6">
@@ -76,19 +70,19 @@ function ReviewProgressBody() {
       positionId={run.queue[run.index] as string}
       index={run.index}
       total={run.total}
-      
+
       pageMeta={<ReviewHeader compact />}
       onAttempt={run.onAttempt}
-      
+
       allowSkip={false}
-      
+
       revealSkip={false}
-      
+
       submitOnSolve="immediate"
       onRevealSolved={run.onRevealSolved}
-      
+
       freeHints={1}
-      
+
       warnAlternatives
       send={{
         status: run.sending ? 'sending' : run.sendError ? 'failed' : 'idle',
@@ -97,11 +91,11 @@ function ReviewProgressBody() {
         onRetry: run.retry,
       }}
       onNext={run.advance}
-      
+
       enginePanel={({ fen, turn, onArrows }) => (
         <BoardEnginePanel fen={fen} turn={turn} onArrows={onArrows} />
       )}
-      
+
       exit={{
         label: STR.review.exit,
         onExit: () => {
@@ -109,13 +103,12 @@ function ReviewProgressBody() {
           navigate(ROUTES.review);
         },
       }}
-      
+
       moves="nav"
       wholeLineWhenSolved
     />
   );
 }
-
 
 export function ReviewProgressPage() {
   const { status, canAccess } = useAccess();

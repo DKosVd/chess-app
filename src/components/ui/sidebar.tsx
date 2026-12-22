@@ -5,19 +5,13 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { Tooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/cn';
 
-
-
-
-
 const WIDTH_EXPANDED = 'w-[323px]';
 
 const WIDTH_COLLAPSED = 'w-[4.25rem]';
 
-
 const SHORTCUT_KEY = 'b';
 
 const MOBILE_MEDIA_QUERY = '(max-width: 1023px)';
-
 
 function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = React.useState(false);
@@ -34,7 +28,6 @@ function useMediaQuery(query: string): boolean {
   return matches;
 }
 
-
 function useIsMobile(): boolean {
   return useMediaQuery(MOBILE_MEDIA_QUERY);
 }
@@ -43,24 +36,22 @@ interface SidebarContextValue {
   open: boolean;
   setOpen: (open: boolean) => void;
   toggle: () => void;
-  
+
   drawerOpen: boolean;
-  
+
   closeDrawer: () => void;
-  
+
   state: 'expanded' | 'collapsed';
   isMobile: boolean;
 }
 
 const SidebarContext = React.createContext<SidebarContextValue | null>(null);
 
-
 export function useSidebar(): SidebarContextValue {
   const context = React.use(SidebarContext);
   if (!context) throw new Error('useSidebar: меню вне SidebarProvider');
   return context;
 }
-
 
 export function SidebarProvider({
   open,
@@ -72,19 +63,15 @@ export function SidebarProvider({
   children: React.ReactNode;
 }) {
   const isMobile = useIsMobile();
-  
-  
-  
+
   const [drawerOpen, setDrawerOpen] = React.useState(false);
-  
+
   const closeDrawer = React.useCallback(() => setDrawerOpen(false), []);
   const toggle = React.useCallback(() => {
     if (isMobile) setDrawerOpen((wasOpen) => !wasOpen);
     else onOpenChange(!open);
   }, [isMobile, onOpenChange, open]);
 
-  
-  
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() !== SHORTCUT_KEY || !(event.metaKey || event.ctrlKey)) return;
@@ -102,7 +89,7 @@ export function SidebarProvider({
       toggle,
       drawerOpen,
       closeDrawer,
-      
+
       state: isMobile || open ? 'expanded' : 'collapsed',
       isMobile,
     }),
@@ -112,7 +99,6 @@ export function SidebarProvider({
   return <SidebarContext value={value}>{children}</SidebarContext>;
 }
 
-
 export function Sidebar({
   title,
   sheetTitle,
@@ -120,11 +106,10 @@ export function Sidebar({
   className,
   children,
 }: {
-  
   title: string;
-  
+
   sheetTitle?: string;
-  
+
   closeLabel: string;
   className?: string;
   children: React.ReactNode;
@@ -133,7 +118,6 @@ export function Sidebar({
 
   if (isMobile) {
     return (
-      
       <Sheet
         open={drawerOpen}
         onOpenChange={(next) => {
@@ -143,10 +127,9 @@ export function Sidebar({
         <SheetContent
           side="bottom"
           closeLabel={closeLabel}
-          
+
           className={cn('max-h-[85dvh] pad-safe-bottom', className)}
         >
-          
           <SheetHeader>
             <SheetTitle>{sheetTitle ?? title}</SheetTitle>
           </SheetHeader>
@@ -156,9 +139,6 @@ export function Sidebar({
     );
   }
 
-  
-  
-  
   return (
     <aside
       data-state={state}
@@ -173,7 +153,6 @@ export function Sidebar({
   );
 }
 
-
 export function SidebarInset({
   className,
   children,
@@ -183,7 +162,6 @@ export function SidebarInset({
 }) {
   return <div className={cn('flex min-w-0 flex-1 flex-col', className)}>{children}</div>;
 }
-
 
 export function SidebarHeader({
   className,
@@ -197,7 +175,7 @@ export function SidebarHeader({
       data-sidebar-header=""
       className={cn(
         'flex shrink-0 items-center gap-1 px-[30px] pt-[30px] pb-[30px]',
-        
+
         'group-data-[state=collapsed]/sidebar:flex-col group-data-[state=collapsed]/sidebar:p-1.5',
         className,
       )}
@@ -206,7 +184,6 @@ export function SidebarHeader({
     </div>
   );
 }
-
 
 export function SidebarContent({
   className,
@@ -222,7 +199,6 @@ export function SidebarContent({
   );
 }
 
-
 export function SidebarFooter({
   className,
   children,
@@ -237,7 +213,6 @@ export function SidebarFooter({
   );
 }
 
-
 export function SidebarMenu({
   className,
   children,
@@ -247,7 +222,6 @@ export function SidebarMenu({
 }) {
   return <ul className={cn('flex flex-col gap-[5px]', className)}>{children}</ul>;
 }
-
 
 export function SidebarMenuItem({
   className,
@@ -259,7 +233,6 @@ export function SidebarMenuItem({
   return <li className={cn('list-none', className)}>{children}</li>;
 }
 
-
 export function SidebarMenuButton({
   asChild = false,
   isActive = false,
@@ -268,11 +241,10 @@ export function SidebarMenuButton({
   children,
   ...props
 }: React.ComponentProps<'button'> & {
-  
   asChild?: boolean;
-  
+
   isActive?: boolean;
-  
+
   tooltip?: string;
 }) {
   const { state, isMobile } = useSidebar();
@@ -282,14 +254,12 @@ export function SidebarMenuButton({
   const button = (
     <Comp
       className={cn(
-        
         'relative flex h-[45px] w-full items-center gap-2.5 rounded-lg px-5 py-2.5 text-[18px] font-medium transition-colors',
-        
-        
+
         isActive
           ? 'bg-accent-soft text-accent-text [&_svg]:text-accent-text'
           : 'text-ink hover:bg-surface-2 hover:text-ink',
-        
+
         collapsed && 'size-11 shrink-0 justify-center p-2',
         className,
       )}
@@ -300,7 +270,6 @@ export function SidebarMenuButton({
     </Comp>
   );
 
-  
   if (!collapsed || !tooltip) return button;
 
   return (
@@ -312,7 +281,7 @@ export function SidebarMenuButton({
 
 export function SidebarSeparator({ className }: { className?: string }) {
   const { state, isMobile } = useSidebar();
-  
+
   if (state === 'collapsed' && !isMobile) return null;
 
   return (

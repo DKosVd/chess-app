@@ -1,10 +1,6 @@
 import type { ThemeRating } from '@/api/profile';
 
-
-
-
 export const TRACKED_THEMES_MAX = 12;
-
 
 export const EDITORIAL_THEMES: readonly ThemeRating[] = [
   {
@@ -54,14 +50,11 @@ export const EDITORIAL_THEMES: readonly ThemeRating[] = [
   },
 ];
 
-
 const tracked = new Map<string, string[]>();
-
 
 export function trackedThemeIds(userId: string): string[] {
   return [...(tracked.get(userId) ?? [])];
 }
-
 
 export function setTrackedThemes(userId: string, themeIds: readonly string[]): string[] {
   const wanted = new Set(themeIds);
@@ -71,7 +64,6 @@ export function setTrackedThemes(userId: string, themeIds: readonly string[]): s
   tracked.set(userId, next);
   return [...next];
 }
-
 
 export function resetTrackedThemeState(): void {
   tracked.clear();

@@ -2,20 +2,15 @@ import { Chess } from 'chess.js';
 import type { Side } from '@/features/board/utils/chess-utils';
 import type { FightSnapshot } from '@/features/playground/hooks/fight-store';
 
-
-
-
 export interface FightMove {
   from: string;
   to: string;
   promotion?: string;
 }
 
-
 export function moveUciOf(move: FightMove): string {
   return `${move.from}${move.to}${move.promotion ?? ''}`;
 }
-
 
 export function uciLineOf(startFen: string, sans: readonly string[]): string[] {
   const chess = new Chess(startFen);
@@ -32,7 +27,6 @@ export function uciLineOf(startFen: string, sans: readonly string[]): string[] {
   return ucis;
 }
 
-
 export function snapshotOf(
   bossId: string,
   fen: string,
@@ -43,7 +37,6 @@ export function snapshotOf(
   return { bossId, fen, side, moves: [...ucis], undone };
 }
 
-
 export function resumeFightFor(
   fight: FightSnapshot | null,
   bossId: string,
@@ -51,7 +44,6 @@ export function resumeFightFor(
   if (!fight || fight.bossId !== bossId) return { fen: null, side: null, moves: [], undone: false };
   return { fen: fight.fen, side: fight.side, moves: [...fight.moves], undone: fight.undone };
 }
-
 
 export function fightPgnOf(startFen: string, sans: readonly string[]): string | null {
   const chess = new Chess(startFen);

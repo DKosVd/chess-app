@@ -7,9 +7,6 @@ import { STR } from '@/ui/strings';
 import { RADAR_MIN_AXES, type RadarAxis } from '@/features/stats/utils/radar-geometry';
 import { usePuzzleRadar } from '@/features/stats/hooks/use-puzzle-radar';
 
-
-
-
 function AxisToggle({
   axis,
   on,
@@ -24,9 +21,7 @@ function AxisToggle({
       type="button"
       aria-pressed={on}
       onClick={onToggle}
-      
-      
-      
+
       className={cn(
         'inline-flex min-h-11 max-w-full items-center gap-2 rounded-md border bg-surface-2 px-3 text-sm transition-colors',
         on
@@ -39,7 +34,6 @@ function AxisToggle({
   );
 }
 
-
 function PuzzleRadarHeader() {
   return (
     <CardHeader>
@@ -48,7 +42,6 @@ function PuzzleRadarHeader() {
     </CardHeader>
   );
 }
-
 
 function PuzzleRadarBody() {
   const { status, axes, offTags, geometry, toggle, retry } = usePuzzleRadar();
@@ -79,14 +72,12 @@ function PuzzleRadarBody() {
 
   return (
     <CardContent className="flex flex-col gap-4">
-      
       {geometry ? (
         <RadarChart geometry={geometry} ariaLabel={STR.stats.radarAria} />
       ) : (
         <p className="text-sm text-ink-2">{STR.stats.radarNeedAxes}</p>
       )}
 
-      
       <div role="group" aria-label={STR.stats.radarToggleLabel} className="flex flex-wrap gap-2">
         {axes.map((axis) => (
           <AxisToggle
@@ -100,7 +91,6 @@ function PuzzleRadarBody() {
     </CardContent>
   );
 }
-
 
 export function PuzzleRadarCard() {
   return (

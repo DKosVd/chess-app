@@ -4,7 +4,6 @@ import type { DrillItem } from '@/api/drills';
 import { DrillSolution } from '@/features/drills/components/drill-solution';
 import { STR } from '@/ui/strings';
 
-
 const FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 const ITEM: DrillItem = {
@@ -18,7 +17,6 @@ const ITEM: DrillItem = {
 
 describe('Разбор «Интуиции»: таблица только из движка', () => {
   it('не добавляет эталон карточки в список лучших ходов', () => {
-    
     render(
       <DrillSolution
         item={ITEM}
@@ -30,7 +28,6 @@ describe('Разбор «Интуиции»: таблица только из д
       />,
     );
 
-    
     const table = screen.getByRole('table');
     const rows = within(table).getAllByRole('row');
     expect(rows).toHaveLength(3);
@@ -39,7 +36,6 @@ describe('Разбор «Интуиции»: таблица только из д
   });
 
   it('разбор не требует `topMove`: без эталона таблица движка всё равно видна', () => {
-    
     render(
       <DrillSolution
         item={{ ...ITEM, topMove: null }}
@@ -48,7 +44,6 @@ describe('Разбор «Интуиции»: таблица только из д
       />,
     );
 
-    
     expect(screen.getByText(new RegExp(STR.drills.solutionYourMove))).toBeInTheDocument();
     expect(screen.getByRole('table')).toBeInTheDocument();
   });

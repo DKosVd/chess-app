@@ -2,7 +2,6 @@ import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { PawnShape, QueenShape } from './pieces';
 
-
 export function BlockedPawnIllustration({ className }: { className?: string }) {
   return (
     <svg
@@ -11,7 +10,6 @@ export function BlockedPawnIllustration({ className }: { className?: string }) {
       aria-label={STR.forbidden.artAlt}
       className={cn('w-full font-ui text-ink', className)}
     >
-      
       <line
         x1="64"
         y1="120"
@@ -22,7 +20,6 @@ export function BlockedPawnIllustration({ className }: { className?: string }) {
         strokeLinecap="round"
       />
 
-      
       <path
         d="M 96 250 L 464 250 L 336 120 L 224 120 Z"
         className="fill-surface-3 stroke-border"
@@ -30,7 +27,6 @@ export function BlockedPawnIllustration({ className }: { className?: string }) {
         strokeLinejoin="round"
       />
 
-      
       <g className="fill-ink-3">
         <rect x="268" y="230" width="24" height="9" rx="4" />
         <rect x="271" y="204" width="18" height="8" rx="4" />
@@ -38,7 +34,6 @@ export function BlockedPawnIllustration({ className }: { className?: string }) {
         <rect x="276" y="146" width="9" height="6" rx="3" />
       </g>
 
-      
       <line
         x1="140"
         y1="208"
@@ -50,7 +45,6 @@ export function BlockedPawnIllustration({ className }: { className?: string }) {
         opacity="0.5"
       />
 
-      
       <g transform="translate(214 196) scale(0.85)">
         <g className="error-art-loom">
           <QueenShape />
@@ -62,7 +56,6 @@ export function BlockedPawnIllustration({ className }: { className?: string }) {
         </g>
       </g>
 
-      
       <ellipse cx="280" cy="250" rx="34" ry="7" className="fill-ink-3" opacity="0.3" />
       <g transform="translate(280 246) scale(0.66)">
         <g className="error-art-walk">
@@ -70,7 +63,6 @@ export function BlockedPawnIllustration({ className }: { className?: string }) {
         </g>
       </g>
 
-      
       <g className="stroke-ink-3 error-art-dust" strokeWidth="6" strokeLinecap="round">
         <line x1="222" y1="242" x2="246" y2="246" />
         <line x1="338" y1="242" x2="314" y2="246" />

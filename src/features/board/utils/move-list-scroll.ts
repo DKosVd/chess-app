@@ -1,25 +1,19 @@
-
-
-
 export interface ScrollBox {
-  
   top: number;
-  
+
   bottom: number;
-  
+
   scrollTop: number;
-  
+
   scrollHeight: number;
-  
+
   clientHeight: number;
 }
-
 
 export interface ScrollItem {
   top: number;
   bottom: number;
 }
-
 
 export function scrollTopForItem(box: ScrollBox, item: ScrollItem): number | null {
   const limit = Math.max(0, box.scrollHeight - box.clientHeight);

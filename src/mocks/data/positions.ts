@@ -4,11 +4,7 @@ import type { Position } from '@/api/session';
 import type { SolutionTree } from '@/features/board/utils/solution';
 import { demoVideo } from './videos';
 
-
-
-
 type PositionSeed = Omit<Position, 'pgn'> & { solution: SolutionTree };
-
 
 function seedLine(solution: SolutionTree): string[] {
   return solution.rootChildren.flatMap((node) => (node.san ? [node.san] : []));
@@ -25,7 +21,7 @@ const DEMO: PositionSeed[] = [
     editorialRating: 1200,
     questionTitle: 'Ферзевый мат',
     questionDescription: 'Поставь мат в один ход.',
-    
+
     video: demoVideo(),
     solution: {
       rootChildren: [
@@ -231,32 +227,26 @@ const DEMO: PositionSeed[] = [
   },
 ];
 
-
 export const DEMO_POSITION_COMMENT =
   'Ферзь подходит с шахом вплотную: взятие невозможно — поле держит король.';
 
-
 export const DEMO_POSITION_VARIATIONS: Record<string, string> = {
-  
   'aaaaaaaa-bbbb-4ccc-8ddd-111111111111': ' (1. Qf8# {ферзь встаёт на f8 — тоже мат})',
-  
+
   'aaaaaaaa-bbbb-4ccc-8ddd-222222222222': ' (1. d4 {тоже хороший ход, но решение — e4})',
 };
 
-
 export const DEMO_POSITION_MARKUP = ' [%cal Gf7g7] [%csl Gg7]';
-
 
 const POSITION_PREVIEW_PX = 240;
 
 export const DEMO_POSITIONS: Position[] = DEMO.map(({ solution, ...position }, index) => {
   const pgn = pgnFromSans(position.fen, seedLine(solution));
-  
+
   const variation = DEMO_POSITION_VARIATIONS[position.id] ?? '';
   return {
     ...position,
-    
-    
+
     boardSvg: fenToBoardSvg(position.fen, POSITION_PREVIEW_PX) ?? null,
     pgn:
       index === 0

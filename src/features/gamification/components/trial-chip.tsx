@@ -3,7 +3,6 @@ import { STR } from '@/ui/strings';
 import { fill } from '@/features/gamification/utils/format';
 import type { Trial } from '@/api/gamification';
 
-
 export function TrialChip({ trial, className }: { trial: Trial; className?: string }) {
   if (!trial.active) return null;
   const lastDay = trial.daysUsed >= trial.daysTotal - 1;

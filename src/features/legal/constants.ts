@@ -1,7 +1,6 @@
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 export const LEGAL_DOC_IDS = [
   'privacy',
   'cookies',
@@ -14,7 +13,6 @@ export const LEGAL_DOC_IDS = [
 
 export type LegalDocId = (typeof LEGAL_DOC_IDS)[number];
 
-
 export const LEGAL_DOC_PATHS: Record<LegalDocId, string> = {
   privacy: ROUTES.legalPrivacy,
   cookies: ROUTES.legalCookies,
@@ -24,7 +22,6 @@ export const LEGAL_DOC_PATHS: Record<LegalDocId, string> = {
   advertisingConsent: ROUTES.legalConsentAdvertising,
   promotionConsent: ROUTES.legalConsentPromotion,
 };
-
 
 export const LEGAL_DOC_DATE_KIND: Record<LegalDocId, 'revision' | 'effective'> = {
   privacy: 'revision',
@@ -36,7 +33,6 @@ export const LEGAL_DOC_DATE_KIND: Record<LegalDocId, 'revision' | 'effective'> =
   promotionConsent: 'revision',
 };
 
-
 export const LEGAL_DOC_TITLES: Record<LegalDocId, string> = {
   privacy: STR.legal.docs.privacy,
   cookies: STR.legal.docs.cookies,
@@ -47,9 +43,7 @@ export const LEGAL_DOC_TITLES: Record<LegalDocId, string> = {
   promotionConsent: STR.legal.docs.promotionConsent,
 };
 
-
 export const LEGAL_FOOTER_DOCS: readonly LegalDocId[] = ['privacy', 'cookies', 'offer'];
-
 
 export function legalDocOf(location: string): LegalDocId | null {
   const path = location.split('?')[0].replace(/\/+$/u, '');

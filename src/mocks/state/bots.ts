@@ -1,6 +1,5 @@
 import type { Bot } from '@/api/bots';
 
-
 export const DEMO_BOTS: readonly Bot[] = [
   {
     id: 'b4000000-0000-4000-8000-000000000001',
@@ -84,7 +83,6 @@ export const DEMO_BOTS: readonly Bot[] = [
     timeControl: '3+2',
   },
 ];
-
 
 export function botById(id: string): Bot | null {
   return DEMO_BOTS.find((bot) => bot.id === id) ?? null;

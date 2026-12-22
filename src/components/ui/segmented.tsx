@@ -1,13 +1,11 @@
 import * as React from 'react';
 import { cn } from '@/lib/cn';
 
-
 export interface SegmentedOption<T extends string> {
-  
   value: T;
-  
+
   label: string;
-  
+
   icon?: React.ReactNode;
 }
 
@@ -15,9 +13,9 @@ export interface SegmentedProps<T extends string> {
   options: readonly SegmentedOption<T>[];
   value: T;
   onChange: (value: T) => void;
-  
+
   label: string;
-  
+
   size?: 'sm' | 'md';
   className?: string;
 }
@@ -30,11 +28,8 @@ export function Segmented<T extends string>({
   size = 'md',
   className,
 }: SegmentedProps<T>) {
-  
-  
   const buttons = React.useRef<(HTMLButtonElement | null)[]>([]);
 
-  
   const move = (index: number, delta: number) => {
     const next = (index + delta + options.length) % options.length;
     const option = options[next];
@@ -66,8 +61,6 @@ export function Segmented<T extends string>({
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => {
-              
-              
               if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
                 event.preventDefault();
                 move(index, 1);
@@ -85,8 +78,7 @@ export function Segmented<T extends string>({
             }}
             className={cn(
               'flex items-center gap-1.5 rounded-md font-medium transition-colors',
-              
-              
+
               'min-h-8',
               size === 'sm' ? 'px-3 py-1 text-[15px]' : 'px-4 py-1.5 text-sm',
               active ? 'bg-surface text-ink shadow-[var(--shadow-1)]' : 'text-ink-2 hover:text-ink',

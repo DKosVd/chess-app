@@ -1,17 +1,14 @@
 import { CaretDown } from '@phosphor-icons/react';
 import { cn } from '@/lib/cn';
 
-
 export interface SelectOption {
-  
   value: string;
   label: string;
 }
 
 export interface SelectProps {
-  
   label: string;
-  
+
   labelHidden?: boolean;
   value: string;
   onValueChange: (value: string) => void;
@@ -30,7 +27,6 @@ export function Select({
   className,
 }: SelectProps) {
   return (
-    
     <label
       className={cn(
         'flex w-fit flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-2',
@@ -44,8 +40,7 @@ export function Select({
           value={value}
           disabled={disabled}
           onChange={(event) => onValueChange(event.target.value)}
-          
-          
+
           className="h-control-md w-full appearance-none rounded-md border border-border-strong bg-surface-2 pr-8 pl-2.5 text-sm text-ink transition-colors focus-visible:border-accent disabled:cursor-not-allowed disabled:opacity-50"
         >
           {options.map((option) => (
@@ -54,7 +49,7 @@ export function Select({
             </option>
           ))}
         </select>
-        
+
         <CaretDown
           aria-hidden="true"
           className="pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2 text-ink-3"

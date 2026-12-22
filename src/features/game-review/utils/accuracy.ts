@@ -1,8 +1,5 @@
 import type { MoveLabel } from './classification';
 
-
-
-
 export const ACCURACY_WEIGHT: Record<MoveLabel, number> = {
   brilliant: 100,
   great: 100,
@@ -14,7 +11,6 @@ export const ACCURACY_WEIGHT: Record<MoveLabel, number> = {
   miss: 15,
   blunder: 0,
 };
-
 
 export function calcAccuracy(labels: readonly MoveLabel[]): number | null {
   if (labels.length === 0) return null;

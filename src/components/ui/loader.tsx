@@ -2,7 +2,6 @@ import { CircleNotch } from '@phosphor-icons/react';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 export type LoaderSize = 'sm' | 'md' | 'lg';
 
 const SIZE: Record<LoaderSize, string> = {
@@ -12,15 +11,13 @@ const SIZE: Record<LoaderSize, string> = {
 };
 
 export interface LoaderProps {
-  
   size?: LoaderSize;
-  
+
   label?: string;
-  
+
   tone?: 'surface' | 'on-accent';
   className?: string;
 }
-
 
 export function Loader({
   size = 'md',
@@ -43,12 +40,11 @@ export function Loader({
   );
 }
 
-
 export function LoadingArea({
   size = 'md',
   label,
   tone,
-  
+
   className,
 }: LoaderProps & { className?: string }) {
   return (
@@ -57,7 +53,6 @@ export function LoadingArea({
     </div>
   );
 }
-
 
 export function AreaLoader() {
   return <LoadingArea size="lg" className="min-h-[50dvh]" />;

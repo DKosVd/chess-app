@@ -3,18 +3,15 @@ import { analysisGamesQueryOptions } from '@/features/game-review/api/queries';
 import { reviewAnalysisHref } from '@/features/game-review/constants';
 import { historyRowLabel } from '@/features/game-review/utils/history-row';
 
-
-
 export interface GameReviewHistoryItem {
   id: string;
-  
+
   href: string;
-  
+
   label: string;
 }
 
 export interface GameReviewHistory {
-  
   items: GameReviewHistoryItem[] | null;
   failed: boolean;
   retry: () => void;

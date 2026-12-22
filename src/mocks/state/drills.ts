@@ -21,14 +21,11 @@ import { uuid } from '@/mocks/uuid';
 import { parsePgn } from '@/lib/pgn';
 import { normalizeFen } from '@/features/board/utils/chess-utils';
 
-
-
 const DISPLAY_NAMES: Record<string, string> = {
   'dd6146ad-4344-4893-b123-a5051e15102b': 'Лайт Игрок',
   '0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a': 'Pro Студент',
   '33333333-3333-4333-8333-333333333333': 'Свободный Игрок',
 };
-
 
 const SEED_INTUITION: Omit<LeaderboardEntry, 'rank'>[] = [
   {
@@ -61,7 +58,6 @@ const SEED_INTUITION: Omit<LeaderboardEntry, 'rank'>[] = [
   },
 ];
 
-
 const seenByUser: Record<string, Set<string>> = {};
 
 interface StormEntry {
@@ -73,18 +69,14 @@ interface StormEntry {
   finishedAt: string;
 }
 
-
 const stormByUser: Record<string, Partial<Record<DrillKind, StormEntry>>> = {};
-
 
 interface KindTally {
   attempted: number;
   correct: number;
 }
 
-
 const talliesByUser: Record<string, Partial<Record<DrillKind, KindTally>>> = {};
-
 
 export function resetDrillState(): void {
   for (const key of Object.keys(seenByUser)) delete seenByUser[key];
@@ -94,11 +86,9 @@ export function resetDrillState(): void {
 
 const ALL_KINDS: readonly DrillKind[] = ['EVAL', 'GUESS', 'QUIET', 'INTUITION'];
 
-
 function percentCorrect(tally: KindTally): number {
   return tally.attempted === 0 ? 0 : Math.round((tally.correct / tally.attempted) * 100);
 }
-
 
 export function drillStats(userId: string): DrillKindStats[] {
   const forUser = talliesByUser[userId] ?? {};
@@ -107,7 +97,6 @@ export function drillStats(userId: string): DrillKindStats[] {
     return { kind, ...tally, percentCorrect: percentCorrect(tally) };
   });
 }
-
 
 function attemptScore(body: DrillAttemptBody): number | null {
   if (Object.keys(body).length === 0) return null;
@@ -123,7 +112,6 @@ function attemptScore(body: DrillAttemptBody): number | null {
   }
   return body.movesPlayed > 0 ? body.yourGoodMoves / body.movesPlayed : 0;
 }
-
 
 function bumpTally(userId: string, kind: DrillKind, score: number): KindTally {
   const forUser = talliesByUser[userId] ?? (talliesByUser[userId] = {});
@@ -146,7 +134,6 @@ function seenSet(userId: string): Set<string> {
   return seenByUser[userId];
 }
 
-
 export function nextDrills(
   userId: string,
   kind: DrillKind,
@@ -166,11 +153,9 @@ export function nextDrills(
   };
 }
 
-
 export function drillById(id: string): DrillItem | null {
   return DEMO_DRILLS.find((item) => item.id === id) ?? null;
 }
-
 
 function matchesFilter(item: DrillItem, filter: DrillFilter): boolean {
   if (filter.color && drillSide(item) !== filter.color) return false;
@@ -180,7 +165,6 @@ function matchesFilter(item: DrillItem, filter: DrillFilter): boolean {
 
   if (filter.opening && opening.toLowerCase() !== filter.opening.toLowerCase()) return false;
 
-  
   if (filter.player) {
     const wanted = filter.player.toLowerCase();
     const sides = [item.game?.white, item.game?.black];
@@ -192,11 +176,9 @@ function matchesFilter(item: DrillItem, filter: DrillFilter): boolean {
   return true;
 }
 
-
 function openingFamily(opening: string): string {
   return opening.split(':')[0].trim().toLowerCase();
 }
-
 
 function drillSide(item: DrillItem): DrillColor | undefined {
   if (item.kind === 'GUESS') return (item.startPly ?? 0) % 2 === 0 ? 'w' : 'b';
@@ -204,7 +186,6 @@ function drillSide(item: DrillItem): DrillColor | undefined {
   const side = item.fen?.split(' ')[1];
   return side === 'w' || side === 'b' ? side : undefined;
 }
-
 
 function drillResult(item: DrillItem): DrillResult | undefined {
   const result = item.game?.result;
@@ -217,11 +198,9 @@ function drillResult(item: DrillItem): DrillResult | undefined {
   return winner === side ? 'WIN' : 'LOSS';
 }
 
-
 function positionKeyOf(fen: string): string {
   return (normalizeFen(fen) ?? fen).split(/\s+/).slice(0, 4).join(' ');
 }
-
 
 function positionsOf(item: DrillItem): Set<string> {
   const keys = new Set<string>();
@@ -242,7 +221,6 @@ function positionsOf(item: DrillItem): Set<string> {
   return keys;
 }
 
-
 export function searchDrillPlayers(query: string, limit: number): DrillPlayerSuggestion[] {
   const needle = query.trim().toLowerCase();
   const games = new Map<string, number>();
@@ -258,7 +236,6 @@ export function searchDrillPlayers(query: string, limit: number): DrillPlayerSug
     .slice(0, limit);
 }
 
-
 export function recordDrillAttempt(
   userId: string,
   drillId: string,
@@ -269,7 +246,7 @@ export function recordDrillAttempt(
   seenSet(userId).add(drillId);
 
   const score = attemptScore(body);
-  
+
   const tally = score === null ? null : bumpTally(userId, item.kind, score);
   const response: DrillAttemptResponse = {
     applied: tally !== null,
@@ -288,7 +265,6 @@ export function recordDrillAttempt(
   }
   return response;
 }
-
 
 export function submitDrillStorm(
   userId: string,
@@ -322,7 +298,6 @@ export function submitDrillStorm(
     finishedAt: entry.finishedAt,
   };
 }
-
 
 export function drillStormLeaderboard(userId: string, kind: DrillKind): LeaderboardEntry[] {
   const entries: LeaderboardEntry[] = SEED_INTUITION.map((e) => ({ ...e, rank: 0 }));

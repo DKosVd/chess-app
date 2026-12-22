@@ -74,7 +74,6 @@ function FeedbackBody() {
             <p className="text-[15px] text-ink-3">{STR.feedback.contactHint}</p>
           </div>
 
-          
           <div className="flex flex-col gap-1.5">
             <label className="flex items-start gap-2 text-[15px] text-ink-2">
               <input
@@ -120,7 +119,6 @@ function FeedbackBody() {
     </Card>
   );
 }
-
 
 export function FeedbackPage() {
   return (

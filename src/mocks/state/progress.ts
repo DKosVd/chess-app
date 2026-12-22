@@ -9,10 +9,7 @@ import { categoryRatingOf } from '@/mocks/data/category-ratings';
 import type { ReviewCounts } from '@/api/review';
 import type { SessionAttempt } from '@/api/session';
 
-
-
 type Snapshot = ProgressSnapshot;
-
 
 function daysAgoIso(days: number): string {
   const d = new Date();
@@ -23,13 +20,12 @@ function daysAgoIso(days: number): string {
   return `${y}-${m}-${day}`;
 }
 
-
 function seedHistory(endRating: number): DailyRatingChange[] {
   const points: DailyRatingChange[] = [];
   const count = 14;
   for (let i = 0; i < count; i += 1) {
     const progress = i / (count - 1);
-    
+
     const wobble = Math.sin(i * 1.7) * 18 * (1 - progress * 0.5);
     const target = endRating - Math.round((1 - progress) * 90) + wobble;
     const ratingAfter = Math.max(800, Math.round(target));
@@ -43,13 +39,12 @@ function seedHistory(endRating: number): DailyRatingChange[] {
       ratedPositions: Math.max(1, Math.round(3 + Math.sin(i) * 2)),
     });
   }
-  
+
   const last = points[points.length - 1];
   last.ratingAfter = endRating;
   last.delta = endRating - (points[points.length - 2]?.ratingAfter ?? endRating);
   return points;
 }
-
 
 function seedCategories(endRating: number): CategoryRatingHistory[] {
   return PROGRESS_CATEGORIES.map((category) => ({
@@ -76,7 +71,6 @@ function snapshot(over: Partial<Snapshot> & Pick<Snapshot, 'trainingRating'>): S
 }
 
 const INITIAL: Record<string, Snapshot> = {
-  
   'dd6146ad-4344-4893-b123-a5051e15102b': snapshot({
     trainingRating: 1500,
     streak: 3,
@@ -86,7 +80,7 @@ const INITIAL: Record<string, Snapshot> = {
     readyCount: 2,
     scheduledCount: 1,
   }),
-  
+
   '33333333-3333-4333-8333-333333333333': snapshot({
     trainingRating: 1200,
     streak: 0,
@@ -94,7 +88,7 @@ const INITIAL: Record<string, Snapshot> = {
     trainingDays30: 1,
     masteredCount: 0,
   }),
-  
+
   '0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a': snapshot({
     trainingRating: 1500,
     streak: 5,
@@ -106,13 +100,11 @@ const INITIAL: Record<string, Snapshot> = {
   }),
 };
 
-
 function initialProgressState(): Record<string, Snapshot> {
   return Object.fromEntries(Object.entries(INITIAL).map(([id, s]) => [id, structuredClone(s)]));
 }
 
 const state: Record<string, Snapshot> = initialProgressState();
-
 
 export function resetProgressState(): void {
   for (const key of Object.keys(state)) delete state[key];
@@ -131,7 +123,7 @@ function fallback(): Snapshot {
     learningQueue: [],
     ratedPositionsCount: 0,
     history: [],
-    
+
     categories: PROGRESS_CATEGORIES.map((category) => ({ category, history: [] })),
   };
 }
@@ -139,7 +131,6 @@ function fallback(): Snapshot {
 export function getProgressSnapshot(userId: string | null): Snapshot {
   return userId && state[userId] ? structuredClone(state[userId]) : fallback();
 }
-
 
 export function setReviewCounts(
   userId: string,
@@ -152,7 +143,6 @@ export function setReviewCounts(
   current.learningQueue = queue;
   state[userId] = current;
 }
-
 
 function recordDay(userId: string, ratingDelta: number): void {
   const current = state[userId] ? structuredClone(state[userId]) : fallback();
@@ -176,7 +166,6 @@ function recordDay(userId: string, ratingDelta: number): void {
   state[userId] = current;
 }
 
-
 export function applySessionToProgress(userId: string, attempts: SessionAttempt[]): void {
   if (attempts.length === 0) return;
   const current = state[userId] ? structuredClone(state[userId]) : fallback();
@@ -189,7 +178,6 @@ export function applySessionToProgress(userId: string, attempts: SessionAttempt[
   current.masteredCount += attempts.filter((a) => a.result.startsWith('SOLVED')).length;
   state[userId] = current;
   if (solved > 0) {
-    
     recordDay(userId, solved * 3);
   }
 }

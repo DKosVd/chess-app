@@ -2,10 +2,8 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { RatingChangeLine } from '@/features/plan/components/rating-change-line';
 
-
 describe('Строка шага рейтинга', () => {
   it('округляет траекторию и шаг до целых', () => {
-    
     render(
       <RatingChangeLine
         change={{
@@ -16,7 +14,6 @@ describe('Строка шага рейтинга', () => {
       />,
     );
 
-    
     const line = screen.getByText(/Рейтинг/u).closest('p');
     expect(line).toHaveTextContent('1184');
     expect(line).toHaveTextContent('1128');

@@ -5,7 +5,6 @@ import type { MoveQualityBand } from '@/lib/move-quality';
 import type { MoveNode } from '@/lib/move-tree';
 import { evalKey, useEvalCacheStore } from '@/features/analysis/utils/eval-cache';
 
-
 export function useAnalysisMoveQuality(
   nodes: readonly MoveNode[],
   policy: EnginePolicy,

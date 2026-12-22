@@ -7,11 +7,8 @@ import { LEGAL_DOC_IDS, LEGAL_DOC_PATHS } from '@/features/legal/constants';
 import { LEGAL } from '@/ui/legal';
 import { STR } from '@/ui/strings';
 
-
-
 const fileUrl = (relative: string) => new URL(`../../../../${relative}`, import.meta.url);
 const read = (relative: string) => readFileSync(fileURLToPath(fileUrl(relative)), 'utf8');
-
 
 const isoRevision = LEGAL.revision.split('.').reverse().join('-');
 
@@ -19,8 +16,7 @@ describe('Файлы для поисковиков', () => {
   it('robots.txt открывает документы и закрывает приложение и API', () => {
     const robots = read('public/robots.txt');
     expect(robots).toContain('Allow: /legal/');
-    
-    
+
     expect(robots).toContain('Allow: /sitemap.xml');
     expect(robots).toContain('Allow: /og-cover.jpg');
     expect(robots).toContain('Disallow: /');

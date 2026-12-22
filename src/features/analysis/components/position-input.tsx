@@ -9,14 +9,10 @@ import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import type { AnalysisPosition } from '@/features/analysis/hooks/use-analysis-position';
 
-
-
-
 const LABEL_CLASS = 'font-mono text-[13px] font-medium tracking-[0.06em] text-ink-3 uppercase';
 
 const FEN_FIELD_ID = 'analysis-fen-field';
 const PGN_FIELD_ID = 'analysis-pgn-field';
-
 
 function FieldCopy({ label, onCopy }: { label: string; onCopy: () => void }) {
   return (
@@ -39,16 +35,14 @@ export function PositionInput({
   position,
   fen,
 }: {
-  
   position: AnalysisPosition;
-  
+
   fen: string;
 }) {
   const { fenText, pgnText, error, notices, copiedNotice, isOpen } = position;
 
   return (
     <section className="flex flex-col gap-3 rounded-lg bg-surface p-4 shadow-[var(--shadow-1)]">
-      
       <h2 className="text-sm font-semibold text-ink">
         <button
           type="button"
@@ -69,7 +63,6 @@ export function PositionInput({
 
       {isOpen ? (
         <div className="flex flex-col gap-3">
-          
           <div className="flex flex-col gap-1.5">
             <Label htmlFor={FEN_FIELD_ID} className={LABEL_CLASS}>
               {STR.analysisBoard.fieldFen}
@@ -79,8 +72,7 @@ export function PositionInput({
                 id={FEN_FIELD_ID}
                 value={fenText}
                 onChange={(event) => position.setFenText(event.target.value)}
-                
-                
+
                 onPaste={(event) => {
                   const text = event.clipboardData.getData('text');
                   if (!text.trim()) return;
@@ -93,7 +85,7 @@ export function PositionInput({
                 placeholder={STR.analysisBoard.fenPlaceholder}
                 spellCheck={false}
                 autoComplete="off"
-                
+
                 title={fenText}
                 className="pr-9 font-mono text-xs"
               />
@@ -101,7 +93,6 @@ export function PositionInput({
             </div>
           </div>
 
-          
           <div className="flex flex-col gap-1.5">
             <Label htmlFor={PGN_FIELD_ID} className={LABEL_CLASS}>
               {STR.analysisBoard.fieldPgn}
@@ -111,22 +102,21 @@ export function PositionInput({
                 id={PGN_FIELD_ID}
                 value={pgnText}
                 onChange={(event) => position.setPgnText(event.target.value)}
-                
+
                 onPaste={(event) => {
                   const text = event.clipboardData.getData('text');
                   if (!text.trim()) return;
                   event.preventDefault();
                   position.loadPgn(text);
                 }}
-                
+
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
                     event.preventDefault();
                     position.loadPgn();
                   }
                 }}
-                
-                
+
                 onDragOver={(event) => event.preventDefault()}
                 onDrop={(event) => {
                   event.preventDefault();
@@ -154,7 +144,6 @@ export function PositionInput({
             </p>
           ))}
 
-          
           <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
             <Button size="sm" variant="outline" onClick={position.loadStart}>
               {STR.analysisBoard.startPosition}
@@ -162,7 +151,7 @@ export function PositionInput({
             <Button size="sm" variant="ghost" onClick={position.copyLink}>
               {STR.analysisBoard.copyLink}
             </Button>
-            
+
             <a
               href={editorHref(fen)}
               target="_blank"
@@ -173,7 +162,6 @@ export function PositionInput({
             </a>
           </div>
 
-          
           {copiedNotice === null ? null : (
             <p role="status" className="text-xs text-good-text">
               {copiedNotice}

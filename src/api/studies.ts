@@ -1,12 +1,8 @@
 import { request, requestText } from '@/lib/api';
 
-
-
-
 export type StudyRole = 'owner' | 'viewer';
 
 export type StudyScope = 'owned' | 'shared';
-
 
 export interface StudyShare {
   active: boolean;
@@ -18,17 +14,16 @@ export interface StudyOwner {
   name: string;
 }
 
-
 export interface StudyListItem {
   id: string;
   title: string;
-  
+
   description?: string | null;
   emoji: string;
   updatedAt: string;
   role: StudyRole;
   owner: StudyOwner;
-  
+
   share?: StudyShare;
 }
 
@@ -40,7 +35,6 @@ export interface StudyPage {
   pages: number;
 }
 
-
 export interface StudyNode {
   fen: string;
   san?: string | null;
@@ -48,7 +42,6 @@ export interface StudyNode {
   comment?: string | null;
   children: StudyNode[];
 }
-
 
 export interface StudyTree {
   root: StudyNode;
@@ -75,7 +68,7 @@ export interface StudyDetail {
   version: number;
   updatedAt: string;
   permissions: StudyPermissions;
-  
+
   share?: StudyShare;
 }
 
@@ -131,7 +124,6 @@ export interface EmojiListResponse {
   items: string[];
 }
 
-
 function requestId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
@@ -139,13 +131,11 @@ function requestId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-
 function matchVersion(version: number): string {
   return `"${version}"`;
 }
 
 export const studiesApi = {
-  
   async list(scope: StudyScope, page: number, perPage: number): Promise<StudyPage> {
     const query = new URLSearchParams({
       scope,
@@ -155,7 +145,6 @@ export const studiesApi = {
     return request<StudyPage>(`/studies?${query.toString()}`);
   },
 
-  
   async create(input: StudyCreateInput): Promise<StudyDetail> {
     return request<StudyDetail>('/studies', {
       method: 'POST',
@@ -164,12 +153,10 @@ export const studiesApi = {
     });
   },
 
-  
   async get(id: string): Promise<StudyDetail> {
     return request<StudyDetail>(`/studies/${id}`);
   },
 
-  
   async update(id: string, input: StudyUpdateInput, version: number): Promise<StudyDetail> {
     return request<StudyDetail>(`/studies/${id}`, {
       method: 'PATCH',
@@ -178,7 +165,6 @@ export const studiesApi = {
     });
   },
 
-  
   async replacePgn(id: string, pgn: string, version: number): Promise<StudyDetail> {
     return request<StudyDetail>(`/studies/${id}/pgn`, {
       method: 'PUT',
@@ -187,17 +173,14 @@ export const studiesApi = {
     });
   },
 
-  
   async remove(id: string): Promise<void> {
     await request<void>(`/studies/${id}`, { method: 'DELETE' });
   },
 
-  
   async pgn(id: string): Promise<string> {
     return requestText(`/studies/${id}/pgn`);
   },
 
-  
   async share(id: string): Promise<StudyShareResponse> {
     return request<StudyShareResponse>(`/studies/${id}/share`, {
       method: 'POST',
@@ -205,37 +188,30 @@ export const studiesApi = {
     });
   },
 
-  
   async revokeShare(id: string): Promise<void> {
     await request<void>(`/studies/${id}/share`, { method: 'DELETE' });
   },
 
-  
   async members(id: string): Promise<StudyMembersResponse> {
     return request<StudyMembersResponse>(`/studies/${id}/members`);
   },
 
-  
   async removedMembers(id: string): Promise<StudyRemovedMembersResponse> {
     return request<StudyRemovedMembersResponse>(`/studies/${id}/members/removed`);
   },
 
-  
   async removeMember(id: string, userId: string): Promise<void> {
     await request<void>(`/studies/${id}/members/${userId}`, { method: 'DELETE' });
   },
 
-  
   async restoreMember(id: string, userId: string): Promise<void> {
     await request<void>(`/studies/${id}/members/${userId}/restore`, { method: 'POST' });
   },
 
-  
   async join(token: string): Promise<StudyJoinResult> {
     return request<StudyJoinResult>(`/shared/${token}/join`, { method: 'POST' });
   },
 
-  
   async emojis(): Promise<EmojiListResponse> {
     return request<EmojiListResponse>('/meta/emojis');
   },

@@ -5,7 +5,6 @@ import { Label } from '@/components/ui/label';
 import { usePromoCode } from '@/features/billing/hooks/use-promo-code';
 import { STR } from '@/ui/strings';
 
-
 export function PromoCodeCard() {
   const promo = usePromoCode();
 

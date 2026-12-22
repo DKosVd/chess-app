@@ -16,9 +16,6 @@ import {
   type PieceRenderers,
 } from '@/features/board-prefs/utils/piece-sets';
 
-
-
-
 const PIECE_KEYS = [
   'wP',
   'wR',
@@ -34,14 +31,11 @@ const PIECE_KEYS = [
   'bK',
 ] as const;
 
-
 const FILE_CODES = ['p', 'r', 'n', 'b', 'q', 'k'] as const;
-
 
 function pieceFile(relative: string): string {
   return resolve(process.cwd(), 'public/pieces', relative);
 }
-
 
 function renderSet(id: PieceSetId, pieces: PieceRenderers) {
   return render(
@@ -63,14 +57,11 @@ describe('Наборы фигур: состав', () => {
   });
 
   it('состав списка интерфейса и номеров контракта совпадает', () => {
-    
     const expected = Object.keys(BOARD_PIECE_SET_NUMBER).sort();
     expect([...PIECE_SET_ORDER].sort()).toEqual(expected);
   });
 
   it('наборов два — `default` и `sketch`, оба файловые', () => {
-    
-    
     expect([...PIECE_SET_ORDER]).toEqual(['default', 'sketch']);
     expect([...SVG_SET_IDS]).toEqual(['default', 'sketch']);
     expect(Object.keys(SVG_PIECES)).toEqual(['default', 'sketch']);
@@ -83,8 +74,6 @@ describe('Наборы фигур: состав', () => {
   });
 
   it('исходники фигур остаются в public как эталон', () => {
-    
-    
     for (const id of PIECE_SET_ORDER) {
       for (const color of ['white', 'black'] as const) {
         for (const code of FILE_CODES) {
@@ -101,11 +90,8 @@ describe('Наборы фигур: состав', () => {
 describe('Наборы фигур: отрисовка', () => {
   it('каждая фигура — свой svg с меткой набора, скрытый от скринридера', () => {
     for (const id of PIECE_SET_ORDER) {
-      
       const view = renderSet(id, pieceRenderersOf(id));
 
-      
-      
       for (const key of PIECE_KEYS) {
         const svg = view.getByTestId(`${id}-${key}`).querySelector(`svg[data-piece-set="${id}"]`);
         expect(svg, `${id}/${key}`).not.toBeNull();
@@ -116,29 +102,20 @@ describe('Наборы фигур: отрисовка', () => {
   });
 
   it('фигура — контур компонента, а не картинка из файла', () => {
-    
     const king = render(<>{pieceRenderersOf('default').wK?.()}</>);
 
-    
-    
     expect(king.container.querySelector('image')).toBeNull();
     expect(king.container.querySelectorAll('path').length).toBeGreaterThan(0);
-    
-    
+
     expect(king.container.querySelector('svg[data-figure="wK"]')).not.toBeNull();
     expect(king.container.querySelector('[data-piece]')).toBeNull();
     king.unmount();
   });
 
   it('крест на митре чёрного слона светлый, а не телесного цвета', () => {
-    
-    
-    
-    
     const view = render(<>{pieceRenderersOf('sketch').bB?.()}</>);
     const cross = view.container.querySelector('path[stroke-width]');
 
-    
     expect(cross).not.toBeNull();
     expect(cross?.getAttribute('stroke')).toBe('#FFFFFF');
     expect(cross?.getAttribute('stroke')).not.toBe('#252222');
@@ -146,8 +123,6 @@ describe('Наборы фигур: отрисовка', () => {
   });
 
   it('нарисованный набор ужат целиком, классика без обёртки', () => {
-    
-    
     const outerOf = (id: PieceSetId, key: string) => {
       const view = render(<>{pieceRenderersOf(id)[key]?.()}</>);
       const transform = view.container
@@ -158,9 +133,6 @@ describe('Наборы фигур: отрисовка', () => {
     };
     const expected = `translate(500 ${1000 - SKETCH_PIECE_LIFT}) scale(${SKETCH_PIECE_SCALE}) translate(-500 -1000)`;
 
-    
-    
-    
     expect(SKETCH_PIECE_SCALE).toBeLessThan(1);
     for (const key of PIECE_KEYS) {
       expect(outerOf('sketch', key), key).toBe(expected);
@@ -169,7 +141,6 @@ describe('Наборы фигур: отрисовка', () => {
   });
 
   it('масштаб фигур выставлен компонентами: пешка и ферзь меньше, слон шире', () => {
-    
     const scaleOf = (key: string) => {
       const view = render(<>{pieceRenderersOf('default')[key]?.()}</>);
       const group = view.container.querySelector('g[transform]');
@@ -179,9 +150,6 @@ describe('Наборы фигур: отрисовка', () => {
       return { sx: match ? Number(match[1]) : 1, sy: Number(match?.[2] ?? match?.[1] ?? 1) };
     };
 
-    
-    
-    
     expect(scaleOf('wP')).toEqual({ sx: 0.85, sy: 0.85 });
     expect(scaleOf('bP')).toEqual({ sx: 0.85, sy: 0.85 });
     expect(scaleOf('wQ')).toEqual({ sx: 0.9, sy: 1.04 });

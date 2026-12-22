@@ -1,5 +1,3 @@
-
-
 import {
   CASTLING_FLAGS,
   FILES,
@@ -17,36 +15,22 @@ import {
 } from './board-setup';
 import { isSquareAttacked } from './attacks';
 
-
 export type PositionFlawId =
-  
   | 'noWhiteKing'
-  
   | 'noBlackKing'
-  
   | 'extraKing'
-  
   | 'pawnOnEdgeRow'
-  
   | 'tooManyPawns'
-  
   | 'tooManyPieces'
-  
   | 'kingsAdjacent'
-  
   | 'opponentInCheck'
-  
   | 'castlingWithoutRook'
-  
   | 'enPassantWithoutPawn';
-
 
 export type PositionCheck = { ok: true } | { ok: false; flaw: PositionFlawId };
 
-
 const MAX_PAWNS = 8;
 const MAX_PIECES = 16;
-
 
 const CASTLING_HOME: Record<CastlingFlag, readonly [Square, PieceCode, Square, PieceCode]> = {
   K: ['e1', 'K', 'h1', 'R'],
@@ -54,7 +38,6 @@ const CASTLING_HOME: Record<CastlingFlag, readonly [Square, PieceCode, Square, P
   k: ['e8', 'k', 'h8', 'r'],
   q: ['e8', 'k', 'a8', 'r'],
 };
-
 
 export function checkPosition(setup: PositionSetup): PositionCheck {
   const counts = countPieces(setup);
@@ -69,7 +52,6 @@ export function checkPosition(setup: PositionSetup): PositionCheck {
   const blackKing = counts.kingSquares.b[0];
   if (kingsAdjacent(whiteKing, blackKing)) return flaw('kingsAdjacent');
 
-  
   const waiting: SetupSide = setup.turn === 'w' ? 'b' : 'w';
   if (isSquareAttacked(setup.pieces, counts.kingSquares[waiting][0], setup.turn)) {
     return flaw('opponentInCheck');
@@ -86,7 +68,6 @@ export function checkPosition(setup: PositionSetup): PositionCheck {
   return { ok: true };
 }
 
-
 interface SetupCounts {
   kings: Record<SetupSide, number>;
   pawns: Record<SetupSide, number>;
@@ -94,7 +75,6 @@ interface SetupCounts {
   kingSquares: Record<SetupSide, Square[]>;
   pawnOnEdgeRow: boolean;
 }
-
 
 function countPieces(setup: PositionSetup): SetupCounts {
   const counts: SetupCounts = {
@@ -125,7 +105,6 @@ function countPieces(setup: PositionSetup): SetupCounts {
   return counts;
 }
 
-
 function kingsAdjacent(white: Square, black: Square): boolean {
   return (
     Math.abs(fileIndex(white) - fileIndex(black)) <= 1 &&
@@ -133,26 +112,21 @@ function kingsAdjacent(white: Square, black: Square): boolean {
   );
 }
 
-
 function castlingHome(setup: PositionSetup, flag: CastlingFlag): boolean {
   const [kingSquare, king, rookSquare, rook] = CASTLING_HOME[flag];
   return setup.pieces[kingSquare] === king && setup.pieces[rookSquare] === rook;
 }
 
-
 function enPassantReachable(setup: PositionSetup, target: Square): boolean {
   if (!enPassantOptions(setup.turn).includes(target)) return false;
   if (setup.pieces[target]) return false;
-  
-  
-  
+
   const behind: Square = `${FILES[fileIndex(target)]}${
     RANKS[rankIndex(target) + (setup.turn === 'w' ? -1 : 1)]
   }`;
   const pawn: PieceCode = setup.turn === 'w' ? 'p' : 'P';
   return setup.pieces[behind] === pawn;
 }
-
 
 function flaw(id: PositionFlawId): PositionCheck {
   return { ok: false, flaw: id };

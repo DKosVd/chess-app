@@ -3,16 +3,13 @@ import type { PuzzleMixStrategy } from '@/api/profile';
 import { useProfileStore } from '@/features/profile/hooks/profile-store';
 import { useProfilePatch } from '@/features/profile/hooks/use-profile-patch';
 
-
 export const DEFAULT_MIX_STRATEGY: PuzzleMixStrategy = 'WEAKEST';
 
-
 export function usePuzzleMixChoice(): {
-  
   choose: (strategy: PuzzleMixStrategy) => Promise<boolean>;
-  
+
   saving: boolean;
-  
+
   failed: boolean;
 } {
   const profile = useProfileStore((s) => s.profile);
@@ -21,7 +18,6 @@ export function usePuzzleMixChoice(): {
 
   const choose = useCallback(
     (strategy: PuzzleMixStrategy): Promise<boolean> => {
-      
       if ((profile?.puzzleMixStrategy ?? DEFAULT_MIX_STRATEGY) === strategy) {
         return Promise.resolve(true);
       }

@@ -5,7 +5,6 @@ import {
   markupOfDrawn,
 } from '@/features/board/utils/markup-styles';
 
-
 describe('разметка доски ↔ PGN', () => {
   it('буквы превращаются в роли и обратно без потерь', () => {
     const markup = {

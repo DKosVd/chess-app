@@ -15,7 +15,6 @@ interface PersonalDataValues {
   promotionConsent: boolean;
 }
 
-
 export function usePersonalDataForm() {
   const profile = useProfileStore((state) => state.profile);
   const { save, saveState } = useProfilePatch();
@@ -47,8 +46,7 @@ export function usePersonalDataForm() {
       middleName: profile.middleName ?? '',
       gender: (profile.gender as EmailGender | null | undefined) ?? '',
       birthDate: profile.birthDate ?? '',
-      
-      
+
       advertisingConsent: profile.advertisingConsent ?? false,
       promotionConsent: profile.promotionConsent ?? false,
     });

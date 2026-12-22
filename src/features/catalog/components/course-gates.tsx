@@ -6,14 +6,10 @@ import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import { courseHref } from '@/features/catalog/constants';
 
-
-
-
 export function CourseNotFound() {
   return (
     <Card className="max-w-xl">
       <CardHeader>
-        
         <CardTitle as="h1">{STR.course.notFoundTitle}</CardTitle>
         <CardDescription>{STR.course.notFoundText}</CardDescription>
       </CardHeader>
@@ -28,7 +24,6 @@ export function CourseNotFound() {
     </Card>
   );
 }
-
 
 export function CourseChapterNotFound({ courseId }: { courseId: string }) {
   return (
@@ -49,7 +44,6 @@ export function CourseChapterNotFound({ courseId }: { courseId: string }) {
   );
 }
 
-
 export function CoursePremiumGate() {
   return (
     <Card className="max-w-xl">
@@ -68,7 +62,6 @@ export function CoursePremiumGate() {
     </Card>
   );
 }
-
 
 export function CourseLoadError({ onRetry }: { onRetry: () => void }) {
   return (

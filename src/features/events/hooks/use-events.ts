@@ -7,24 +7,20 @@ import {
   eventsListQueryOptions,
 } from '@/features/events/api/queries';
 
-
 export function useEvents() {
   const userId = useAuthStore((s) => s.user?.id);
   return useQuery(eventsListQueryOptions(userId));
 }
-
 
 export function useEvent(id: string | undefined) {
   const userId = useAuthStore((s) => s.user?.id);
   return useQuery(eventQueryOptions(id, userId));
 }
 
-
 export function useEventLevel(eventId: string | undefined, levelId: string | undefined) {
   const userId = useAuthStore((s) => s.user?.id);
   return useQuery(eventLevelQueryOptions(eventId, levelId, userId));
 }
-
 
 export function useSubmitEventResult(eventId: string | undefined) {
   const queryClient = useQueryClient();
@@ -33,9 +29,6 @@ export function useSubmitEventResult(eventId: string | undefined) {
     mutationFn: ({ attemptId, body }: { attemptId: string; body: EventResultRequest }) =>
       eventsApi.submitResult(eventId as string, attemptId, body),
     onSuccess: () => {
-      
-      
-      
       void queryClient.invalidateQueries({ queryKey: ['events', 'list'] });
       void queryClient.invalidateQueries({ queryKey: ['events', 'detail'] });
     },

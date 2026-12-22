@@ -1,15 +1,10 @@
 import { STR } from '@/ui/strings';
 
-
-
-
 export interface TaskExit {
-  
   label: string;
-  
+
   onExit: () => void;
 }
-
 
 export const TASK_ACTIONS = {
   skip: STR.session.skip,

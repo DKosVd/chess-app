@@ -1,9 +1,6 @@
 import { request } from '@/lib/api';
 import type { DrillKindStats } from '@/api/drills';
 
-
-
-
 export type CellPaletteId =
   | 'slate'
   | 'brown'
@@ -16,28 +13,22 @@ export type CellPaletteId =
   | 'contrast'
   | 'night';
 
-
 export type AccentId = 'blue' | 'green' | 'amber' | 'violet' | 'rose';
-
 
 export type ShadowId = 'none' | 'soft' | 'strong';
 
-
 export type PieceSetId = 'default' | 'sketch';
 
-
 export interface BoardAppearance {
-  
   themeId: CellPaletteId;
-  
+
   active: AccentId;
-  
+
   dots: AccentId;
   shadow: ShadowId;
-  
+
   size: number;
 }
-
 
 const DEFAULT_APPEARANCE: BoardAppearance = Object.freeze({
   themeId: 'slate',
@@ -46,7 +37,6 @@ const DEFAULT_APPEARANCE: BoardAppearance = Object.freeze({
   shadow: 'none',
   size: 100,
 });
-
 
 export const BOARD_PRESETS: readonly BoardAppearance[] = Object.freeze(
   (
@@ -106,7 +96,7 @@ export const BOARD_PRESETS: readonly BoardAppearance[] = Object.freeze(
         active: 'amber',
         dots: 'blue',
         shadow: 'strong',
-        
+
         size: 112,
       },
       {
@@ -120,24 +110,20 @@ export const BOARD_PRESETS: readonly BoardAppearance[] = Object.freeze(
   ).map((preset) => Object.freeze(preset)),
 );
 
-
 export const DEFAULT_BOARD_APPEARANCE: BoardAppearance = DEFAULT_APPEARANCE;
-
 
 export function presetOfAppearance(themeId: CellPaletteId): BoardAppearance {
   return BOARD_PRESETS.find((preset) => preset.themeId === themeId) ?? DEFAULT_BOARD_APPEARANCE;
 }
 
-
 export interface BoardPrefs {
-  
   themeId: CellPaletteId;
-  
+
   appearance: BoardAppearance;
-  
+
   pieceSet: PieceSetId;
   showNotation: boolean;
-  
+
   boardOrientation: 'white' | 'black';
 }
 
@@ -149,25 +135,21 @@ export const DEFAULT_BOARD_PREFS: BoardPrefs = {
   boardOrientation: 'white',
 };
 
-
 export interface BoardSettingsDto {
-  
   boardTheme: number;
-  
+
   pieceSet: number;
-  
+
   pieceSetId?: string | null;
-  
+
   boardThemeId?: string | null;
-  
+
   flipBoard: boolean;
-  
+
   showCoordinates: boolean;
 }
 
-
 export type BoardAppearancePatch = Omit<BoardAppearance, 'themeId'>;
-
 
 const PALETTE_NUMBER: Record<CellPaletteId, number> = {
   slate: 1,
@@ -182,20 +164,16 @@ const PALETTE_NUMBER: Record<CellPaletteId, number> = {
   marble: 10,
 };
 
-
 export const BOARD_THEME_NUMBER: Readonly<Record<CellPaletteId, number>> =
   Object.freeze(PALETTE_NUMBER);
-
 
 const PIECE_SET_NUMBER: Record<PieceSetId, number> = {
   default: 1,
   sketch: 7,
 };
 
-
 export const BOARD_PIECE_SET_NUMBER: Readonly<Record<PieceSetId, number>> =
   Object.freeze(PIECE_SET_NUMBER);
-
 
 function pieceSetOfNumber(raw: unknown, fallback: PieceSetId): PieceSetId {
   if (typeof raw !== 'number') return fallback;
@@ -205,7 +183,6 @@ function pieceSetOfNumber(raw: unknown, fallback: PieceSetId): PieceSetId {
   return found ?? fallback;
 }
 
-
 function paletteOfNumber(raw: unknown, fallback: CellPaletteId): CellPaletteId {
   if (typeof raw !== 'number') return fallback;
   const found = (Object.keys(PALETTE_NUMBER) as CellPaletteId[]).find(
@@ -213,7 +190,6 @@ function paletteOfNumber(raw: unknown, fallback: CellPaletteId): CellPaletteId {
   );
   return found ?? fallback;
 }
-
 
 export function boardPrefsToDto(prefs: BoardPrefs): BoardSettingsDto {
   return {
@@ -224,7 +200,6 @@ export function boardPrefsToDto(prefs: BoardPrefs): BoardSettingsDto {
   };
 }
 
-
 export function boardSettingsToPrefs(
   dto: BoardSettingsDto,
   patch?: Partial<BoardAppearancePatch> | null,
@@ -232,8 +207,7 @@ export function boardSettingsToPrefs(
   const preset = presetOfAppearance(
     paletteOfNumber(dto.boardTheme, DEFAULT_BOARD_APPEARANCE.themeId),
   );
-  
-  
+
   const appearance: BoardAppearance = {
     themeId: preset.themeId,
     active: patch?.active ?? preset.active,
@@ -244,16 +218,14 @@ export function boardSettingsToPrefs(
   return {
     themeId: appearance.themeId,
     appearance,
-    
+
     pieceSet: pieceSetOfNumber(dto.pieceSet, DEFAULT_BOARD_PREFS.pieceSet),
     showNotation: dto.showCoordinates,
     boardOrientation: dto.flipBoard ? 'black' : 'white',
   };
 }
 
-
 export const DEFAULT_BOARD_SETTINGS: BoardSettingsDto = boardPrefsToDto(DEFAULT_BOARD_PREFS);
-
 
 export interface CategoryRating {
   category: string;
@@ -262,7 +234,6 @@ export interface CategoryRating {
   volatility: number;
   games: number;
 }
-
 
 export interface ThemeRating {
   themeId: string;
@@ -274,7 +245,6 @@ export interface ThemeRating {
   games: number;
 }
 
-
 export interface PuzzleTagRating {
   kind: string;
   tag: string;
@@ -284,7 +254,6 @@ export interface PuzzleTagRating {
   games: number;
 }
 
-
 export interface PuzzleRatings {
   rating: number;
   ratingDeviation: number;
@@ -292,16 +261,13 @@ export interface PuzzleRatings {
   tags: PuzzleTagRating[];
 }
 
-
 export type PuzzleMixStrategy = 'WEAKEST' | 'ROUND_ROBIN';
-
 
 export interface InventorySource {
   eventId: string | null;
   eventTitle: string | null;
   rewardId: string | null;
 }
-
 
 export interface InventoryItem {
   id: string;
@@ -312,7 +278,6 @@ export interface InventoryItem {
   equipped: boolean;
 }
 
-
 export interface InventoryResponse {
   pieceSets: InventoryItem[];
   boardThemes: InventoryItem[];
@@ -320,10 +285,9 @@ export interface InventoryResponse {
   titles: InventoryItem[];
 }
 
-
 export interface ProfileResponse {
   tier: 'FREE' | 'LITE' | 'PRO';
-  
+
   gender?: string | null;
   birthDate?: string | null;
   age?: number | null;
@@ -333,26 +297,25 @@ export interface ProfileResponse {
   fullName?: string | null;
   personalDataConsent?: boolean | null;
   advertisingConsent?: boolean | null;
-  
+
   promotionConsent?: boolean | null;
-  
+
   ratedPositionsCount: number;
   ratingGroupId: string | null;
   groupCode: string | null;
   boardSettings: BoardSettingsDto;
-  
+
   puzzleMixStrategy?: PuzzleMixStrategy;
-  
+
   inventory: InventoryResponse;
   categories: CategoryRating[];
   themes: ThemeRating[];
   trackedThemeIds: string[];
-  
+
   drills: DrillKindStats[];
-  
+
   puzzles: PuzzleRatings;
 }
-
 
 export interface UpdateProfileRequest {
   boardSettings?: BoardSettingsDto;
@@ -365,17 +328,15 @@ export interface UpdateProfileRequest {
   personalDataConsent?: boolean | null;
   advertisingConsent?: boolean | null;
   promotionConsent?: boolean | null;
-  
+
   consentRevision?: string;
 }
 
 export const profileApi = {
-  
   async get(): Promise<ProfileResponse> {
     return request<ProfileResponse>('/profile');
   },
 
-  
   async updateProfile(patch: UpdateProfileRequest): Promise<ProfileResponse> {
     return request<ProfileResponse>('/profile', {
       method: 'PUT',
@@ -383,7 +344,6 @@ export const profileApi = {
     });
   },
 
-  
   async updateTrackedThemes(themeIds: string[]): Promise<ProfileResponse> {
     return request<ProfileResponse>('/profile/tracked-themes', {
       method: 'PUT',

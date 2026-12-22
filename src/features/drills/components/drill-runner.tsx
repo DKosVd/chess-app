@@ -24,7 +24,6 @@ import { useDrillRound } from '@/features/drills/hooks/use-drill-round';
 import { CUSTOM_DRILL_KIND } from '@/features/drills/utils/custom-game';
 import { drillNextQueryOptions } from '@/features/drills/api/queries';
 
-
 function DrillRunnerHeader({
   kind,
   filter,
@@ -33,7 +32,7 @@ function DrillRunnerHeader({
 }: {
   kind: DrillKind;
   filter: DrillFilter;
-  
+
   hub: { href: string; label: string };
   withBack?: boolean;
 }) {
@@ -41,12 +40,11 @@ function DrillRunnerHeader({
   return (
     <div className="flex flex-col gap-4">
       <div className="max-w-xl">
-        
         <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em] text-ink">
           {STR.drills.kinds[kind]}
         </h1>
         <p className="mt-1.5 max-w-[68ch] text-sm text-ink-2">{STR.drills.kindHints[kind]}</p>
-        
+
         {filterText ? (
           <p className="mt-1.5 text-[15px] text-ink-2">
             {STR.drills.filterLabel}: <span className="font-medium text-ink">{filterText}</span>
@@ -61,11 +59,9 @@ function DrillRunnerHeader({
           {hub.label}
         </Link>
       ) : null}
-      
     </div>
   );
 }
-
 
 function DrillRunnerBody({
   kind,
@@ -77,23 +73,21 @@ function DrillRunnerBody({
   kind: DrillKind;
   mode: DrillMode;
   filter: DrillFilter;
-  
+
   header: ReactNode;
-  
+
   paused?: boolean;
 }) {
   const { user } = useAuth();
   const query = useQuery(drillNextQueryOptions(user?.id, kind, mode, filter));
   const [, navigate] = useLocation();
-  
+
   const filterText = drillFilterText(filter);
-  
-  
+
   const { round, nextRound } = useDrillRound();
-  
+
   const hub = drillHub(kind);
 
-  
   const exit = useMemo<TaskExit>(
     () =>
       kind === GUESS_DRILL_KIND
@@ -110,8 +104,6 @@ function DrillRunnerBody({
       <div className="flex flex-col gap-6">
         {header}
         {empty && filterText ? (
-          
-          
           <DrillNotice
             text={`${STR.drills.emptyFiltered} «${filterText}»`}
             action={{
@@ -131,8 +123,6 @@ function DrillRunnerBody({
 
   const { items, runId } = query.data;
   if (items.length === 0) {
-    
-    
     const conditions = drillFilterText(filter);
     return (
       <div className="flex flex-col gap-6">
@@ -149,18 +139,16 @@ function DrillRunnerBody({
     );
   }
 
-  
   const boardHeader = <DrillRunnerHeader kind={kind} filter={filter} hub={hub} withBack={false} />;
 
   if (kind === GUESS_DRILL_KIND) {
-    
     return (
       <DrillGuess
         key={`${items[0].id}:${round}`}
         item={items[0]}
         header={boardHeader}
         exit={exit}
-        
+
         filter={filter}
         onNext={() => {
           nextRound();
@@ -195,7 +183,6 @@ function DrillRunnerBody({
   );
 }
 
-
 export function DrillRunner({
   kind,
   mode,
@@ -205,15 +192,13 @@ export function DrillRunner({
 }: {
   kind: DrillKind;
   mode: DrillMode;
-  
+
   filter?: DrillFilter;
-  
+
   pgn?: string;
-  
+
   paused?: boolean;
 }) {
-  
-  
   if (kind === CUSTOM_DRILL_KIND && pgn) {
     return (
       <CustomGuessRun

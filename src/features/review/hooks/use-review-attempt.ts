@@ -6,14 +6,13 @@ import type { SolvedAttempt } from '@/features/session/utils/position-solver';
 import { reviewKeys } from '@/features/review/api/queries';
 import { progressKeys } from '@/features/progress/api/queries';
 
-
 export function useReviewAttempt(userId: string | undefined, positionId: string) {
   const queryClient = useQueryClient();
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
-  
+
   const lastAttemptRef = useRef<SolvedAttempt | null>(null);
-  
+
   const inflightRef = useRef(false);
 
   const submit = useCallback(
@@ -24,13 +23,11 @@ export function useReviewAttempt(userId: string | undefined, positionId: string)
       setSending(true);
       setFailed(false);
       try {
-        
         await reviewApi.attempt({ positionId, ...attempt });
-        
+
         const session = await sessionApi.start('REVIEW', [positionId]);
         await sessionApi.complete(session.id, [{ positionId, ...attempt }]);
-        
-        
+
         if (userId) {
           void queryClient.invalidateQueries({ queryKey: reviewKeys.byUser(userId) });
           void queryClient.invalidateQueries({ queryKey: progressKeys.detail(userId) });
@@ -51,9 +48,8 @@ export function useReviewAttempt(userId: string | undefined, positionId: string)
   }, [submit]);
 
   return {
-    
     submit: (attempt: SolvedAttempt) => void submit(attempt),
-    
+
     retry,
     sending,
     failed,

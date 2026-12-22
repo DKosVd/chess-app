@@ -21,52 +21,43 @@ import {
 } from '@/features/drills/utils/custom-game';
 import { useModeSettings } from '@/features/drills/utils/drill-settings';
 
-
 export function useDrillSetup(kind: DrillKind) {
-  
-  
   const search = useSearch();
-  
-  
-  
-  
+
   const [mode, setMode] = useState<DrillMode>(() => parseDrillMode(kind, search));
-  
+
   const [initial] = useState(() => parseDrillFilter(search));
-  
+
   const [openingDraft, setOpeningDraftState] = useState(initial.family ?? initial.opening ?? '');
   const [family, setFamily] = useState<string | undefined>(initial.family);
   const [opening, setOpening] = useState<string | undefined>(initial.opening);
-  
+
   const [playerDraft, setPlayerDraft] = useState(initial.player ?? '');
   const [player, setPlayer] = useState(initial.player ?? '');
-  
+
   const [result, setResult] = useState<DrillResult | undefined>(initial.result);
-  
+
   const [fenDraft, setFenDraft] = useState(initial.fen ?? '');
   const [fenError, setFenError] = useState(false);
-  
+
   const [color, setColor] = useState<DrillColor | undefined>(initial.color);
-  
+
   const [pgn, setPgnDraft] = useState(() => parseDrillPgn(search));
-  
+
   const [pgnError, setPgnError] = useState<CustomGameError | null>(null);
   const settings = useModeSettings(mode);
   const showModes = canStorm(kind) && IMPLEMENTED_DRILL_MODES.length > 1;
 
-  
   const custom = pgn.trim() !== '';
-  
+
   const side: DrillColor = color ?? DEFAULT_CUSTOM_COLOR;
 
-  
   const setOpeningDraft = useCallback((value: string) => {
     setOpeningDraftState(value);
     setFamily(undefined);
     setOpening(undefined);
   }, []);
 
-  
   const chooseOpening = useCallback((suggestion: OpeningSuggestion) => {
     setOpeningDraftState(suggestion.name);
     if (suggestion.kind === 'family') {
@@ -78,26 +69,22 @@ export function useDrillSetup(kind: DrillKind) {
     setFamily(undefined);
   }, []);
 
-  
   const clearOpening = useCallback(() => {
     setOpeningDraftState('');
     setFamily(undefined);
     setOpening(undefined);
   }, []);
 
-  
   const setPgn = useCallback((value: string) => {
     setPgnDraft(value);
     setPgnError(null);
   }, []);
 
-  
   const setFen = useCallback((value: string) => {
     setFenDraft(value);
     setFenError(false);
   }, []);
 
-  
   const validateFen = useCallback((): boolean => {
     if (!fenDraft.trim()) return true;
     const ok = normalizeDrillFen(fenDraft) !== undefined;
@@ -105,7 +92,6 @@ export function useDrillSetup(kind: DrillKind) {
     return ok;
   }, [fenDraft]);
 
-  
   const validatePgn = useCallback((): boolean => {
     if (!custom) return true;
     const result = customDrillItem(pgn, side);
@@ -114,13 +100,12 @@ export function useDrillSetup(kind: DrillKind) {
     return false;
   }, [custom, pgn, side]);
 
-  
   const filter: DrillFilter = {
     family: normalizeDrillFamily(family),
     opening: normalizeDrillOpening(opening),
     player: normalizeDrillPlayer(player),
     result,
-    
+
     fen: normalizeDrillFen(fenDraft),
     color,
   };
@@ -134,7 +119,7 @@ export function useDrillSetup(kind: DrillKind) {
     setResult(undefined);
     setFenDraft('');
     setFenError(false);
-    
+
     setColor(undefined);
   }, []);
 
@@ -149,7 +134,7 @@ export function useDrillSetup(kind: DrillKind) {
     setOpeningDraft,
     chooseOpening,
     clearOpening,
-    
+
     openingChosen: Boolean(family ?? opening),
     playerDraft,
     setPlayerDraft,

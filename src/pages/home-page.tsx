@@ -24,11 +24,7 @@ import { todayIsoDate } from '@/lib/today-iso';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
-
-
 const PLAN_COLUMN = 'mx-auto w-full';
-
 
 function PlanOpenCard({
   plan,
@@ -36,10 +32,8 @@ function PlanOpenCard({
   plan: { data: DailyPlan | undefined; isLoading: boolean; isError: boolean };
   trial?: Trial;
 }) {
-  
   const blocks = plan.data?.blocks ?? [];
-  
-  
+
   const counts = plan.data ? planCounts(plan.data) : { planned: 0, done: 0 };
   const complete = isPlanComplete(plan.data);
 
@@ -49,7 +43,6 @@ function PlanOpenCard({
         {plan.isLoading ? (
           <LoadingArea />
         ) : plan.isError ? (
-          
           <p
             role="alert"
             className="rounded-md border border-miss-edge bg-miss-soft px-3 py-2 text-sm text-miss-text"
@@ -57,14 +50,12 @@ function PlanOpenCard({
             {STR.home.errorLoad}
           </p>
         ) : !plan.data || counts.planned === 0 ? (
-          
           <p className="text-sm text-ink-2">{STR.home.planEmpty}</p>
         ) : (
           <>
             {complete ? (
               <DailyPlanPath blocks={blocks} complete={complete} />
             ) : (
-              
               <div data-plan-map-bleed>
                 <DailyPlanPath blocks={blocks} complete={complete} />
               </div>
@@ -76,11 +67,9 @@ function PlanOpenCard({
   );
 }
 
-
 function PlanGateLoading() {
   return <LoadingArea className={cn(PLAN_COLUMN, 'min-h-44')} />;
 }
-
 
 function PlanCard(props: {
   plan: { data: DailyPlan | undefined; isLoading: boolean; isError: boolean };
@@ -91,8 +80,6 @@ function PlanCard(props: {
   const paid = usePaidAction('plan');
 
   if (paid.locked && !props.allowed) {
-    
-    
     return props.pending ? (
       <PlanGateLoading />
     ) : (
@@ -103,7 +90,6 @@ function PlanCard(props: {
   }
   return <PlanOpenCard {...props} />;
 }
-
 
 function OnboardingPin() {
   return (
@@ -124,39 +110,29 @@ function OnboardingPin() {
   );
 }
 
-
 export function HomePage() {
   const { user } = useAuth();
   const access = useAccess();
-  
-  
+
   const onboardingDone = useOnboardingDone(user?.id ?? '');
   const showOnboardingPin = !access.canAccess('plan') && !onboardingDone;
   const gamification = useGamification();
   const trial = gamification.data?.trial;
   const trialActive = trial?.active ?? false;
-  
-  
+
   const planAllowed = access.canAccess('plan') || trialActive;
   const { plan, progress } = useDayIndex(user?.id, planAllowed);
   const dayPrimary = !access.canAccess('plan') && !trialActive && gamification.isSuccess;
 
-  
-  
-  
-  
   const today = plan.data?.date ? plan.data.date : todayIsoDate();
   return (
     <div className="flex flex-col gap-6">
-      
       <h1 className="sr-only">{STR.nav.home}</h1>
-      
+
       {showOnboardingPin ? <OnboardingPin /> : null}
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_450px]">
-        
         <div data-home-day className="flex min-w-0 flex-col">
-          
           <PlanCard
             plan={plan}
             trial={trial}
@@ -164,12 +140,11 @@ export function HomePage() {
             pending={gamification.isLoading}
           />
         </div>
-        
+
         <div
           data-home-today
           className="flex min-w-0 flex-col gap-5 lg:col-start-2 lg:row-start-1 lg:self-stretch"
         >
-          
           <StreakHero
             streak={progress.data?.streak ?? 0}
             history={progress.data?.history ?? []}
@@ -178,7 +153,7 @@ export function HomePage() {
             withArt
           />
           <ProBanner />
-          
+
           <div data-home-sticky className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-5">
             <DayQuestsCard variant={dayPrimary ? 'primary' : 'secondary'} />
             <HomeQuickLinks />

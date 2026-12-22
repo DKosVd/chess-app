@@ -2,14 +2,12 @@ import { queryOptions } from '@tanstack/react-query';
 import { billingApi, type BillingPlanList } from '@/api/billing';
 import { FALLBACK_BILLING_PLANS } from '@/features/billing/constants';
 
-
 export const billingKeys = {
   all: ['billing'] as const,
-  
+
   plans: (userId: string | undefined, isPro: boolean) =>
     ['billing', 'plans', userId, isPro] as const,
 };
-
 
 export function billingPlansQueryOptions(userId: string | undefined, isPro: boolean) {
   return queryOptions({

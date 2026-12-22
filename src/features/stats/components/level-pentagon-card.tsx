@@ -3,12 +3,10 @@ import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { fill } from '@/features/gamification/utils/format';
 
-
 const PENTAGON =
   'M31.2479 2.68153C36.1685 -0.893489 42.8315 -0.89349 47.7521 2.68153L73.2118 21.1791C78.1324 24.7541 80.1914 31.091 78.3119 36.8755L68.5871 66.8052C66.7076 72.5897 61.3172 76.5062 55.235 76.5062H23.765C17.6828 76.5062 12.2924 72.5898 10.4129 66.8052L0.688102 36.8755C-1.1914 31.091 0.867577 24.7541 5.78817 21.1791L31.2479 2.68153Z';
 
 type Tone = 'past-a' | 'past-b' | 'now' | 'next';
-
 
 const TONE: Record<Tone, { text: string; from: string; to: string }> = {
   'past-a': {
@@ -22,8 +20,6 @@ const TONE: Record<Tone, { text: string; from: string; to: string }> = {
     to: 'color-mix(in srgb, var(--accent-text) 18%, var(--bg))',
   },
   now: {
-    
-    
     text: 'text-good-text',
     from: 'color-mix(in srgb, var(--accent) 34%, var(--surface))',
     to: 'color-mix(in srgb, var(--accent) 20%, var(--bg))',
@@ -34,7 +30,6 @@ const TONE: Record<Tone, { text: string; from: string; to: string }> = {
     to: 'color-mix(in srgb, var(--ink-2) 8%, var(--bg))',
   },
 };
-
 
 function Wings() {
   return (
@@ -112,7 +107,6 @@ function LevelPentagon({
   );
 }
 
-
 export function LevelPentagonCard({
   level,
   levelXp,
@@ -124,8 +118,7 @@ export function LevelPentagonCard({
 }) {
   const levels = [-2, -1, 0, 1, 2].map((offset) => Math.max(1, level + offset));
   const percent = levelXpToNext ? Math.min(100, Math.round((levelXp / levelXpToNext) * 100)) : 100;
-  
-  
+
   const toneOf = (value: number, index: number): Tone => {
     if (value === level) return 'now';
     if (value > level) return 'next';
@@ -141,8 +134,7 @@ export function LevelPentagonCard({
       <ul className="flex w-full items-end justify-center gap-0">
         {levels.map((value, index) => {
           const isCurrent = value === level;
-          
-          
+
           const width = isCurrent ? 21 : index === 0 || index === 4 ? 18 : 16.5;
           const rotate = [-16, -8, 0, 8, 16][index] ?? 0;
 
@@ -153,7 +145,7 @@ export function LevelPentagonCard({
               style={{
                 width: `${width}%`,
                 marginInline: isCurrent ? '-1.4%' : '-0.7%',
-                
+
                 marginTop: [30, 12, 0, 12, 30][index],
               }}
             >

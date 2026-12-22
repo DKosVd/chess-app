@@ -35,7 +35,6 @@ export interface ReferralClaimResult {
   ambassadorLinks: ReferralLink[];
 }
 
-
 export const referralsApi = {
   async me(): Promise<ReferralSummary> {
     return request<ReferralSummary>('/referrals/me');

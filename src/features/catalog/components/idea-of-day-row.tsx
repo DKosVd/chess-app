@@ -8,11 +8,9 @@ import type { Idea } from '@/api/catalog';
 import { IDEA_DAY_MARK, IDEA_DAY_ROW, ideaHref } from '@/features/catalog/constants';
 import { useIdeaOfToday } from '@/features/catalog/hooks/use-catalog-ideas';
 
-
 export function IdeaOfDayRowView({ idea }: { idea: Idea }) {
   return (
     <Card className={IDEA_DAY_ROW} data-idea-day-row>
-      
       <CardContent className="flex items-center gap-3 px-4 py-3">
         <span
           aria-hidden="true"
@@ -43,7 +41,6 @@ export function IdeaOfDayRowView({ idea }: { idea: Idea }) {
     </Card>
   );
 }
-
 
 export function IdeaOfDayRow() {
   const today = useIdeaOfToday();

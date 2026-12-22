@@ -3,65 +3,58 @@ import { useMutation } from '@tanstack/react-query';
 import { drillsApi, type DrillKind, type DrillItem, type DrillStormSubmitBody } from '@/api/drills';
 import type { DrillAnswer } from './use-drill-solver';
 
-
 export type DrillStormPhase = 'solving' | 'review' | 'finished';
 
-
 export interface DrillStormEntry {
-  
   number: number;
   item: DrillItem;
   answer: DrillAnswer;
-  
+
   seconds: number;
 }
 
-
 export interface DrillStormRun {
-  
   current: DrillItem | null;
   index: number;
   total: number;
   correct: number;
   errors: number;
-  
+
   done: boolean;
-  
+
   timeUp: boolean;
-  
+
   stoppedByPlayer: boolean;
-  
+
   timeLimitSeconds: number | null;
-  
+
   phase: DrillStormPhase;
-  
+
   entries: DrillStormEntry[];
-  
+
   timeSpentSeconds: number;
-  
+
   startedAt: number;
-  
+
   answer: (result: DrillAnswer) => void;
-  
+
   skip: () => void;
-  
+
   commit: () => void;
-  
+
   finish: () => void;
 }
 
 export function useDrillStorm(
   items: DrillItem[],
   timeLimitSeconds: number | null = null,
-  
+
   paused = false,
 ): DrillStormRun {
   const total = items.length;
   const startedAtRef = useRef(Date.now());
   const pausedAtRef = useRef<number | null>(paused ? Date.now() : null);
-  
-  
-  
+
   useEffect(() => {
     if (paused) {
       pausedAtRef.current = Date.now();
@@ -80,7 +73,7 @@ export function useDrillStorm(
   const [finishedAt, setFinishedAt] = useState<number | null>(null);
   const [timeUp, setTimeUp] = useState(false);
   const [stoppedByPlayer, setStoppedByPlayer] = useState(false);
-  
+
   const shownAtRef = useRef(Date.now());
   const answeredAtRef = useRef(0);
   const lastAnswerRef = useRef<DrillAnswer | null>(null);
@@ -121,7 +114,6 @@ export function useDrillStorm(
   const elapsedUntil = finishedAt ?? Date.now();
   const timeSpentSeconds = Math.max(1, Math.round((elapsedUntil - startedAtRef.current) / 1000));
 
-  
   const skip = useCallback(() => {
     if (finishedAt !== null || phase !== 'solving') return;
     const item = items[index];
@@ -144,7 +136,6 @@ export function useDrillStorm(
     setPhase('solving');
   }, [finishedAt, index, items, phase, total]);
 
-  
   const stop = useCallback(
     (byTimeout: boolean) => {
       if (finishedAt !== null) return;
@@ -159,9 +150,6 @@ export function useDrillStorm(
 
   const finish = useCallback(() => stop(false), [stop]);
 
-  
-  
-  
   useEffect(() => {
     if (timeLimitSeconds === null || finishedAt !== null || paused) return;
     const deadline = startedAtRef.current + timeLimitSeconds * 1000;
@@ -192,7 +180,6 @@ export function useDrillStorm(
     finish,
   };
 }
-
 
 export function useDrillStormSubmit(kind: DrillKind) {
   return useMutation({

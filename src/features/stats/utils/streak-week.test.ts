@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDaysIso, startOfWeekIso, streakWeek } from './streak-week';
 
-
 describe('Неделя стрика', () => {
   it('находит понедельник и переносит дату через границу месяца', () => {
     expect(startOfWeekIso('2026-11-19')).toBe('2026-11-16');

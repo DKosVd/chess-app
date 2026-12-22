@@ -13,19 +13,18 @@ import {
 import type { AccessFeature, AccessLimit } from '@/features/access/constants';
 import { useSubs } from './use-subs';
 
-
 export type AccessStatus = ProfileStatus;
 
 export interface Access {
   status: AccessStatus;
-  
+
   tier: Tier | null;
   plan: AccessPlan;
   canAccess: (feature: AccessFeature) => boolean;
-  
+
   limit: (limit: AccessLimit) => number;
   canSeePremium: (premium: boolean) => boolean;
-  
+
   retry: () => void;
 }
 

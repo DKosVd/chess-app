@@ -17,14 +17,12 @@ import type {
   AnalysisEngineStatus,
 } from '@/features/analysis/hooks/use-analysis-engine';
 
-
 function statusText(status: AnalysisEngineStatus): string {
   if (status === 'searching') return STR.analysisEngine.statusSearching;
   if (status === 'ready') return STR.analysisEngine.statusReady;
   if (status === 'stopped') return STR.analysisEngine.statusStopped;
   return '';
 }
-
 
 function ActionButton({
   label,
@@ -42,7 +40,6 @@ function ActionButton({
     </Button>
   );
 }
-
 
 function SearchAction({
   status,
@@ -77,7 +74,6 @@ function SearchAction({
   return null;
 }
 
-
 export function EnginePanel({
   engine,
   fen,
@@ -87,7 +83,7 @@ export function EnginePanel({
   engine: AnalysisEngine;
   fen: string;
   turn: 'w' | 'b';
-  
+
   onPlayLine?: (uci: string) => void;
 }) {
   const { status, evaluation, settings } = engine;
@@ -97,10 +93,9 @@ export function EnginePanel({
 
   return (
     <div className="flex flex-col gap-2">
-      
       <div className="flex items-center gap-2">
         <Cpu aria-hidden className="size-4 shrink-0 text-ink-2" />
-        
+
         <Tooltip label={STR.analysisEngine.toggleHint}>
           <Switch
             checked={settings.enabled}
@@ -110,7 +105,6 @@ export function EnginePanel({
         </Tooltip>
 
         <div className="ml-auto flex items-center gap-1">
-          
           {state || depth ? (
             <p role="status" className="figure text-[13px] text-ink-3">
               {state}
@@ -130,7 +124,7 @@ export function EnginePanel({
                   <Faders aria-hidden className="size-3.5" />
                 </Button>
               </PopoverTrigger>
-              
+
               <PopoverContent align="end" aria-label={STR.analysisEngine.settings}>
                 <EngineSettings
                   settings={settings}
@@ -156,7 +150,7 @@ export function EnginePanel({
               {STR.analysis.error}
             </p>
           ) : null}
-          
+
           {status === 'stopped' ? (
             <p className="text-xs text-ink-3">{STR.analysisEngine.incompleteHint}</p>
           ) : null}

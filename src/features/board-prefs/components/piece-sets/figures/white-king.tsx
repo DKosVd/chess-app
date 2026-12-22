@@ -1,6 +1,5 @@
 import type { JSX } from 'react';
 
-
 export function WhiteKing(): JSX.Element {
   return (
     <>

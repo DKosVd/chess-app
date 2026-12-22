@@ -2,32 +2,28 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { markRoleOf, type MarkModifiers } from '@/features/board/utils/board-marks';
 import { withArrow, type DrawnArrow } from '@/features/board/utils/board-arrows';
 
-
 const NO_ARROWS: readonly DrawnArrow[] = [];
-
 
 export interface BoardArrowsSurface {
   arrows: readonly DrawnArrow[];
-  
+
   key: string;
   onChange: (next: readonly DrawnArrow[]) => void;
 }
 
 export interface BoardArrowsState {
-  
   drawn: readonly DrawnArrow[];
-  
+
   dragging: DrawnArrow | null;
-  
+
   begin: (square: string, modifiers: MarkModifiers) => void;
-  
+
   over: (square: string) => void;
-  
+
   finish: (square: string, modifiers: MarkModifiers) => boolean;
-  
+
   clear: () => void;
 }
-
 
 export function useBoardArrows(
   fen: string,
@@ -40,18 +36,13 @@ export function useBoardArrows(
     arrows: readonly DrawnArrow[];
   }>(() => ({ fen, key: surface?.key ?? null, arrows: surface?.arrows ?? NO_ARROWS }));
   const [dragging, setDragging] = useState<DrawnArrow | null>(null);
-  
+
   const dragRef = useRef<DrawnArrow | null>(null);
 
-  
-  
   if (state.fen !== fen || state.key !== (surface?.key ?? null)) {
     setState({ fen, key: surface?.key ?? null, arrows: surface?.arrows ?? NO_ARROWS });
   }
 
-  
-  
-  
   const drawn = (enabled || surface) && state.fen === fen ? state.arrows : NO_ARROWS;
 
   const begin = useCallback(
@@ -77,7 +68,7 @@ export function useBoardArrows(
       const current = dragRef.current;
       dragRef.current = null;
       setDragging(null);
-      
+
       if (!current || !enabled || current.from === square) return false;
       const role = markRoleOf(modifiers);
       const next = withArrow(
@@ -100,8 +91,6 @@ export function useBoardArrows(
     surface?.onChange(NO_ARROWS);
   }, [fen, surface]);
 
-  
-  
   useEffect(() => {
     if (!dragging) return;
     const stop = () => {

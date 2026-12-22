@@ -5,7 +5,6 @@ import { UNAUTHORIZED, jsonError } from './helpers';
 
 const redeemed = new Map<string, Set<string>>();
 
-
 export function resetPromoState(): void {
   redeemed.clear();
 }
@@ -38,7 +37,6 @@ function quoteOf(code: string) {
     finalAmountCents: null,
   };
 }
-
 
 export const promoHandlers = [
   http.post('/api/v1/billing/promo-codes/validate', async ({ request }) => {

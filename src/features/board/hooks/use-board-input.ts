@@ -13,31 +13,29 @@ import {
 } from '@/features/board/utils/chess-utils';
 import { targetSquareStyle } from '@/features/board/utils/move-targets';
 
-
 export interface BoardInputOptions {
-  
   fen: string;
-  
+
   liveFen?: () => string;
-  
+
   onMove: (from: string, to: string, promotion?: string) => boolean;
-  
+
   targetsFor?: (from: string, fen: string) => string[];
 }
 
 export interface BoardInput {
   selectedFrom: string | null;
   targets: string[];
-  
+
   pendingPromotion: { from: string; to: string; color: Side } | null;
   squareStyles: Record<string, CSSProperties>;
-  
+
   selectSquare: (square: string, pieceType: string | null) => void;
-  
+
   makeDrop: (from: string, to: string, pieceType: string) => boolean;
-  
+
   promote: (piece: PromotionPiece) => void;
-  
+
   cancelPromotion: () => void;
   clearSelection: () => void;
 }
@@ -49,12 +47,10 @@ export function useBoardInput({ fen, liveFen, onMove, targetsFor }: BoardInputOp
     to: string;
   } | null>(null);
 
-  
   const boardFen = useCallback(() => liveFen?.() ?? fen, [liveFen, fen]);
-  
+
   const turnNow = useCallback(() => turnOf(boardFen()), [boardFen]);
 
-  
   const targetsOf = useCallback(
     (from: string): string[] => {
       const fen = boardFen();
@@ -72,8 +68,6 @@ export function useBoardInput({ fen, liveFen, onMove, targetsFor }: BoardInputOp
     [selectedFrom, targetsOf],
   );
 
-  
-  
   const targetKinds = useMemo(() => {
     if (!selectedFrom) return {} as Record<string, TargetKind>;
     const kinds: Record<string, TargetKind> = legalMoveKinds(fen, selectedFrom);
@@ -84,13 +78,11 @@ export function useBoardInput({ fen, liveFen, onMove, targetsFor }: BoardInputOp
     return kinds;
   }, [fen, selectedFrom, targets]);
 
-  
   const resolvedTarget = useCallback(
     (from: string, to: string): string => castlingDestination(boardFen(), from, to) ?? to,
     [boardFen],
   );
 
-  
   const attemptMove = useCallback(
     (from: string, to: string): boolean => {
       const target = resolvedTarget(from, to);
@@ -109,7 +101,6 @@ export function useBoardInput({ fen, liveFen, onMove, targetsFor }: BoardInputOp
       const isOwnPiece = pieceType !== null && pieceType[0] === turnNow();
 
       if (selectedFrom === null) {
-        
         if (isOwnPiece && targetsOf(square).length > 0) setSelectedFrom(square);
         return;
       }
@@ -120,10 +111,10 @@ export function useBoardInput({ fen, liveFen, onMove, targetsFor }: BoardInputOp
       if (targetsOf(selectedFrom).includes(square)) {
         const ok = attemptMove(selectedFrom, square);
         if (ok) setSelectedFrom(null);
-        
+
         return;
       }
-      
+
       setSelectedFrom(null);
       if (isOwnPiece && targetsOf(square).length > 0) setSelectedFrom(square);
     },
@@ -133,22 +124,14 @@ export function useBoardInput({ fen, liveFen, onMove, targetsFor }: BoardInputOp
   const makeDrop = useCallback(
     (from: string, to: string, pieceType: string): boolean => {
       if (!to) return false;
-      
+
       if (to === from) return false;
-      
-      
+
       if (pieceType !== '' && pieceType[0] !== turnNow()) return false;
-      
-      
-      
-      
-      
-      
-      
+
       const target = resolvedTarget(from, to);
       if (!legalTargets(boardFen(), from).includes(target)) return false;
-      
-      
+
       if (needsPromotion(boardFen(), from, target)) {
         setSelectedFrom(from);
         setPendingPromotion({ from, to: target });
@@ -160,7 +143,6 @@ export function useBoardInput({ fen, liveFen, onMove, targetsFor }: BoardInputOp
     [boardFen, onMove, resolvedTarget, turnNow],
   );
 
-  
   const promote = useCallback(
     (piece: PromotionPiece): void => {
       if (!pendingPromotion) return;
@@ -175,34 +157,20 @@ export function useBoardInput({ fen, liveFen, onMove, targetsFor }: BoardInputOp
 
   const clearSelection = useCallback(() => setSelectedFrom(null), []);
 
-  
-  
-  
-  
-  
-  
   const squareStyles = useMemo<Record<string, CSSProperties>>(() => {
     const styles: Record<string, CSSProperties> = {};
     if (selectedFrom) {
-      
-      
-      
       styles[selectedFrom] = { backgroundColor: 'var(--board-active)' };
     }
     for (const target of targets) {
       if (target === selectedFrom) continue;
-      
-      
+
       styles[target] = targetSquareStyle(targetKinds[target]);
     }
     return styles;
   }, [selectedFrom, targetKinds, targets]);
 
-  
-  
-  
   const promotion = useMemo(
-    
     () => (pendingPromotion ? { ...pendingPromotion, color: turnNow() } : null),
     [pendingPromotion, turnNow],
   );

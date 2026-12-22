@@ -1,6 +1,5 @@
 import type { LegalBlock } from '@/ui/legal';
 
-
 export function LegalDocumentBlocks({ blocks }: { blocks: readonly LegalBlock[] }) {
   return (
     <div className="flex flex-col gap-3">

@@ -13,9 +13,6 @@ import {
 import { isEngineSupported } from '@/features/engine/utils/engine-client';
 import { DEFAULT_DEPTH, type AnalysisDepth } from '@/features/game-review/utils/depth';
 
-
-
-
 const PGN_ERRORS: Record<PgnErrorId, string> = {
   empty: STR.gameReview.emptyInput,
   invalid: STR.gameReview.invalidPgn,
@@ -23,18 +20,16 @@ const PGN_ERRORS: Record<PgnErrorId, string> = {
   illegalMove: STR.gameReview.illegalMove,
 };
 
-
 function gameMeta(game: ReviewGame): string | null {
   const white = game.headers.White?.trim();
   const black = game.headers.Black?.trim();
   const result = game.headers.Result?.trim();
-  
+
   const knownResult = result && result !== '*' && result !== '?' ? result : null;
   const players = white && black ? `${white} — ${black}` : null;
   if (players && knownResult) return `${players} · ${knownResult}`;
   return players ?? knownResult ?? null;
 }
-
 
 function gameNotices(game: ReviewGame): string[] {
   const notices: string[] = [];
@@ -44,53 +39,51 @@ function gameNotices(game: ReviewGame): string[] {
 }
 
 export interface GameReviewImport {
-  
   pgnText: string;
-  
+
   savedId: string | null;
   setPgnText: (value: string) => void;
-  
+
   load: (value?: string) => void;
-  
+
   analyze: (value: string, depth: AnalysisDepth) => boolean;
-  
+
   startDepth: AnalysisDepth | null;
-  
+
   loadCount: number;
-  
+
   game: ReviewGame | null;
-  
+
   error: string | null;
-  
+
   meta: string | null;
-  
+
   notices: string[];
-  
+
   setupOpen: boolean;
   openSetup: () => void;
   closeSetup: () => void;
-  
+
   setupDepth: AnalysisDepth;
   selectSetupDepth: (depth: AnalysisDepth) => void;
-  
+
   engineReady: boolean;
 }
 
 export function useGameReviewImport(): GameReviewImport {
   const search = useSearch();
-  
-  
+
   const [initial] = useState(() => importReviewParam(readPgnParam(search)));
-  
+
   const savedId = readAnalysisIdParam(search);
   const [pgnText, setPgnText] = useState(initial?.text ?? '');
-  
+
   const [loadedText, setLoadedText] = useState(initial?.text ?? '');
   const [game, setGame] = useState<ReviewGame | null>(initial?.game ?? null);
   const [error, setError] = useState<string | null>(
     initial?.error ? PGN_ERRORS[initial.error] : null,
   );
-  
+
   const [setupOpen, setSetupOpen] = useState(() => initial?.game == null && savedId === null);
   const [startDepth, setStartDepth] = useState<AnalysisDepth | null>(null);
   const [loadCount, setLoadCount] = useState(0);
@@ -99,7 +92,6 @@ export function useGameReviewImport(): GameReviewImport {
     (value?: string): boolean => {
       const attempt = importReviewGame(value ?? pgnText);
       if (!attempt.game) {
-        
         setError(PGN_ERRORS[attempt.error ?? 'invalid']);
         return false;
       }
@@ -112,7 +104,6 @@ export function useGameReviewImport(): GameReviewImport {
     [pgnText],
   );
 
-  
   const analyze = useCallback(
     (value: string, depth: AnalysisDepth): boolean => {
       if (!load(value)) return false;
@@ -125,14 +116,12 @@ export function useGameReviewImport(): GameReviewImport {
 
   const openSetup = useCallback(() => setSetupOpen(true), []);
   const closeSetup = useCallback(() => setSetupOpen(false), []);
-  
-  
+
   const [setupDepth, setSetupDepth] = useState<AnalysisDepth>(DEFAULT_DEPTH);
   const selectSetupDepth = useCallback((next: AnalysisDepth) => setSetupDepth(next), []);
-  
+
   const engineReady = useMemo(() => isEngineSupported(), []);
 
-  
   const meta = useMemo(
     () => (game ? (gameMeta(game) ?? pgnSnippet(loadedText)) : null),
     [game, loadedText],

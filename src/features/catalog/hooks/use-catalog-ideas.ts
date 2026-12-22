@@ -10,22 +10,18 @@ import {
   catalogIdeasQueryOptions,
 } from '@/features/catalog/api/queries';
 
-
 export function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
 }
-
 
 export function limitIdeas(limit: number, ideas: Idea[]): Idea[] {
   return ideas.slice(0, limit);
 }
 
-
 export function formatIdeaDate(date: string): string {
   const [y, m, d] = date.split('-');
   return y && m && d ? `${d}.${m}.${y}` : date;
 }
-
 
 export function useIdeaOfToday() {
   const userId = useAuthStore((s) => s.user?.id);
@@ -46,7 +42,6 @@ export function useIdeaOfToday() {
   };
 }
 
-
 export function useCatalogIdeas() {
   const userId = useAuthStore((s) => s.user?.id);
   const { limit } = useAccess();
@@ -60,13 +55,12 @@ export function useCatalogIdeas() {
     ideas,
     isLoading: query.isLoading,
     isError: query.isError,
-    
+
     refetch: () => {
       void query.refetch();
     },
   };
 }
-
 
 export function useCatalogIdea(id: string) {
   const userId = useAuthStore((s) => s.user?.id);
@@ -82,15 +76,14 @@ export function useCatalogIdea(id: string) {
 
   return {
     idea,
-    
+
     isLoading: archive.isLoading || (today.isLoading && archive.data === undefined),
     isError: Boolean(archive.isError) || today.isError,
     locked: !isToday && index >= maxIdeas,
     notFound: !idea && !archive.isLoading && !today.isLoading,
     refetch: () => {
       void archive.refetch();
-      
-      
+
       if (isToday) void today.refetch();
     },
   };

@@ -11,9 +11,6 @@ import { cn } from '@/lib/cn';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
 
-
-
-
 export function BookToggle({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   return (
     <Tooltip label={open ? STR.catalog.explorer.hideBook : STR.catalog.explorer.showBook}>
@@ -21,7 +18,7 @@ export function BookToggle({ open, onToggle }: { open: boolean; onToggle: () => 
         variant="ghost"
         size="icon"
         className="h-8 w-8 shrink-0 text-ink-2"
-        
+
         aria-label={STR.catalog.explorer.bookToggle}
         aria-pressed={open}
         onClick={onToggle}
@@ -32,9 +29,7 @@ export function BookToggle({ open, onToggle }: { open: boolean; onToggle: () => 
   );
 }
 
-
 const BOOK_GRID = 'grid grid-cols-[minmax(0,1fr)_4rem_3.5rem] items-baseline gap-2 px-2.5';
-
 
 function BookMoveRow({
   move,
@@ -44,7 +39,7 @@ function BookMoveRow({
 }: {
   move: CourseExplorerMove;
   onPlay: (move: CourseExplorerMove) => void;
-  
+
   onHover: (move: CourseExplorerMove) => void;
   onHoverEnd: () => void;
 }) {
@@ -53,19 +48,16 @@ function BookMoveRow({
       <button
         type="button"
         onClick={() => onPlay(move)}
-        
+
         onMouseEnter={() => onHover(move)}
         onMouseLeave={onHoverEnd}
         onFocus={() => onHover(move)}
         onBlur={onHoverEnd}
-        
+
         aria-label={`${move.san}: ${move.lines} ${pluralForm(move.lines, STR.catalog.explorer.linesForms)}, ${STR.catalog.explorer.bookColumns.games} ${move.percent}%`}
         className={cn(
           BOOK_GRID,
-          
-          
-          
-          
+
           'w-full bg-surface-2 py-1.5 text-left transition-colors hover:bg-surface-3',
         )}
       >
@@ -77,15 +69,13 @@ function BookMoveRow({
   );
 }
 
-
 function BookHead() {
   return (
     <div
       aria-hidden
       className={cn(
         BOOK_GRID,
-        
-        
+
         'sticky top-0 z-10 border-b border-border bg-surface pb-1.5 font-mono text-[13px] font-medium tracking-[0.06em] text-ink-3 uppercase',
       )}
     >
@@ -95,7 +85,6 @@ function BookHead() {
     </div>
   );
 }
-
 
 function BookView({
   moves,
@@ -116,13 +105,9 @@ function BookView({
 }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-1">
-      
       <BookHead />
       <div className="relative min-h-16 flex-1">
         {isLoading ? (
-          
-          
-          
           <div
             role="status"
             aria-busy="true"
@@ -162,7 +147,6 @@ function BookView({
   );
 }
 
-
 export function CourseExplorerPanel({
   bookOpen,
   book,
@@ -180,7 +164,7 @@ export function CourseExplorerPanel({
     isError: boolean;
     refetch: () => void;
   };
-  
+
   history: {
     tokens: MoveListToken[];
     currentId: string | null;
@@ -196,7 +180,7 @@ export function CourseExplorerPanel({
   onPlay: (move: CourseExplorerMove) => void;
   onHover: (move: CourseExplorerMove) => void;
   onHoverEnd: () => void;
-  
+
   engineHeader?: ReactNode;
   courseHref: string;
 }) {
@@ -208,8 +192,7 @@ export function CourseExplorerPanel({
           currentId: history.currentId,
           onJump: history.onJump,
           title: STR.catalog.explorer.movesLabel,
-          
-          
+
           header: engineHeader,
         }}
         nav={{
@@ -220,7 +203,7 @@ export function CourseExplorerPanel({
           onNext: history.onNext,
           onEnd: history.onEnd,
         }}
-        
+
         bottom={
           bookOpen ? (
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">

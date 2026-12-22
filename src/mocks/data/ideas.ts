@@ -1,9 +1,6 @@
 ﻿import type { Idea } from '@/api/catalog';
 import { demoVideo } from './videos';
 
-
-
-
 const IDEA_F7: Idea = {
   id: '06060606-0606-4606-8606-060606060606',
   date: '2026-09-04',
@@ -13,10 +10,9 @@ const IDEA_F7: Idea = {
   fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3',
   pgn: '1... Bc5 (1... Nf6) 2. Ng5 d5',
   status: 'PUBLISHED',
-  
+
   video: demoVideo(),
 };
-
 
 const IDEA_DEVELOP: Idea = {
   id: '06060606-0606-4606-8606-060606060605',
@@ -29,7 +25,6 @@ const IDEA_DEVELOP: Idea = {
   status: 'PUBLISHED',
 };
 
-
 const IDEA_CENTER: Idea = {
   id: '06060606-0606-4606-8606-060606060604',
   date: '2026-09-02',
@@ -40,7 +35,6 @@ const IDEA_CENTER: Idea = {
   pgn: '1. e4 (1. d4) e5 2. Nf3',
   status: 'PUBLISHED',
 };
-
 
 const IDEA_CASTLE: Idea = {
   id: '06060606-0606-4606-8606-060606060603',
@@ -53,7 +47,6 @@ const IDEA_CASTLE: Idea = {
   status: 'PUBLISHED',
 };
 
-
 const IDEA_TODAY: Idea = {
   id: '06060606-0606-4606-8606-060606060607',
   date: new Date().toISOString().slice(0, 10),
@@ -65,8 +58,6 @@ const IDEA_TODAY: Idea = {
   status: 'PUBLISHED',
 };
 
-
 export const IDEA_ARCHIVE: Idea[] = [IDEA_TODAY, IDEA_F7, IDEA_DEVELOP, IDEA_CENTER, IDEA_CASTLE];
-
 
 export const FREE_IDEA_LIMIT = 3;

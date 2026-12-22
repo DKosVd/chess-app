@@ -2,11 +2,9 @@ import { useState } from 'react';
 import { useStudiesList } from '@/features/studies/hooks/use-studies';
 import { useStudiesTab } from '@/features/studies/hooks/use-studies-tab';
 
-
 export function useStudiesListScreen() {
   const { tab, setTab } = useStudiesTab();
-  
-  
+
   const [pageState, setPageState] = useState<{ tab: string; page: number }>({ tab, page: 1 });
   const page = pageState.tab === tab ? pageState.page : 1;
   const setPage = (next: number) => setPageState({ tab, page: next });

@@ -18,9 +18,6 @@ import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
-
-
 const LINE_STATUS_TONE: Record<
   CourseReviewItem['progress']['status'],
   NonNullable<BadgeProps['variant']>
@@ -30,7 +27,6 @@ const LINE_STATUS_TONE: Record<
   SCHEDULED: 'neutral',
   MASTERED: 'success',
 };
-
 
 function CourseReviewHeader({ course }: { course: CoursePage }) {
   return (
@@ -53,7 +49,6 @@ function CourseReviewHeader({ course }: { course: CoursePage }) {
   );
 }
 
-
 function lineMeta(item: CourseReviewItem): string {
   const parts = [
     `${item.progress.trainedCount ?? 0} ${STR.courseReview.trained}`,
@@ -62,14 +57,13 @@ function lineMeta(item: CourseReviewItem): string {
   if ((item.progress.failures ?? 0) > 0) {
     parts.push(`${item.progress.failures} ${STR.courseReview.failures}`);
   }
-  
+
   const until = item.progress.nextReviewAt;
   if (item.progress.status === 'SCHEDULED' && until) {
     parts.push(`${STR.courseReview.waitingUntil}: ${until.slice(0, 10)}`);
   }
   return parts.join(' · ');
 }
-
 
 function CourseReviewRow({ courseId, item }: { courseId: string; item: CourseReviewItem }) {
   const { title, subtitle } = splitLineTitle(item.variation.title);
@@ -78,8 +72,7 @@ function CourseReviewRow({ courseId, item }: { courseId: string; item: CourseRev
     <li>
       <Link
         href={courseReviewHref(courseId, item.variation.id)}
-        
-        
+
         aria-label={`${STR.courseReview.repeat}: ${title}`}
         className={`flex flex-wrap items-center justify-between gap-3 rounded-md bg-surface px-3 py-2.5 shadow-[var(--shadow-1)] ${CARD_HOVER}`}
       >
@@ -103,7 +96,6 @@ function CourseReviewRow({ courseId, item }: { courseId: string; item: CourseRev
   );
 }
 
-
 function CourseReviewQueue({ courseId, items }: { courseId: string; items: CourseReviewItem[] }) {
   if (items.length === 0) {
     return <p className="text-sm text-ink-2">{STR.courseReview.queueEmpty}</p>;
@@ -126,7 +118,6 @@ function CourseReviewQueue({ courseId, items }: { courseId: string; items: Cours
   );
 }
 
-
 function CourseReviewBody() {
   const [match, params] = useRoute(ROUTES.courseReview);
   const courseId = match ? params?.id : undefined;
@@ -138,14 +129,11 @@ function CourseReviewBody() {
 
   if (view.notFound || !view.course) return <CourseNotFound />;
 
-  
   if (view.gated) return <CoursePremiumGate />;
 
-  
   if (view.selected) {
-    
     const kind = lineKindOf(view.selected.variation);
-    
+
     const firstPass = view.firstPass && kind !== 'exercise';
     return (
       <MoveTrainer
@@ -155,21 +143,18 @@ function CourseReviewBody() {
         courseColor={view.course.color}
         exitLabel={STR.courseReview.backToQueue}
         onRefresh={() => void view.refetch()}
-        
+
         onComplete={(result) => view.recordRep(result.perfect)}
-        
-        
+
         autoAdvance={view.autoNextRepetition}
         onExit={view.closeLine}
-        
+
         series={view.series}
-        
+
         firstPass={firstPass}
-        
-        
-        
+
         showLine={view.showLine && kind !== 'exercise'}
-        
+
         depthMoves={view.depthMoves}
       />
     );
@@ -179,7 +164,6 @@ function CourseReviewBody() {
     <article className="flex max-w-4xl flex-col gap-5">
       <CourseReviewHeader course={view.course} />
 
-      
       {view.repError ? (
         <p role="alert" className="text-sm text-miss-text">
           {STR.courseReview.resultError}
@@ -190,7 +174,6 @@ function CourseReviewBody() {
     </article>
   );
 }
-
 
 export function CourseReviewPage() {
   return <CourseReviewBody />;

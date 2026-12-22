@@ -4,7 +4,6 @@ import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { ACCENTS, CELL_PALETTES, sameAppearance } from '@/features/board-prefs/utils/appearance';
 
-
 export function BoardPresetPicker({
   active,
   onPick,
@@ -22,8 +21,6 @@ export function BoardPresetPicker({
           : ` · ${STR.settings.ownLook}`}
       </p>
       {BOARD_PRESETS.map((preset) => {
-        
-        
         const selected = sameAppearance(preset, active);
         const cells = CELL_PALETTES[preset.themeId];
         const accent = ACCENTS[preset.active];
@@ -34,15 +31,12 @@ export function BoardPresetPicker({
             aria-pressed={selected}
             onClick={() => onPick(preset)}
             className={cn(
-              
-              
               'flex min-h-8 items-center gap-2.5 rounded-md border bg-surface-2 px-2 py-1 text-left text-sm transition-colors',
               selected
                 ? 'border-accent-edge text-ink'
                 : 'border-border text-ink-2 hover:border-border-strong hover:text-ink',
             )}
           >
-            
             <span className="grid h-5 w-8 shrink-0 grid-cols-2 overflow-hidden rounded-[4px] ring-1 ring-border-strong">
               <span style={{ backgroundColor: cells.light }} />
               <span style={{ backgroundColor: cells.dark }} />
@@ -53,7 +47,7 @@ export function BoardPresetPicker({
               style={{ backgroundColor: `rgb(${accent})` }}
             />
             {STR.settings.presets[preset.themeId]}
-            
+
             {selected ? (
               <Check aria-hidden="true" className="ml-auto size-4 shrink-0 text-accent-text" />
             ) : null}

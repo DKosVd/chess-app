@@ -1,6 +1,5 @@
 import type { JSX } from 'react';
 
-
 export function WhiteRook(): JSX.Element {
   return (
     <>

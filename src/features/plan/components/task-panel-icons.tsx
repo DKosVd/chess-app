@@ -1,7 +1,5 @@
 import type { SVGProps } from 'react';
 
-
-
 export function TaskArrowIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" {...props}>
@@ -25,7 +23,6 @@ export function TaskArrowIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-
 export function TaskSoundIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" {...props}>
@@ -44,7 +41,6 @@ export function TaskSoundIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
-
 
 export function TaskRestartIcon(props: SVGProps<SVGSVGElement>) {
   return (
@@ -73,7 +69,6 @@ export function TaskRestartIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
-
 
 export function TaskBoardIcon(props: SVGProps<SVGSVGElement>) {
   return (
@@ -133,7 +128,6 @@ export function TaskBoardIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-
 export function TaskUndoIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" {...props}>
@@ -156,7 +150,6 @@ export function TaskUndoIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-
 export function TaskLampIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" {...props}>
@@ -177,7 +170,6 @@ export function TaskLampIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
-
 
 export function TaskAvatarIcon(props: SVGProps<SVGSVGElement>) {
   return (

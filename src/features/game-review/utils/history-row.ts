@@ -2,12 +2,9 @@ import { fill } from '@/lib/fill';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
 
-
-
 function pad(value: number): string {
   return String(value).padStart(2, '0');
 }
-
 
 export function historyDateLabel(createdAt: string): string {
   const moment = new Date(createdAt);
@@ -19,11 +16,9 @@ export function historyDateLabel(createdAt: string): string {
   });
 }
 
-
 export function historyMovesLabel(plies: number): string {
   return fill(pluralForm(plies, STR.gameReview.historyMoves), { count: String(plies) });
 }
-
 
 export function historyRowLabel(createdAt: string, plies: number): string {
   return fill(STR.gameReview.historyRow, {

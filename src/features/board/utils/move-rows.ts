@@ -1,53 +1,44 @@
 import type { MoveListToken } from '@/lib/move-tree';
 
-
-
-
 export type MoveRowStep = Extract<MoveListToken, { kind: 'move' }>;
 
-
 export interface MoveRowNote {
-  
   nodeId: string;
   text: string;
-  
+
   placement: 'before' | 'after';
-  
+
   move: string;
 }
 
-
 export interface MoveRow {
-  
   number: string;
-  
+
   depth: number;
-  
+
   white?: MoveRowStep;
-  
+
   black?: MoveRowStep;
-  
+
   open: boolean;
-  
+
   close: boolean;
-  
+
   notes: MoveRowNote[];
 }
 
-
 export function moveRows(tokens: MoveListToken[]): MoveRow[] {
   const rows: MoveRow[] = [];
-  
+
   let pendingNumber: string | null = null;
-  
+
   let openParen = false;
-  
+
   let parenDepth = 0;
   let row: MoveRow | null = null;
-  
+
   let pendingNotes: MoveRowNote[] = [];
 
-  
   const currentRow = (depth: number): MoveRow => {
     if (row) return row;
     row = {
@@ -64,7 +55,6 @@ export function moveRows(tokens: MoveListToken[]): MoveRow[] {
     return row;
   };
 
-  
   const activeRow = (): MoveRow | null => row;
 
   for (const token of tokens) {
@@ -73,11 +63,10 @@ export function moveRows(tokens: MoveListToken[]): MoveRow[] {
         nodeId: token.nodeId,
         text: token.text,
         placement: token.placement,
-        
+
         move: '',
       };
-      
-      
+
       const target = token.placement === 'after' ? activeRow() : null;
       if (target) target.notes.push(note);
       else pendingNotes.push(note);
@@ -86,8 +75,7 @@ export function moveRows(tokens: MoveListToken[]): MoveRow[] {
     if (token.kind === 'open') {
       parenDepth += 1;
       openParen = true;
-      
-      
+
       row = null;
       continue;
     }
@@ -99,8 +87,6 @@ export function moveRows(tokens: MoveListToken[]): MoveRow[] {
       continue;
     }
     if (token.kind === 'number') {
-      
-      
       if (activeRow()) row = null;
       pendingNumber = token.text;
       continue;
@@ -110,8 +96,6 @@ export function moveRows(tokens: MoveListToken[]): MoveRow[] {
     if (!target.number.endsWith('...') && !target.white) target.white = token;
     else if (!target.black) target.black = token;
     else {
-      
-      
       row = null;
       pendingNumber = '';
       const next = currentRow(token.depth || parenDepth);
@@ -120,13 +104,10 @@ export function moveRows(tokens: MoveListToken[]): MoveRow[] {
     }
   }
 
-  
-  
   for (const note of rows.flatMap((row) => row.notes)) note.move = noteMoveLabel(rows, note);
 
   return rows;
 }
-
 
 function noteMoveLabel(rows: MoveRow[], note: MoveRowNote): string {
   for (const row of rows) {
@@ -137,7 +118,7 @@ function noteMoveLabel(rows: MoveRow[], note: MoveRowNote): string {
     const step = byNode ?? fallback;
     if (!step) return '';
     const number = row.number.replace(/\.+$/, '');
-    
+
     return `${number}${step === row.black ? '...' : '.'} ${step.san}`;
   }
   return '';

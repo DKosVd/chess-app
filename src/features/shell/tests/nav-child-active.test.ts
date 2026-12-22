@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { navChildActive } from '@/features/shell/utils/nav-child-active';
 
-
 describe('Подсветка подпункта меню', () => {
   it('подпункт без параметров активен по одному пути', () => {
     expect(navChildActive('/training-room/drills', '/training-room/drills', '')).toBe(true);
-    
+
     expect(navChildActive('/training-room/drills', '/training-room/drills/42', '')).toBe(true);
     expect(navChildActive('/training-room/drills', '/training-room/puzzles', '')).toBe(false);
   });
@@ -18,14 +17,12 @@ describe('Подсветка подпункта меню', () => {
   });
 
   it('фильтры списка не снимают подсветку раздела', () => {
-    
     expect(navChildActive('/catalog?tab=courses', '/catalog', '?tab=courses&premium=false')).toBe(
       true,
     );
   });
 
   it('страница курса из адреса раздела не делает подпункт активным', () => {
-    
     expect(navChildActive('/catalog?tab=courses', '/catalog/courses/abc', '')).toBe(false);
   });
 });

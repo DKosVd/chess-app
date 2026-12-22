@@ -17,7 +17,6 @@ const TAB_LABELS: { value: StudyTabId; label: string }[] = [
   { value: STUDY_TABS[1], label: STR.studies.tabShared },
 ];
 
-
 function StudiesHeader() {
   return (
     <PageHeader
@@ -32,7 +31,6 @@ function StudiesHeader() {
     />
   );
 }
-
 
 function StudiesBody() {
   const list = useStudiesListScreen();
@@ -95,7 +93,6 @@ function StudiesBody() {
     </div>
   );
 }
-
 
 export function StudiesList() {
   return (

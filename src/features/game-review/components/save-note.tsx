@@ -4,7 +4,6 @@ import type { AnalysisSaveStatus } from '@/features/game-review/hooks/use-game-a
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 export function SaveNote({ status, onRetry }: { status: AnalysisSaveStatus; onRetry: () => void }) {
   if (status === 'idle') return null;
 

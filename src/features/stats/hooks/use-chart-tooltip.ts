@@ -1,14 +1,12 @@
 import { useState } from 'react';
 
-
 export interface ChartTooltip {
-  
   activeIndex: number | null;
-  
+
   show: (index: number) => void;
-  
+
   hide: () => void;
-  
+
   isActive: (index: number) => boolean;
 }
 

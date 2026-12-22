@@ -7,9 +7,6 @@ import type {
 import { TWO_MATE_CARD, puzzleCards } from '@/mocks/state/puzzles';
 import { uuid } from '@/mocks/uuid';
 
-
-
-
 const PUZZLES: LichessPuzzleCard[] = [...puzzleCards(), TWO_MATE_CARD];
 
 const DISPLAY_NAMES: Record<string, string> = {
@@ -17,7 +14,6 @@ const DISPLAY_NAMES: Record<string, string> = {
   '0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a': 'Pro Студент',
   '33333333-3333-4333-8333-333333333333': 'Свободный Игрок',
 };
-
 
 const SEED_LEADERBOARD: Omit<LeaderboardEntry, 'rank'>[] = [
   {
@@ -59,11 +55,9 @@ interface StoredAttempt {
   finishedAt: string;
 }
 
-
 const attemptsByDate = new Map<string, StoredAttempt>();
 
 const attemptKey = (userId: string, date: string) => `${userId}:${date}`;
-
 
 export function resetChallengeState(): void {
   attemptsByDate.clear();
@@ -82,7 +76,6 @@ function sortLeaderboard(entries: LeaderboardEntry[]): LeaderboardEntry[] {
   return sorted.map((e, i) => ({ ...e, rank: i + 1 }));
 }
 
-
 export function todayChallengeSet(): ChallengeSet {
   return {
     date: localDate(),
@@ -90,7 +83,6 @@ export function todayChallengeSet(): ChallengeSet {
     timeLimitSeconds: 600,
   };
 }
-
 
 export function challengeLeaderboard(userId: string, date = localDate()): LeaderboardEntry[] {
   const entries: LeaderboardEntry[] = SEED_LEADERBOARD.map((e) => ({ ...e, rank: 0 }));
@@ -108,13 +100,11 @@ export function challengeLeaderboard(userId: string, date = localDate()): Leader
   return sortLeaderboard(entries);
 }
 
-
 function isBetter(next: Omit<StoredAttempt, 'id' | 'date' | 'finishedAt'>, current: StoredAttempt) {
   if (next.correct !== current.correct) return next.correct > current.correct;
   if (next.errors !== current.errors) return next.errors < current.errors;
   return next.timeSpentSeconds < current.timeSpentSeconds;
 }
-
 
 export function submitChallengeAttempt(
   userId: string,
@@ -134,7 +124,6 @@ export function submitChallengeAttempt(
     timeSpentSeconds: input.timeSpentSeconds,
   };
 
-  
   const attempt: StoredAttempt =
     stored && !isBetter(next, stored)
       ? stored

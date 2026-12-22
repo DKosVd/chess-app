@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 
-
 export const SCROLL_TO_TOP_AFTER = 600;
 
 export function useScrollToTop(threshold = SCROLL_TO_TOP_AFTER) {
@@ -9,8 +8,7 @@ export function useScrollToTop(threshold = SCROLL_TO_TOP_AFTER) {
   useEffect(() => {
     const onScroll = () => {
       const reachable = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      
-      
+
       const limit = Math.min(threshold, Math.max(160, reachable * 0.75));
       setVisible(window.scrollY > limit);
     };

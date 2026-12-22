@@ -8,7 +8,6 @@ import { joinErrorKind } from '@/features/studies/utils/errors';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 function joinCopy(kind: ReturnType<typeof joinErrorKind>): { title: string; text: string } {
   if (kind === 'revoked') {
     return { title: STR.studies.join.revoked, text: STR.studies.join.revokedText };
@@ -50,7 +49,6 @@ function JoinBody({ token }: { token: string }) {
   if (join.data) return <Redirect to={studyHref(join.data.studyId)} replace />;
   return <AreaLoader />;
 }
-
 
 export function StudyJoinPage() {
   const [match, params] = useRoute(ROUTES.studyJoin);

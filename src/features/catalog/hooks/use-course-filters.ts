@@ -8,7 +8,6 @@ import {
   tabFromSearch,
 } from '@/features/catalog/constants';
 
-
 export function useCourseFilters(): {
   filters: CourseFilters;
   setFilters: (next: CourseFilters) => void;
@@ -18,8 +17,7 @@ export function useCourseFilters(): {
   const search = useSearch();
   const [, navigate] = useLocation();
   const filters = courseFiltersFromSearch(search);
-  
-  
+
   const tab = tabFromSearch(search);
 
   const setFilters = useCallback(

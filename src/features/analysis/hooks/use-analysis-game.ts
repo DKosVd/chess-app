@@ -4,9 +4,7 @@ import { useBoardInput } from '@/features/board/hooks/use-board-input';
 import type { MoveTree } from '@/lib/move-tree';
 import { useAnalysisTree, type AnalysisTreeState } from './use-analysis-tree';
 
-
 export type AnalysisGame = AnalysisTreeState & {
-  
   input: BoardInput;
 };
 

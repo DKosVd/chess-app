@@ -23,7 +23,7 @@ describe('Срок задания по дню набора', () => {
       kind: 'minutes',
       value: 30,
     });
-    
+
     expect(questTimeLeft('2026-12-20', new Date(2026, 11, 13, 12, 0))).toEqual({
       kind: 'days',
       value: 8,

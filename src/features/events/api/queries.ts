@@ -1,7 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import { eventsApi } from '@/api/events';
 
-
 export const eventsKeys = {
   all: ['events'] as const,
   list: (userId: string | undefined) => ['events', 'list', userId] as const,
@@ -10,7 +9,6 @@ export const eventsKeys = {
   level: (eventId: string | undefined, levelId: string | undefined, userId: string | undefined) =>
     ['events', 'level', eventId, levelId, userId] as const,
 };
-
 
 export function eventsListQueryOptions(userId: string | undefined) {
   return queryOptions({
@@ -21,7 +19,6 @@ export function eventsListQueryOptions(userId: string | undefined) {
   });
 }
 
-
 export function eventQueryOptions(id: string | undefined, userId: string | undefined) {
   return queryOptions({
     queryKey: eventsKeys.detail(id, userId),
@@ -30,7 +27,6 @@ export function eventQueryOptions(id: string | undefined, userId: string | undef
     staleTime: 30_000,
   });
 }
-
 
 export function eventLevelQueryOptions(
   eventId: string | undefined,

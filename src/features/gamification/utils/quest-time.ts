@@ -1,20 +1,15 @@
-
 export interface QuestTimeLeft {
   kind: 'minutes' | 'hours' | 'days';
   value: number;
 }
 
-
 export function questDayEnd(date: string): Date | null {
-  
-  
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(date);
   if (!match) return null;
   const [, year, month, day] = match;
   const end = new Date(Number(year), Number(month) - 1, Number(day) + 1);
   return Number.isNaN(end.getTime()) ? null : end;
 }
-
 
 export function questTimeLeft(date: string | null | undefined, now: Date): QuestTimeLeft | null {
   if (!date) return null;

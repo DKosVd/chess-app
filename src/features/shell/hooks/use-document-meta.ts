@@ -5,7 +5,6 @@ import { legalDocOf } from '@/features/legal/constants';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 const AUTH_SCREENS: readonly string[] = [
   ROUTES.login,
   ROUTES.register,
@@ -42,7 +41,6 @@ function setCanonical(href: string | null): void {
   if (!node) link.rel = 'canonical';
   link.href = href;
 }
-
 
 export function useDocumentMeta(): void {
   const [location] = useLocation();

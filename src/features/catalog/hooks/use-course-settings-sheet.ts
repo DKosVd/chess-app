@@ -1,6 +1,5 @@
 import { useState } from 'react';
 
-
 export function useCourseSettingsSheet() {
   const [isOpen, setOpen] = useState(false);
   return {

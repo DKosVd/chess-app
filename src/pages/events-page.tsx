@@ -7,11 +7,9 @@ import { useEvents } from '@/features/events/hooks/use-events';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 function EventsHeader() {
   return <PageHeader title={STR.events.title} description={STR.events.description} />;
 }
-
 
 function EventSection({
   title,
@@ -33,7 +31,6 @@ function EventSection({
     </section>
   );
 }
-
 
 function EventsBody() {
   const query = useEvents();
@@ -83,7 +80,6 @@ function EventsBody() {
     </div>
   );
 }
-
 
 export function EventsPage() {
   return (

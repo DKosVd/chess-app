@@ -18,7 +18,6 @@ import { resetTrackedThemeState } from './state/tracked-themes';
 import { resetReferralState } from './handlers/referrals';
 import { resetPromoState } from './handlers/promo';
 
-
 export function resetMockState(): void {
   resetAuthState();
   resetAnalysisGamesState();

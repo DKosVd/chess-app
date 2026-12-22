@@ -13,9 +13,6 @@ import { PuzzleListRow } from './puzzle-list-row';
 import { PuzzleSectionHeader } from './puzzle-section-header';
 import { useWeakThemes } from '@/features/puzzles/hooks/use-weak-themes';
 
-
-
-
 function PuzzleRecommendationsHeader() {
   return (
     <PuzzleSectionHeader
@@ -25,7 +22,6 @@ function PuzzleRecommendationsHeader() {
     />
   );
 }
-
 
 function PuzzleRecommendationsBody() {
   const weak = useWeakThemes();
@@ -46,7 +42,7 @@ function PuzzleRecommendationsBody() {
             label={themeLabel(row.tag)}
             icon={themeIcon(row.tag)}
             metric={`${STR.puzzles.cardRatingLabel}: ${formatRating(row.rating)}`}
-            
+
             note={`${formatRatingDelta(-row.deficit)} ${STR.puzzles.deficitNote} · ${row.games} ${pluralForm(row.games, PUZZLE_GAME_FORMS)}`}
             tone="miss"
           />
@@ -55,7 +51,6 @@ function PuzzleRecommendationsBody() {
     </section>
   );
 }
-
 
 export function PuzzleRecommendations() {
   return <PuzzleRecommendationsBody />;

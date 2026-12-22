@@ -6,14 +6,13 @@ import { STR } from '@/ui/strings';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
-  
+
   compact?: boolean;
 }
 
 interface ErrorBoundaryState {
   hasError: boolean;
 }
-
 
 function ErrorFallback({ onReload, compact }: { onReload: () => void; compact: boolean }) {
   return (
@@ -35,7 +34,7 @@ function ErrorFallback({ onReload, compact }: { onReload: () => void; compact: b
         >
           {STR.errorBoundary.reload}
         </button>
-        
+
         <a href={ROUTES.home} className={cn(buttonVariants({ variant: 'ghost' }))}>
           {STR.common.backHome}
         </a>
@@ -43,7 +42,6 @@ function ErrorFallback({ onReload, compact }: { onReload: () => void; compact: b
     </div>
   );
 }
-
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   state: ErrorBoundaryState = { hasError: false };
@@ -53,14 +51,12 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    
     if (import.meta.env.DEV) {
       console.error('[ErrorBoundary]', error, info.componentStack);
     }
   }
 
   private handleReload = (): void => {
-    
     window.location.reload();
   };
 

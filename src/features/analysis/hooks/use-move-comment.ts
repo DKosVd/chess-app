@@ -2,7 +2,6 @@ import { useCallback, useMemo, useState } from 'react';
 import type { MoveListCommentEditor } from '@/features/board/components/move-list';
 import type { MoveTree } from '@/lib/move-tree';
 
-
 export function useMoveComment({
   tree,
   onSave,

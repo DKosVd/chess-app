@@ -9,7 +9,6 @@ import { STR } from '@/ui/strings';
 
 const TITLE = 'Сицилианская защита';
 
-
 async function createStudy() {
   const user = userEvent.setup();
   const view = await renderApp(ROUTES.studyNew);
@@ -46,37 +45,29 @@ describe('Студии: создание, просмотр и доступ', () 
   });
 
   it('ход на доске печатается в PGN и уходит в студию', async () => {
-    
     const user = userEvent.setup();
     await renderApp(ROUTES.studyNew);
     const pgnField = (await screen.findByLabelText(STR.studies.form.pgn)) as HTMLTextAreaElement;
     expect(pgnField.value).toBe('');
 
-    
     playMove('e2', 'e4');
 
-    
     await waitFor(() => expect(pgnField.value).toContain('e4'));
 
-    
     await user.type(screen.getByLabelText(STR.studies.form.title), 'Партия с доски');
     await user.click(screen.getByRole('button', { name: STR.studies.form.submitCreate }));
 
-    
     await waitFor(() => expect(window.location.pathname).toMatch(/^\/studies\/[A-Za-z0-9]{8}$/));
     expect(await screen.findByRole('heading', { name: 'Партия с доски' })).toBeInTheDocument();
     expect(screen.getAllByText('e4').length).toBeGreaterThan(0);
   });
 
   it('правка PGN пересобирает доску', async () => {
-    
     await renderApp(ROUTES.studyNew);
     const pgnField = (await screen.findByLabelText(STR.studies.form.pgn)) as HTMLTextAreaElement;
 
-    
     fireEvent.change(pgnField, { target: { value: '1. d4 d5' } });
 
-    
     expect(await screen.findByText('d4')).toBeInTheDocument();
     expect(screen.getByText('d5')).toBeInTheDocument();
   });

@@ -14,11 +14,9 @@ import { server } from '@/test/setup-tests';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 function stubPlan(plan: DailyPlan) {
   server.use(http.get('/api/v1/plans/daily', () => HttpResponse.json(plan)));
 }
-
 
 function closedPlan(): DailyPlan {
   const plan = getDailyPlan(PERSONAS.lite.userId);
@@ -38,39 +36,33 @@ function closedPlan(): DailyPlan {
 
 describe('Главная: три части экрана', () => {
   it('страница названа для скринридера и состоит из трёх колонок', async () => {
-    
     await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByRole('group', { name: STR.home.planPathAria });
 
-    
     expect(screen.getByRole('heading', { level: 1, name: STR.nav.home })).toBeInTheDocument();
     const day = document.querySelector('[data-home-day]');
     const today = document.querySelector('[data-home-today]');
     expect(day).not.toBeNull();
     expect(today).not.toBeNull();
     expect(day!.compareDocumentPosition(today!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    
+
     expect(document.querySelector('[data-home-aside]')).toBeNull();
   });
 
   it('дорожка ведёт в задачи дня и подписывает старт', async () => {
-    
     const block = getDailyPlan(PERSONAS.lite.userId).blocks?.[0];
     const first = block?.positions?.find(
       (position) => !(block.completedPositionIds ?? []).includes(position.id),
     );
     expect(first).toBeDefined();
 
-    
     await renderApp(ROUTES.home, { as: 'lite' });
     const map = await screen.findByRole('group', { name: STR.home.planPathAria });
 
-    
     const nodes = Array.from(map.querySelectorAll('a[data-plan-node]'));
     expect(nodes.length).toBeGreaterThan(1);
     expect(nodes.map((node) => node.getAttribute('href'))).toContain(planTaskHref(first!.id));
 
-    
     const topics = (getDailyPlan(PERSONAS.lite.userId).blocks ?? []).filter(
       (item) => (item.positions ?? []).length > 0,
     );
@@ -81,12 +73,9 @@ describe('Главная: три части экрана', () => {
   });
 
   it('плитки маршрута — объёмные блоки макета: грань и затухание под ней', async () => {
-    
     await renderApp(ROUTES.home, { as: 'lite' });
     const map = await screen.findByRole('group', { name: STR.home.planPathAria });
 
-    
-    
     const nodes = Array.from(map.querySelectorAll('a[data-plan-node]'));
     for (const node of nodes) {
       expect(node.querySelector('svg[data-slab-face]')).not.toBeNull();
@@ -95,19 +84,14 @@ describe('Главная: три части экрана', () => {
   });
 
   it('в закрытом дне узлы помечены пройденными', async () => {
-    
     stubPlan(closedPlan());
 
-    
     await renderApp(ROUTES.home, { as: 'lite' });
 
-    
     expect(
       await screen.findAllByRole('link', { name: new RegExp(STR.home.planPathDone) }),
     ).not.toHaveLength(0);
 
-    
-    
     const map = screen.getByRole('group', { name: STR.home.planPathAria });
     const line = map.querySelector<SVGElement>('[data-plan-progress-line]');
     const tile = map.querySelector<HTMLElement>('a[data-plan-node]');
@@ -117,11 +101,9 @@ describe('Главная: три части экрана', () => {
   });
 
   it('герой маршрута — с пилюлей «Задача дня» под каждым конём', async () => {
-    
     await renderApp(ROUTES.home, { as: 'lite' });
     const map = await screen.findByRole('group', { name: STR.home.planPathAria });
 
-    
     const knights = Array.from(map.querySelectorAll<HTMLElement>('[data-plan-knight]'));
     expect(knights.length).toBeGreaterThan(1);
     for (const knight of knights) {
@@ -130,13 +112,10 @@ describe('Главная: три части экрана', () => {
   });
 
   it('серия и задания дня — в правой колонке', async () => {
-    
     const gamification = getGamification(PERSONAS.lite.userId);
 
-    
     await renderApp(ROUTES.home, { as: 'lite' });
 
-    
     const today = document.querySelector<HTMLElement>('[data-home-today]')!;
     await within(today).findByText(STR.gamification.day.title);
     expect(within(today).getByRole('link', { name: STR.home.streakDetails })).toHaveAttribute(
@@ -147,10 +126,8 @@ describe('Главная: три части экрана', () => {
     expect(hero).not.toBeNull();
     expect(within(hero as HTMLElement).getAllByRole('listitem')).toHaveLength(7);
 
-    
     expect(document.querySelector('[data-level-card]')).toBeNull();
 
-    
     expect(within(today).getByText(STR.gamification.day.subtitle)).toBeInTheDocument();
     const quests = today.querySelector<HTMLElement>('[data-day-quests]')!;
     const rows = quests.querySelectorAll(
@@ -165,11 +142,9 @@ describe('Главная: три части экрана', () => {
   });
 
   it('тариф, тренировка и каталог — карточками в правой колонке', async () => {
-    
     await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText(STR.gamification.day.title);
 
-    
     const today = document.querySelector<HTMLElement>('[data-home-today]')!;
     expect(within(today).getByText(STR.home.proBannerTitle)).toBeInTheDocument();
     expect(within(today).getByRole('link', { name: STR.home.proBannerCta })).toHaveAttribute(
@@ -177,7 +152,6 @@ describe('Главная: три части экрана', () => {
       ROUTES.billing,
     );
 
-    
     const quick = today.querySelector<HTMLElement>('[data-home-quick]')!;
     const training = within(quick).getByRole('link', { name: new RegExp(STR.nav.trainingRoom) });
     expect(training).toHaveAttribute('href', ROUTES.trainDrills);
@@ -186,22 +160,18 @@ describe('Главная: три части экрана', () => {
       'href',
       ROUTES.catalog,
     );
-    
-    
+
     expect(screen.queryByText(STR.catalog.hubCoursesHint)).toBeNull();
   });
 
   it('уровень раскрывается по наведению на `lvl` в верхней полосе', async () => {
-    
     const gamification = getGamification(PERSONAS.lite.userId);
     const user = userEvent.setup();
 
-    
     await renderApp(ROUTES.home, { as: 'lite' });
     const trigger = await screen.findByRole('button', { name: /Уровень: 10/ });
     await user.hover(trigger);
 
-    
     const levelCard = (await waitFor(() => {
       const node = document.querySelector('[data-level-card]');
       if (!node) throw new Error('карточки уровня нет');
@@ -228,41 +198,33 @@ describe('Главная: три части экрана', () => {
   });
 
   it('липнет блок заданий и переходов, а серия и баннер едут с содержимым', async () => {
-    
     await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText(STR.gamification.day.title);
 
-    
     const sticky = document.querySelector<HTMLElement>('[data-home-sticky]');
     expect(sticky).not.toBeNull();
     expect(sticky).toHaveClass('lg:sticky', 'lg:top-5');
     expect(sticky!.querySelector('[data-day-quests]')).not.toBeNull();
     expect(sticky!.querySelector('[data-home-quick]')).not.toBeNull();
 
-    
     expect(sticky!.querySelector('[data-streak-hero]')).toBeNull();
     expect(sticky!.querySelector('[data-pro-banner]')).toBeNull();
   });
 
   it('PRO не видит баннер о PRO', async () => {
-    
     await renderApp(ROUTES.home, { as: 'pro' });
 
-    
     await screen.findByText(STR.gamification.day.title);
     expect(screen.queryByText(STR.home.proBannerTitle)).toBeNull();
   });
 
   it('FREE после триала видит мягкую плашку и не запрашивает план', async () => {
-    
     vi.stubEnv('VITE_MOCK_TRIAL', '0');
     const requests = watchRequests(['/plans/daily']);
 
     try {
-      
       await renderApp(ROUTES.home, { as: 'free' });
 
-      
       expect(await screen.findByText(STR.gamification.plan.gate.title)).toBeInTheDocument();
       expect(requests.seen).toEqual([]);
     } finally {
@@ -272,14 +234,11 @@ describe('Главная: три части экрана', () => {
   });
 
   it('пустые списки карточек — «позиций нет», а не падение', async () => {
-    
     const plan = getDailyPlan(PERSONAS.lite.userId);
     stubPlan({ ...plan, blocks: [{ ...plan.blocks![0]!, positions: [], positionIds: [] }] });
 
-    
     await renderApp(ROUTES.home, { as: 'lite' });
 
-    
     expect(await screen.findByText(STR.home.planEmpty)).toBeInTheDocument();
   });
 });

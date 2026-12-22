@@ -9,58 +9,46 @@ import { countLabels, type LabelCounts } from './label-counts';
 import type { ReviewGame, ReviewPly } from './review-game';
 import { isSacrifice } from './tactics';
 
-
-
-
 export interface ReviewMoveResult {
-  
   label: MoveLabel | null;
-  
+
   lossCp: number;
-  
+
   hint: string;
 }
-
 
 export interface ReviewAccuracy {
   white: number | null;
   black: number | null;
 }
 
-
 export interface ReviewAnalysis {
-  
   evaluations: (EngineEval | null)[];
-  
+
   moves: ReviewMoveResult[];
   accuracy: ReviewAccuracy;
-  
+
   counts: LabelCounts;
 }
-
 
 export interface ReviewProgress {
   done: number;
   total: number;
 }
 
-
 export type ReviewAnalyzer = (fen: string) => Promise<EngineEval | null>;
-
 
 export function reviewPositions(game: ReviewGame): string[] {
   return [game.plies[0].before, ...game.plies.map((ply) => ply.after)];
 }
 
- function classifyPly(
+function classifyPly(
   ply: ReviewPly,
   number: number,
   fenBefore: string,
   before: EngineEval,
   after: EngineEval,
 ): ReviewMoveResult {
-  
-  
   const chess = new Chess(fenBefore);
   const move = new Chess(fenBefore).move(ply.san);
   const bestUci = before.pv[0] ?? null;
@@ -82,7 +70,7 @@ export function reviewPositions(game: ReviewGame): string[] {
       fenBefore,
       fenAfter: ply.after,
       move,
-      
+
       ply: number,
       label: verdict.label,
       isSacrifice: sacrifice,
@@ -90,7 +78,6 @@ export function reviewPositions(game: ReviewGame): string[] {
     }),
   };
 }
-
 
 function accuracyOf(moves: readonly ReviewMoveResult[]): ReviewAccuracy {
   const white: MoveLabel[] = [];
@@ -102,12 +89,11 @@ function accuracyOf(moves: readonly ReviewMoveResult[]): ReviewAccuracy {
   return { white: calcAccuracy(white), black: calcAccuracy(black) };
 }
 
-
 export async function analyzeReviewGame(
   game: ReviewGame,
   analyze: ReviewAnalyzer,
   onProgress?: (progress: ReviewProgress) => void,
-  
+
   signal?: AbortSignal,
 ): Promise<ReviewAnalysis> {
   const positions = reviewPositions(game);
@@ -122,8 +108,7 @@ export async function analyzeReviewGame(
   const moves = game.plies.map((ply, index) => {
     const before = evaluations[index];
     const after = evaluations[index + 1];
-    
-    
+
     if (!before?.complete || !after?.complete) return { label: null, lossCp: 0, hint: '' };
     return classifyPly(ply, index + 1, positions[index], before, after);
   });

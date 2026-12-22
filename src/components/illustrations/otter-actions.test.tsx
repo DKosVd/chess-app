@@ -2,7 +2,6 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { OtterActions } from './otter-actions';
 
-
 describe('Действия выдры', () => {
   it('по умолчанию показывает базу и сохраняет анимацию дыхания', () => {
     render(<OtterActions />);

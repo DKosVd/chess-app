@@ -5,9 +5,7 @@ import { useProfileStore } from '@/features/profile/hooks/profile-store';
 import { queryClient } from '@/lib/query-client';
 import type { LoginInput, RegisterInput } from '@/api/auth';
 
-
 type AuthStatus = 'loading' | 'guest' | 'authed';
-
 
 export type AuthChallengeResult =
   | { mfaRequired: true; challengeId: string }
@@ -22,7 +20,6 @@ interface AuthStoreState {
   logout: () => Promise<void>;
 }
 
-
 async function establishSession(): Promise<User> {
   const mePromise = authApi.me();
   const profilePromise = useProfileStore.getState().loadProfile();
@@ -34,8 +31,7 @@ async function establishSession(): Promise<User> {
 function dropSession(): void {
   useProfileStore.getState().clear();
   useAuthStore.setState({ user: null, status: 'guest' });
-  
-  
+
   queryClient.clear();
 }
 
@@ -66,8 +62,7 @@ export const useAuthStore = create<AuthStoreState>()(
 
       register: async (input) => {
         const response = await authApi.register(input);
-        
-        
+
         if (response.mfaRequired) {
           if (!response.challengeId) {
             throw new Error('auth response has no email challenge');
@@ -83,24 +78,21 @@ export const useAuthStore = create<AuthStoreState>()(
         try {
           await authApi.logout();
         } catch {
-          
         } finally {
           dropSession();
         }
       },
     }),
-    
+
     { name: 'auth-store', enabled: import.meta.env.DEV },
   ),
 );
-
 
 export async function bootstrapAuth(): Promise<void> {
   try {
     const user = await establishSession();
     useAuthStore.setState({ user, status: 'authed' });
   } catch {
-    
     useAuthStore.setState({ user: null, status: 'guest' });
   }
 }

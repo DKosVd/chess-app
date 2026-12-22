@@ -10,9 +10,6 @@ import {
 } from '@/features/analysis/utils/analysis-settings';
 import type { EngineThreads } from '@/features/analysis/hooks/use-analysis-engine';
 
-
-
-
 function Chip({
   label,
   name,
@@ -21,10 +18,10 @@ function Chip({
   onClick,
 }: {
   label: string;
-  
+
   name?: string;
   active: boolean;
-  
+
   disabled?: boolean;
   onClick: () => void;
 }) {
@@ -37,10 +34,7 @@ function Chip({
       onClick={onClick}
       className={cn(
         'rounded-md border px-2 py-1 font-mono text-[13px] figure transition-colors',
-        
-        
-        
-        
+
         disabled
           ? active
             ? 'border-border-strong bg-surface-3 text-ink-2'
@@ -54,7 +48,6 @@ function Chip({
     </button>
   );
 }
-
 
 function SettingRow({
   label,
@@ -88,13 +81,13 @@ export function EngineSettings({
   onChange,
 }: {
   settings: AnalysisSettings;
-  
+
   threads: EngineThreads;
-  
+
   build: EngineBuild;
-  
+
   engineNet: EngineNet;
-  
+
   onSelectNet: (net: EngineNet) => void;
   onChange: (patch: Partial<AnalysisSettings>) => void;
 }) {
@@ -118,12 +111,10 @@ export function EngineSettings({
         />
       </SettingRow>
 
-      
       {engineNet === 'full' ? (
         <p className="text-[13px] text-ink-2">{STR.analysisEngine.engineFullWarning}</p>
       ) : null}
 
-      
       {engineNet === build.net ? null : (
         <p className="text-[13px] text-ink-2">{STR.analysisEngine.engineSwitched}</p>
       )}
@@ -148,7 +139,7 @@ export function EngineSettings({
           <Chip
             key={count}
             label={String(count)}
-            
+
             name={`${STR.analysisEngine.multiPv}: ${count}`}
             active={settings.multiPv === count}
             onClick={() => onChange({ multiPv: count })}
@@ -205,12 +196,10 @@ export function EngineSettings({
         ))}
       </SettingRow>
 
-      
       {threads.available ? null : (
         <p className="text-[13px] text-ink-2">{STR.analysisEngine.threadsUnavailable}</p>
       )}
 
-      
       <p
         className="figure border-t border-border pt-2 text-[13px] text-ink-3"
         title={STR.analysisEngine.engineHint}

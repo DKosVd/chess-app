@@ -1,7 +1,6 @@
 import type { Tier } from '@/api/auth';
 import { request } from '@/lib/api';
 
-
 export type QuestCode =
   | 'PLAN'
   | 'MASTER'
@@ -13,35 +12,30 @@ export type QuestCode =
   | 'STUDIO'
   | 'ROTATION';
 
-
 export interface QuestItem {
-  
   id?: string;
   code: QuestCode;
-  
+
   weight: number;
   done: number;
   target: number;
-  
+
   href?: string | null;
-  
+
   titleKey: string;
-  
+
   sort?: number;
 }
-
 
 export type DayState = 'none' | 'partial' | 'closed' | 'full';
 
 export type DaySetCode = 'TRIAL' | 'FREE' | 'PAID';
-
 
 export interface DayXpPart {
   code: string;
   label: string;
   xp: number;
 }
-
 
 export interface DayAchievement {
   code: string;
@@ -58,44 +52,41 @@ export interface DayResult {
   achievements: DayAchievement[];
 }
 
-
 export interface GamificationDay {
-  
   id?: string;
   date: string;
   tier: Tier;
   setCode: DaySetCode;
   threshold: number;
   state: DayState;
-  
+
   weightDone: number;
   resultSeen: boolean;
-  
+
   closedAt?: string | null;
   fullAt?: string | null;
   resultSeenAt?: string | null;
   items: QuestItem[];
-  
+
   result?: DayResult | null;
 }
-
 
 export interface GamificationProfile {
   xp: number;
   level: number;
-  
+
   levelXp: number;
-  
+
   levelXpToNext: number | null;
   pebbles: number;
   streak: number;
   streakBest: number;
   trainingDays30: number;
   tier: Tier;
-  
+
   timezone?: string;
   lastTrainingDate?: string | null;
-  
+
   title?: string | null;
 }
 
@@ -107,17 +98,15 @@ export interface Trial {
   finishedOn: string | null;
 }
 
-
 export interface GamificationSnapshot {
   profile: GamificationProfile;
   trial: Trial;
   day: GamificationDay;
 }
 
-
 export interface Achievement {
   code: string;
-  
+
   category: string | null;
   done: number;
   target: number;
@@ -125,37 +114,36 @@ export interface Achievement {
   unlockedAt: string | null;
   xp: number;
   pebbles: number;
-  
+
   titleKey: string | null;
-  
+
   title?: string | null;
   description?: string | null;
-  
+
   color?: string | null;
 }
 
 export interface AchievementsResponse {
   items: Achievement[];
-  
+
   unlockedCount: number;
   totalCount: number;
 }
 
 export type ShopCategory = 'pieces' | 'boards' | 'backgrounds' | 'frames' | 'courses';
 
-
 export interface ShopItem {
   sku: string;
   category: ShopCategory;
   price: number;
   owned: boolean;
-  
+
   titleKey: string | null;
-  
+
   asset: string | null;
-  
+
   sort?: number;
-  
+
   title?: string | null;
   description?: string | null;
   color?: string | null;
@@ -170,7 +158,6 @@ export interface GamificationReward {
   kind: string;
   amount: number;
 }
-
 
 export interface GamificationEvent {
   type: string;
@@ -187,7 +174,6 @@ export interface GamificationEvent {
   rewards?: GamificationReward[];
 }
 
-
 export interface PurchaseResponse {
   purchaseId: string | null;
   pebbles: number;
@@ -196,7 +182,6 @@ export interface PurchaseResponse {
   purchasedAt: string | null;
   gamification?: GamificationSnapshot | null;
 }
-
 
 interface RawQuestItem {
   id?: string;
@@ -222,7 +207,7 @@ interface RawGamificationDay {
   fullAt?: string | null;
   resultSeenAt?: string | null;
   items: RawQuestItem[];
-  
+
   result?: DayResult | null;
 }
 
@@ -238,7 +223,7 @@ interface RawGamificationProfile {
   tier: string;
   timezone?: string;
   lastTrainingDate?: string | null;
-  
+
   title?: string | null;
 }
 
@@ -265,7 +250,7 @@ interface RawAchievement {
   xpReward: number;
   pebbleReward: number;
   titleKey?: string;
-  
+
   title?: string | null;
   description?: string | null;
   color?: string | null;
@@ -279,7 +264,7 @@ interface RawShopItem {
   asset?: string | null;
   titleKey?: string;
   sort?: number;
-  
+
   title?: string | null;
   description?: string | null;
   color?: string | null;
@@ -291,7 +276,7 @@ interface RawPurchase {
   item: { sku: string; owned: boolean };
   events?: GamificationEvent[];
   purchasedAt?: string;
-  
+
   gamification?: RawSnapshot | null;
 }
 
@@ -387,7 +372,6 @@ function purchaseOf(raw: RawPurchase): PurchaseResponse {
     gamification: raw.gamification ? snapshotOf(raw.gamification) : null,
   };
 }
-
 
 function idempotencyKey(): string {
   if (typeof globalThis.crypto?.randomUUID === 'function') return globalThis.crypto.randomUUID();

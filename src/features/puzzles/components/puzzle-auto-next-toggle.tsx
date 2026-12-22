@@ -2,17 +2,13 @@ import { Switch } from '@/components/ui/switch';
 import { STR } from '@/ui/strings';
 import { usePuzzleAutoNextToggle } from '@/features/puzzles/hooks/puzzle-auto-next-store';
 
-
 function AutoNextLabel() {
   return <span className="text-[15px] font-medium text-ink-2">{STR.puzzles.autoNextLabel}</span>;
 }
 
-
 function AutoNextSwitch() {
   const { autoNext, setAutoNext } = usePuzzleAutoNextToggle();
 
-  
-  
   return (
     <Switch
       checked={autoNext}
@@ -21,7 +17,6 @@ function AutoNextSwitch() {
     />
   );
 }
-
 
 export function PuzzleAutoNextToggle() {
   return (

@@ -4,7 +4,6 @@ import { Card } from '@/components/ui/card';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 export function StudyLoadError({ onRetry }: { onRetry: () => void }) {
   return (
     <Card className="flex max-w-xl flex-col items-start gap-3 p-5">
@@ -17,7 +16,6 @@ export function StudyLoadError({ onRetry }: { onRetry: () => void }) {
     </Card>
   );
 }
-
 
 export function StudyNotFound() {
   return (

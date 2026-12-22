@@ -1,16 +1,12 @@
 import type { PuzzleTagRating } from '@/api/profile';
 import { openingLabel, themeLabel } from '@/features/puzzles/constants';
 
-
-
-
 export interface CategoryRating {
   rating: number;
-  
+
   deviation: number;
   games: number;
 }
-
 
 export function categoryRatingOf(
   tags: readonly PuzzleTagRating[] | undefined,
@@ -25,19 +21,15 @@ export function categoryRatingOf(
   return { rating: found.rating, deviation: found.deviation, games: found.games };
 }
 
-
 export function categoryNameOf(kind: string | null | undefined, tag: string): string {
   return kind === 'opening' ? openingLabel(tag) : themeLabel(tag);
 }
 
-
 export interface PuzzleRatingsView {
-  
   overall: number | null;
-  
+
   category: { name: string; rating: CategoryRating | null } | null;
 }
-
 
 export function puzzleRatingsView(
   tags: readonly PuzzleTagRating[] | undefined,
@@ -53,15 +45,12 @@ export function puzzleRatingsView(
   };
 }
 
-
 export interface RatingChange {
-  
   before: number;
   after: number;
-  
+
   delta: number;
 }
-
 
 export function ratingChangeOf(
   after: number | null | undefined,
@@ -70,6 +59,5 @@ export function ratingChangeOf(
   if (after == null || delta == null || delta === 0) return null;
   return { before: after - delta, after, delta };
 }
-
 
 export { ratingDeltaSign, type RatingDeltaSign } from '@/lib/rating-delta';

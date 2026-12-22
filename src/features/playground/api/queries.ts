@@ -1,12 +1,10 @@
 import { queryOptions } from '@tanstack/react-query';
 import { botsApi } from '@/api/bots';
 
-
 export const botKeys = {
   all: () => ['catalog', 'bots'] as const,
   one: (id: string) => ['catalog', 'bots', id] as const,
 };
-
 
 export function botsQueryOptions() {
   return queryOptions({
@@ -16,7 +14,6 @@ export function botsQueryOptions() {
     staleTime: 10 * 60 * 1000,
   });
 }
-
 
 export function botQueryOptions(id: string) {
   return queryOptions({

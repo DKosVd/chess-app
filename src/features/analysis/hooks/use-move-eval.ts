@@ -5,7 +5,6 @@ import { parsePgnEval, type PgnEvaluation } from '@/lib/pgn-eval';
 import type { MoveTree, NodeEvaluationData } from '@/lib/move-tree';
 import { STR } from '@/ui/strings';
 
-
 export function useMoveEval({
   tree,
   onSave,
@@ -22,7 +21,7 @@ export function useMoveEval({
     (nodeId: string) => {
       const node = tree.nodes.get(nodeId);
       setEditingId(nodeId);
-      
+
       setText(node?.evalCp === undefined ? '' : formatEvaluation(node.evalCp));
       setGlyph(node?.evaluation ?? null);
       setError(null);
@@ -67,7 +66,6 @@ export function useMoveEval({
     [editingId, error, glyph, onCancel, onStart, onSubmit, text],
   );
 }
-
 
 function parseScore(raw: string): number | undefined {
   if (raw === '+#' || raw === '#') return MATE_SCORE_CP;

@@ -7,15 +7,13 @@ import {
 import { LEGAL } from '@/ui/legal';
 
 type CookieConsentState = {
-  
   record: CookieConsentRecord | null;
-  
+
   open: boolean;
   decide: (choice: CookieChoice) => void;
   requestChange: () => void;
   close: () => void;
 };
-
 
 function initialRecord(): CookieConsentRecord | null {
   if (typeof localStorage === 'undefined') return null;
@@ -37,9 +35,7 @@ export const useCookieConsentStore = create<CookieConsentState>((set) => ({
     };
     try {
       localStorage.setItem(COOKIE_CONSENT_STORAGE_KEY, JSON.stringify(record));
-    } catch {
-      
-    }
+    } catch {}
     set({ record, open: false });
   },
   requestChange: () => set({ open: true }),

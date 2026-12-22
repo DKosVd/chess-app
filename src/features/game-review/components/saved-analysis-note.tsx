@@ -3,7 +3,6 @@ import { ReviewReport } from '@/features/game-review/components/review-report';
 import type { SavedAnalysis } from '@/features/game-review/hooks/use-saved-analysis';
 import { STR } from '@/ui/strings';
 
-
 export function SavedAnalysisNote({ saved }: { saved: SavedAnalysis }) {
   if (saved.status === 'failed') {
     return (

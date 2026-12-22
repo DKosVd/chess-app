@@ -8,7 +8,6 @@ import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
 import { useStudyBoard } from '@/features/studies/hooks/use-study-board';
 
-
 export function StudyBoard({
   pgn,
   onChangePgn,
@@ -16,7 +15,7 @@ export function StudyBoard({
 }: {
   pgn: string;
   onChangePgn: (pgn: string) => void;
-  
+
   header: ReactNode;
 }) {
   const board = useStudyBoard({ pgn, onChangePgn });

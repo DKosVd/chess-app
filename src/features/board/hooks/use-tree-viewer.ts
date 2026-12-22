@@ -9,37 +9,33 @@ import { solutionTokens } from '@/features/board/utils/solution-tokens';
 import { useHistoryKeyboard } from '@/features/board/hooks/use-history-keyboard';
 import type { MoveListToken } from '@/lib/move-tree';
 
-
-
-
 export interface TreeViewerState {
   fen: string;
-  
+
   tokens: MoveListToken[];
-  
+
   currentNodeId: string | null;
-  
+
   ply: number;
-  
+
   lastMove: LastMove | null;
   canGoBack: boolean;
-  
+
   canNext: boolean;
   goBack: () => void;
-  
+
   goToNode: (nodeId: string) => void;
-  
+
   reset: () => void;
-  
+
   toNext: () => void;
-  
+
   toEnd: () => void;
-  
+
   arrows: BoardArrow[];
-  
+
   squareStyles: Record<string, CSSProperties>;
 }
-
 
 function fenAfterPath(startFen: string, path: SolutionNode[]): string {
   let fen = startFen;
@@ -51,12 +47,10 @@ function fenAfterPath(startFen: string, path: SolutionNode[]): string {
   return fen;
 }
 
-
 interface TreeIndex {
   nodes: Map<string, SolutionNode>;
   parents: Map<string, string>;
 }
-
 
 function indexTree(tree: SolutionTree): TreeIndex {
   const nodes = new Map<string, SolutionNode>();
@@ -73,35 +67,30 @@ function indexTree(tree: SolutionTree): TreeIndex {
   return { nodes, parents };
 }
 
-
 const MAX_LINE_PLIES = 600;
-
 
 export function useTreeViewer(
   tree: SolutionTree,
   startFen: string,
-  
+
   active = true,
 ): TreeViewerState {
   const [path, setPath] = useState<SolutionNode[]>([]);
 
   const currentNode = path.length > 0 ? path[path.length - 1] : null;
-  
+
   const options = currentNode?.children?.length
     ? currentNode.children
     : path.length === 0
       ? tree.rootChildren
       : [];
 
-  
   const mainNext = options[0];
 
   const fen = useMemo(() => fenAfterPath(startFen, path), [startFen, path]);
-  
-  
+
   const lastMove = useMemo(() => lastMoveOfUci(currentNode?.uciMove), [currentNode]);
-  
-  
+
   const tokens = useMemo(() => solutionTokens(tree, startFen), [tree, startFen]);
   const index = useMemo(() => indexTree(tree), [tree]);
 
@@ -109,7 +98,6 @@ export function useTreeViewer(
     setPath((prev) => prev.slice(0, -1));
   }, []);
 
-  
   const goToNode = useCallback(
     (nodeId: string) => {
       setPath((prev) => {
@@ -135,7 +123,6 @@ export function useTreeViewer(
     if (mainNext) setPath((prev) => [...prev, mainNext]);
   }, [mainNext]);
 
-  
   const toEnd = useCallback(() => {
     setPath((prev) => {
       const next = [...prev];
@@ -148,12 +135,8 @@ export function useTreeViewer(
     });
   }, [mainNext]);
 
-  
-  
-  
   useHistoryKeyboard({ toStart: reset, toPrev: goBack, toNext, toEnd }, active);
 
-  
   const markup = currentNode?.markup;
   const arrows = useMemo(() => markupArrows(markup), [markup]);
   const squareStyles = useMemo(() => markupSquareStyles(markup), [markup]);
@@ -163,7 +146,7 @@ export function useTreeViewer(
     tokens,
     currentNodeId: currentNode?.id ?? null,
     lastMove,
-    
+
     ply: path.length,
     canGoBack: path.length > 0,
     canNext: mainNext !== undefined,

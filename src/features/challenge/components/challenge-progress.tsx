@@ -7,14 +7,12 @@ import {
   type ChallengeProgressState,
 } from '@/features/challenge/constants';
 
-
 const ITEM_CLASS: Record<ChallengeProgressState, string> = {
   correct: 'size-5 rounded-full border border-transparent bg-good text-on-good',
   wrong: 'size-5 rounded-full border border-transparent bg-miss text-on-miss',
   current: 'size-5 rounded-full border border-accent bg-accent-soft text-accent-text',
   pending: 'size-1.5 rounded-full border border-transparent bg-border-strong',
 };
-
 
 export function ChallengeProgress({ items }: { items: readonly ChallengeProgressItem[] }) {
   return (

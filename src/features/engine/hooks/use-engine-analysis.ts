@@ -9,7 +9,6 @@ import { VERDICT_POLICY } from '@/features/engine/utils/policy';
 
 export type EngineAnalysisStatus = 'idle' | 'loading' | 'ready' | 'unsupported' | 'error';
 
-
 export function useEngineAnalysis(fen: string | null) {
   const [status, setStatus] = useState<EngineAnalysisStatus>('idle');
   const [evaluation, setEvaluation] = useState<EngineEval | null>(null);
@@ -32,8 +31,7 @@ export function useEngineAnalysis(fen: string | null) {
 
     const handle = analyzePosition({
       fen,
-      
-      
+
       limit: VERDICT_POLICY.limit,
       multiPv: VERDICT_POLICY.multiPv,
       threads: VERDICT_POLICY.threads,

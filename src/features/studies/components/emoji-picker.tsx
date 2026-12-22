@@ -2,7 +2,6 @@ import { STUDY_EMOJIS } from '@/features/studies/constants';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 export function EmojiPicker({
   value,
   onChange,

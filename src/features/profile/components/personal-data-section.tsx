@@ -32,7 +32,6 @@ function SaveStatus({ state }: { state: ProfileSaveState }) {
   );
 }
 
-
 export function PersonalDataSection() {
   const form = usePersonalDataForm();
 

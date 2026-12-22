@@ -10,10 +10,8 @@ import { createMoveTree, ROOT_NODE_ID, type MoveTree } from '@/lib/move-tree';
 import { parsePgn, treeFromPgnNodes, treeToPgn } from '@/lib/pgn';
 
 export type StudyBoardState = AnalysisTreeState & {
-  
   input: BoardInput;
 };
-
 
 function treeOf(pgn: string): MoveTree {
   if (pgn.trim()) {
@@ -24,7 +22,6 @@ function treeOf(pgn: string): MoveTree {
   }
   return createMoveTree(STUDY_START_FEN);
 }
-
 
 export function useStudyBoard({
   pgn,
@@ -38,9 +35,9 @@ export function useStudyBoard({
 
   const line = useAnalysisTree(initialRef.current);
   const { playUci, loadTree } = line;
-  
+
   const emittedRef = useRef(pgn);
-  
+
   const pendingRef = useRef(false);
 
   useEffect(() => {

@@ -14,7 +14,6 @@ import {
   planProgressSegments,
 } from '@/features/plan/utils/plan-path';
 
-
 const card = (id: string): Position => ({ id }) as Position;
 
 function block(over: Partial<DailyPlanBlock> = {}): DailyPlanBlock {
@@ -30,7 +29,6 @@ function block(over: Partial<DailyPlanBlock> = {}): DailyPlanBlock {
     ...over,
   };
 }
-
 
 const ten = (themeId = 't1', topic = 'Тактика'): DailyPlanBlock =>
   block({
@@ -95,8 +93,6 @@ describe('Сетка маршрута', () => {
     const lastOfRow = planPathSlot(3);
     const firstOfNext = planPathSlot(4);
 
-    
-    
     expect(firstOfNext.y - lastOfRow.y).toBeGreaterThanOrEqual(PLAN_PATH_SLOPE * 2);
   });
 });
@@ -126,13 +122,10 @@ describe('Категории на карте', () => {
   });
 
   it('участки идут змейкой: нечётный — справа налево', () => {
-    
     const layout = planPathLayout([ten('t1', 'Тактика'), ten('t2', 'Эндшпиль')]);
     const first = layout.sections[0]?.nodes ?? [];
     const second = layout.sections[1]?.nodes ?? [];
 
-    
-    
     expect(first[0]?.x).toBe(PLAN_PATH_SLOT_X[0]);
     expect(first[1]?.x).toBe(PLAN_PATH_SLOT_X[1]);
     expect(second[0]?.x).toBe(PLAN_PATH_SLOT_X[PLAN_PATH_SLOT_X.length - 1]);
@@ -145,8 +138,6 @@ describe('Категории на карте', () => {
     const flag = layout.sections[0]?.flag;
     const nextSign = layout.sections[1]?.signY ?? 0;
 
-    
-    
     expect(nextSign - (flag?.y ?? 0)).toBeGreaterThanOrEqual(
       PLAN_PATH_NODE_HALF + PLAN_PATH_SECTION_GAP,
     );

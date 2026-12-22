@@ -1,6 +1,5 @@
 import type { JSX } from 'react';
 
-
 export function WhiteBishop(): JSX.Element {
   return (
     <>

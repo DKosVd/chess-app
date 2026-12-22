@@ -2,7 +2,6 @@ import { ArrowUp } from '@phosphor-icons/react';
 import { useScrollToTop } from '@/features/shell/hooks/use-scroll-to-top';
 import { STR } from '@/ui/strings';
 
-
 export function ScrollToTopButton() {
   const { visible, scrollToTop } = useScrollToTop();
 

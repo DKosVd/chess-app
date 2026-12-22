@@ -16,13 +16,11 @@ import {
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 function statusVariant(status: EventSummary['status']) {
   if (status === 'ACTIVE') return 'accent' as const;
   if (status === 'UPCOMING') return 'info' as const;
   return 'quiet' as const;
 }
-
 
 export function EventCard({ event, compact = false }: { event: EventSummary; compact?: boolean }) {
   const percent = eventPercent(event.progressPercent);

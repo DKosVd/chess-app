@@ -9,7 +9,6 @@ import type { CatalogTabId } from '@/features/catalog/constants';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 const HUB_ROWS: {
   id: CatalogTabId;
   label: string;
@@ -44,7 +43,6 @@ export function CatalogHub({
   active,
   onSelect,
 }: {
-  
   active?: CatalogTabId | null;
   onSelect: (tab: CatalogTabId) => void;
 }) {
@@ -60,8 +58,7 @@ export function CatalogHub({
               aria-current={current ? 'true' : undefined}
               className={cn(
                 'flex min-h-[70px] w-full items-center gap-3 rounded-xl bg-surface p-2.5 text-left transition-colors hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none',
-                
-                
+
                 current && 'ring-1 ring-accent-edge',
               )}
             >

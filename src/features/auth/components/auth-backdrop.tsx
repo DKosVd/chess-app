@@ -1,6 +1,5 @@
 import { STR } from '@/ui/strings';
 
-
 export function AuthBackdrop() {
   return (
     <div

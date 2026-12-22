@@ -9,7 +9,6 @@ import { DrillCard } from './drill-card';
 import { drillAttemptBody, useDrillAttempt } from '@/features/drills/hooks/use-drill-attempt';
 import type { DrillAnswer } from '@/features/drills/hooks/use-drill-solver';
 
-
 export function DrillSingle({
   item,
   onNext,
@@ -18,14 +17,14 @@ export function DrillSingle({
 }: {
   item: DrillItem;
   onNext: () => void;
-  
+
   header?: ReactNode;
-  
+
   exit: TaskExit;
 }) {
   const attempt = useDrillAttempt(item.kind);
   const [answer, setAnswer] = useState<DrillAnswer | null>(null);
-  
+
   const [skipped, setSkipped] = useState(false);
 
   const send = useCallback(
@@ -46,7 +45,6 @@ export function DrillSingle({
     send(DRILL_SKIP_BODY);
   }, [send]);
 
-  
   const advancedRef = useRef(false);
   useEffect(() => {
     if (!skipped || !attempt.isSuccess || advancedRef.current) return;
@@ -54,12 +52,11 @@ export function DrillSingle({
     onNext();
   }, [attempt.isSuccess, onNext, skipped]);
 
-  
   const sendAnswerAgain = () => {
     if (answer) send(drillAttemptBody(answer));
   };
   const answered = answer !== null;
-  
+
   const skipSettled = skipped && attempt.isSuccess;
 
   return (
@@ -68,9 +65,8 @@ export function DrillSingle({
       onAnswer={handleAnswer}
       header={header}
       exit={exit}
-      
+
       result={
-        
         !skipSettled && (attempt.isError || answered) ? (
           <>
             {attempt.isError ? (
@@ -100,7 +96,7 @@ export function DrillSingle({
           </>
         ) : null
       }
-      
+
       actions={
         answered ? null : (
           <TaskActions onSkip={handleSkip} skipLoading={skipped && attempt.isPending} />

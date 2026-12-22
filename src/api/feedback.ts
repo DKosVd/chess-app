@@ -7,9 +7,9 @@ export interface FeedbackInput {
   type: FeedbackType;
   message: string;
   contact?: string | null;
-  
+
   personalDataConsent: boolean;
-  
+
   consentRevision?: string;
 }
 
@@ -18,9 +18,7 @@ export interface FeedbackResponse {
   status: FeedbackStatus;
 }
 
-
 export const feedbackApi = {
-  
   async create(input: FeedbackInput): Promise<FeedbackResponse> {
     return request<FeedbackResponse>('/feedback', { method: 'POST', body: input });
   },

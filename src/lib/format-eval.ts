@@ -1,8 +1,4 @@
-
-
-
 export const MATE_SCORE_CP = 10000;
-
 
 export function formatEvaluation(centipawns: number): string {
   if (Math.abs(centipawns) >= MATE_SCORE_CP) return centipawns > 0 ? '+#' : '-#';

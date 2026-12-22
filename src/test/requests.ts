@@ -1,10 +1,8 @@
 import { server } from '@/test/setup-tests';
 
-
 export function watchRequests(prefixes: readonly string[]): {
-  
   seen: string[];
-  
+
   stop: () => void;
 } {
   const seen: string[] = [];

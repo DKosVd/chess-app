@@ -8,9 +8,6 @@ import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
-
-
 function ReviewDrillHeader() {
   return (
     <Link
@@ -22,12 +19,10 @@ function ReviewDrillHeader() {
   );
 }
 
-
 function ReviewDrillBody({ drillItemId }: { drillItemId: string }) {
   const [, navigate] = useLocation();
   const { data: item, isLoading, isError, refetch } = useDrillItem(drillItemId);
 
-  
   if (isError && !item) {
     return (
       <div className="flex flex-col items-start gap-4">
@@ -48,13 +43,13 @@ function ReviewDrillBody({ drillItemId }: { drillItemId: string }) {
     <DrillSingle
       key={item.id}
       item={item}
-      
+
       onNext={() => navigate(ROUTES.review)}
       exit={{
         label: STR.review.toList,
         onExit: () => navigate(ROUTES.review),
       }}
-      
+
       header={
         <PageHeader
           compact
@@ -65,7 +60,6 @@ function ReviewDrillBody({ drillItemId }: { drillItemId: string }) {
     />
   );
 }
-
 
 export function ReviewDrillPage() {
   const [match, params] = useRoute(ROUTES.reviewDrill);

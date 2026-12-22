@@ -52,7 +52,6 @@ import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 const NAV_ICON: Partial<Record<AppNavId, ComponentType<SVGProps<SVGSVGElement>>>> = {
   home: SidebarHomeIcon,
   events: SidebarEventsIcon,
@@ -69,14 +68,11 @@ const NAV_ICON: Partial<Record<AppNavId, ComponentType<SVGProps<SVGSVGElement>>>
   settings: SidebarSettingsIcon,
 };
 
-
-
-
 function AppSidebarBrand() {
   return (
     <Link
       href={ROUTES.home}
-      
+
       aria-label={STR.appNameShort}
       className="flex min-w-0 items-center rounded-md transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none"
     >
@@ -91,8 +87,6 @@ function AppSidebarBrand() {
   );
 }
 
-
-
 function SidebarSectionLabel({ section }: { section: NavSection }) {
   return (
     <li role="presentation" className="group-data-[state=collapsed]/sidebar:hidden">
@@ -102,7 +96,6 @@ function SidebarSectionLabel({ section }: { section: NavSection }) {
     </li>
   );
 }
-
 
 function SidebarNavIcon({
   id,
@@ -125,26 +118,24 @@ function AppSidebarNavBody({
   const [location] = useLocation();
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
-  
+
   const [chosenGroup, setChosenGroup] = useState<ChosenGroup>(null);
 
-  
   const mainItems = items.filter((item) => item.section === undefined);
   const sectionItems = items.filter((item) => item.section !== undefined);
-  
+
   const sectionName = sectionItems[0]?.section;
 
-  
   const renderItem = (item: NavItem) => {
     const isActive =
       item.href === ROUTES.home ? location === item.href : location.startsWith(item.href);
     const metric = metrics?.[item.id];
     const children = item.children ?? [];
     const hasChildren = children.length > 0;
-    
+
     const open = hasChildren && isGroupOpen(chosenGroup, item.id, location.startsWith(item.href));
     const submenuId = `sidebar-submenu-${item.id}`;
-    
+
     const tooltip = [item.label, metric ? `${metric.title}: ${metric.value}` : null]
       .filter(Boolean)
       .join(' — ');
@@ -162,7 +153,7 @@ function AppSidebarNavBody({
         ) : (
           <>
             <span className="flex min-w-0 flex-1 truncate">{item.label}</span>
-            
+
             {metric ? (
               <span
                 aria-hidden="true"
@@ -197,7 +188,6 @@ function AppSidebarNavBody({
             aria-expanded={open}
             aria-controls={submenuId}
             onClick={() =>
-              
               setChosenGroup((previous) => ({
                 id: nextOpenGroup(previous?.id ?? null, item.id),
               }))
@@ -209,7 +199,7 @@ function AppSidebarNavBody({
           <SidebarMenuButton
             asChild
             isActive={isActive}
-            
+
             tooltip={tooltip}
           >
             <Link href={item.href} aria-current={!hasChildren && isActive ? 'page' : undefined}>
@@ -225,7 +215,6 @@ function AppSidebarNavBody({
   };
 
   return (
-    
     <SidebarMenu>
       {mainItems.map(renderItem)}
       {sectionName && sectionItems.length > 0 ? (
@@ -237,7 +226,6 @@ function AppSidebarNavBody({
     </SidebarMenu>
   );
 }
-
 
 function SidebarNavChildren({ id, items }: { id: string; items: readonly NavChild[] }) {
   const [location] = useLocation();
@@ -270,7 +258,6 @@ function SidebarNavChildren({ id, items }: { id: string; items: readonly NavChil
     </ul>
   );
 }
-
 
 function SidebarAccountSection({ collapsed }: { collapsed: boolean }) {
   const [location] = useLocation();
@@ -317,7 +304,6 @@ function SidebarAccountSection({ collapsed }: { collapsed: boolean }) {
   );
 }
 
-
 function AppSidebarFooterBody() {
   const { status, user } = useAuth();
   const access = useAccess();
@@ -332,13 +318,11 @@ function AppSidebarFooterBody() {
         <SidebarAccountCard name={account.name} email={account.email} tier={access.plan.tier} />
       ) : null}
       <div className={cn('flex gap-2', collapsed ? 'flex-col items-center' : 'items-center')}>
-        
         {isMobile ? <ThemeSwitch vertical={collapsed} /> : null}
       </div>
     </>
   );
 }
-
 
 function SidebarAccountCard({
   name,
@@ -346,7 +330,7 @@ function SidebarAccountCard({
   tier,
 }: {
   name: string;
-  
+
   email: string;
   tier: string | null;
 }) {
@@ -376,7 +360,7 @@ function SidebarAccountCard({
             >
               {name}
             </Link>
-            
+
             {tier ? (
               <Link
                 href={ROUTES.billing}
@@ -390,18 +374,16 @@ function SidebarAccountCard({
           {email ? <span className="truncate text-[14px] text-ink-2">{email}</span> : null}
         </div>
       </div>
-      
+
       <UpgradeCta />
     </div>
   );
 }
 
-
 function SidebarCloseOnNavigate() {
   useCloseMenuOnNavigate();
   return null;
 }
-
 
 export function AppSidebar({
   items,
@@ -410,7 +392,7 @@ export function AppSidebar({
 }: {
   items: readonly NavItem[];
   metrics?: NavMetrics;
-  
+
   section?: ReactNode;
 }) {
   return (
@@ -420,7 +402,6 @@ export function AppSidebar({
     </Sidebar>
   );
 }
-
 
 function AppSidebarBody({
   items,
@@ -445,7 +426,7 @@ function AppSidebarBody({
       <SidebarContent>
         {section ??
           (items.length > 0 ? <AppSidebarNavBody items={items} metrics={metrics} /> : null)}
-        
+
         <SidebarMenu>
           <SidebarAccountSection collapsed={collapsed} />
         </SidebarMenu>

@@ -4,21 +4,17 @@ import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 
-
 describe('Доступ по тирам: путь к подписке', () => {
   it('LITE видит CTA в меню — и ничего продающего на главной', async () => {
-    
     await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByRole('heading', { level: 1, name: STR.nav.home });
 
-    
     const bar = screen.getByRole('complementary');
     const action = within(bar).getByRole('link', { name: STR.access.upgradeCta });
     expect(action).toHaveAttribute('href', ROUTES.billing);
-    
+
     expect(action).toHaveClass('bg-accent', 'rounded-full');
 
-    
     expect(
       within(screen.getByRole('main')).queryByRole('link', { name: STR.access.upgradeCta }),
     ).toBeNull();
@@ -26,20 +22,16 @@ describe('Доступ по тирам: путь к подписке', () => {
   });
 
   it('PRO CTA не видит: улучшать нечего', async () => {
-    
     await renderApp(ROUTES.home, { as: 'pro' });
     await screen.findByRole('heading', { level: 1, name: STR.nav.home });
 
-    
     expect(screen.queryByRole('link', { name: STR.access.upgradeCta })).toBeNull();
   });
 
   it('FREE видит тот же путь, а профиль держит свою дверь к тарифам', async () => {
-    
     await renderApp(ROUTES.profile, { as: 'free' });
     await screen.findByText(STR.profile.title);
 
-    
     const bar = screen.getByRole('complementary');
     expect(within(bar).getByRole('link', { name: STR.access.upgradeCta })).toHaveAttribute(
       'href',

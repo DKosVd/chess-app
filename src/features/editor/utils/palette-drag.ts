@@ -1,16 +1,12 @@
 import { FILES, RANKS, squareAt, type Square } from '@/lib/board-setup';
 
-
-
-
 export interface BoardBox {
   left: number;
   top: number;
-  
+
   width: number;
   height: number;
 }
-
 
 export function squareFromPoint(
   box: BoardBox,

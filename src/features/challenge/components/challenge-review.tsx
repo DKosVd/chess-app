@@ -8,13 +8,9 @@ import {
   type ChallengeVerdict,
 } from '@/features/challenge/hooks/use-challenge-review';
 
-
-
-
 export function ChallengeReviewHeader() {
   return (
     <div className="flex flex-col gap-1">
-      
       <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-ink">
         {STR.challenge.reviewTitle}
       </h2>
@@ -22,7 +18,6 @@ export function ChallengeReviewHeader() {
     </div>
   );
 }
-
 
 const VERDICT_CLASS: Record<ChallengeVerdict, string> = {
   correct: VERDICT_TONE_CLASS.success,
@@ -34,7 +29,6 @@ const VERDICT_LABEL: Record<ChallengeVerdict, string> = {
   wrong: STR.challenge.wrongLabel,
 };
 
-
 function ChallengeReviewBody({ results }: { results: ChallengePuzzleResult[] }) {
   const rows = useChallengeReview(results);
 
@@ -45,7 +39,6 @@ function ChallengeReviewBody({ results }: { results: ChallengePuzzleResult[] }) 
           key={row.key}
           className="flex flex-wrap items-center gap-2 rounded-md bg-surface-2 px-3 py-2 text-sm"
         >
-          
           <span className="flex flex-wrap items-center gap-1 text-xs text-ink-2">
             <span className="figure">
               {STR.challenge.puzzle} {row.number}
@@ -75,7 +68,7 @@ function ChallengeReviewBody({ results }: { results: ChallengePuzzleResult[] }) 
               )}
             </span>
           )}
-          
+
           <AnalyzeButton
             fen={row.target.fen}
             pgn={row.target.pgn}
@@ -87,7 +80,6 @@ function ChallengeReviewBody({ results }: { results: ChallengePuzzleResult[] }) 
     </ul>
   );
 }
-
 
 export function ChallengeReview({ results }: { results: ChallengePuzzleResult[] }) {
   return (

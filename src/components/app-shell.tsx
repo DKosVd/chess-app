@@ -28,8 +28,6 @@ import { useTheme } from '@/features/theme/hooks/use-theme';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
-
 function GuestWindow({ children }: { children: ReactNode }) {
   return (
     <div className="relative z-10 flex w-full max-w-[470px] flex-col gap-4">
@@ -44,50 +42,41 @@ export function AppShell({
   children,
 }: {
   chrome: ChromeKind;
-  
+
   sidebarSection?: ReactNode;
   children: ReactNode;
 }) {
   const { status, user } = useAuth();
   const access = useAccess();
   useTheme();
-  
-  
+
   useAnalyticsConsent();
-  
+
   useDocumentTitle();
-  
+
   useDocumentMeta();
 
-  
   const { open, setOpen } = useSidebarOpen();
   const isAuthed = status === 'authed' && user !== null;
-  
+
   const showMenu = status !== 'guest';
-  
-  
-  
+
   const guestLayout = status === 'guest' && chrome !== 'doc';
-  
-  
+
   const showLegalFooter = chrome === 'default' || chrome === 'doc';
-  
-  
+
   const navItems = useMemo(() => navItemsOf(APP_ROUTES), []);
-  
-  
+
   const showNav = isAuthed && access.status === 'ready';
-  
+
   const immersive = chrome === 'board';
-  
+
   const showShell = showMenu && !immersive;
-  
-  
+
   const navMetrics = useNavMetrics(showShell && showNav && !sidebarSection ? user?.id : undefined);
 
   return (
     <SidebarProvider open={open} onOpenChange={setOpen}>
-      
       <div
         className={cn(
           'relative isolate flex min-h-dvh bg-bg text-ink',
@@ -95,7 +84,7 @@ export function AppShell({
         )}
       >
         {guestLayout ? null : <PageGlow />}
-        
+
         {showShell ? (
           <a
             href="#main"
@@ -113,36 +102,27 @@ export function AppShell({
         ) : null}
 
         <SidebarInset>
-          
           {showShell ? <MobileTopBar /> : null}
           {showShell ? <DesktopTopBar /> : null}
 
-          
           <main
             id="main"
             tabIndex={-1}
             className={cn(
               'relative min-w-0 flex-1',
               guestLayout
-                ? 
-                  'flex min-h-dvh w-full flex-col items-center px-4 pt-16 pb-40 sm:pt-8 lg:items-end lg:justify-center lg:px-0 lg:pt-0 lg:pb-0 lg:pr-[11%]'
+                ? 'flex min-h-dvh w-full flex-col items-center px-4 pt-16 pb-40 sm:pt-8 lg:items-end lg:justify-center lg:px-0 lg:pt-0 lg:pb-0 lg:pr-[11%]'
                 : chrome === 'board' || chrome === 'board-nav'
-                  ? 
-                    
-                    'px-2.5 py-3 sm:px-8 sm:py-4 lg:px-16 2xl:px-24'
-                  : 
-                    'mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-5 sm:py-6 lg:px-6 lg:py-8',
-              
-              
+                  ? 'px-2.5 py-3 sm:px-8 sm:py-4 lg:px-16 2xl:px-24'
+                  : 'mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-5 sm:py-6 lg:px-6 lg:py-8',
+
               status === 'guest' && chrome === 'doc' && 'pt-16 sm:pt-8',
             )}
           >
-            
             {guestLayout ? <AuthBackdrop /> : null}
             {guestLayout ? <GuestWindow>{children}</GuestWindow> : null}
-            
+
             {guestLayout ? (
-              
               <div className="relative z-10 mt-2 flex w-full max-w-[470px] justify-center rounded-xl bg-bg/85 px-4 py-2">
                 <LegalFooter className="justify-center">
                   <CookieSettingsButton />
@@ -150,7 +130,6 @@ export function AppShell({
               </div>
             ) : null}
 
-            
             {guestLayout ? null : <ErrorBoundary compact>{children}</ErrorBoundary>}
             {!guestLayout && showLegalFooter ? (
               <LegalFooter className="mt-10 max-w-3xl border-t border-border pt-4">
@@ -158,22 +137,19 @@ export function AppShell({
               </LegalFooter>
             ) : null}
 
-            
             {guestLayout || (status === 'guest' && chrome === 'doc') ? (
               <div className="absolute top-3 right-3 z-20 sm:top-5 sm:right-5">
                 <ThemeSwitch />
               </div>
             ) : null}
 
-            
             <PaidGateDialog />
-            
+
             <CookieBanner />
             <GamificationToaster />
             <ScrollToTopButton />
           </main>
 
-          
           {showShell ? <MobileTabBar metrics={navMetrics} /> : null}
         </SidebarInset>
       </div>

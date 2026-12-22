@@ -4,7 +4,6 @@ import { playableMediaUrl } from '@/lib/media-url';
 import { coverSourceOf, type CoverFields } from '@/features/catalog/utils/cover-source';
 import { mediaQueryOptions } from '@/features/catalog/api/queries';
 
-
 export function useCover(owner: CoverFields): { url: string; onError: () => void } | null {
   const source = coverSourceOf(owner);
   const query = useQuery({
@@ -21,7 +20,6 @@ export function useCover(owner: CoverFields): { url: string; onError: () => void
 
   if (!url || url === failedUrl) return null;
 
-  
   const onError = () => {
     setFailedUrl(url);
 

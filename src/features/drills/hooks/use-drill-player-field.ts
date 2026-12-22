@@ -3,26 +3,24 @@ import { useQuery } from '@tanstack/react-query';
 import { DRILL_PLAYER_MIN_QUERY, type DrillPlayerSuggestion } from '@/api/drills';
 import { drillPlayersQueryOptions } from '@/features/drills/api/queries';
 
-
-
 export interface PlayerSuggestionList {
   suggestions: DrillPlayerSuggestion[];
-  
+
   isSearching: boolean;
-  
+
   invalid: boolean;
-  
+
   open: boolean;
-  
+
   activeIndex: number;
   onFocus: () => void;
-  
+
   onBlur: () => void;
-  
+
   onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
-  
+
   choose: (name: string) => void;
-  
+
   clear: () => void;
 }
 
@@ -69,8 +67,6 @@ export function useDrillPlayerField(
         return;
       }
 
-      
-      
       if (event.key === 'Enter' && activeIndex >= 0) {
         const picked = suggestions[activeIndex];
         if (!picked) return;
@@ -84,8 +80,7 @@ export function useDrillPlayerField(
   return {
     suggestions,
     isSearching: query.isFetching,
-    
-    
+
     invalid:
       value.trim().length >= DRILL_PLAYER_MIN_QUERY &&
       !query.isFetching &&

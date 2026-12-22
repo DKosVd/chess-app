@@ -7,16 +7,12 @@ import { userIdFromBearer } from './auth';
 import { HTTP_STATUS } from '@/constants';
 import type { FreeOnboardingInput } from '@/api/onboarding';
 
-
-
 export const lightHandlers = [
   http.get('/api/v1/progress', ({ request }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
     const snapshot = getProgressSnapshot(userId);
-    
-    
-    
+
     return HttpResponse.json({ ...snapshot, learningQueue: learningQueueFor(userId) });
   }),
 
@@ -29,8 +25,7 @@ export const lightHandlers = [
   http.post('/api/v1/onboarding/free', async ({ request }) => {
     if (!userIdFromBearer(request)) return UNAUTHORIZED();
     const input = (await request.json().catch(() => ({}))) as Partial<FreeOnboardingInput>;
-    
-    
+
     if (!input.timeBudget) {
       return jsonError(HTTP_STATUS.BAD_REQUEST, 'timeBudget is required');
     }

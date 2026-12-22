@@ -3,21 +3,16 @@ import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import type { DrillMode } from '@/api/drills';
 
-
-
-
 export type DrillSettingId = 'stormReview';
-
 
 export interface DrillSettingSpec {
   id: DrillSettingId;
-  
+
   modes: DrillMode[];
-  
+
   options: readonly string[];
   defaultValue: string;
 }
-
 
 export const DRILL_MODE_SETTINGS: DrillSettingSpec[] = [
   {
@@ -28,11 +23,9 @@ export const DRILL_MODE_SETTINGS: DrillSettingSpec[] = [
   },
 ];
 
-
 export function settingsForMode(mode: DrillMode): DrillSettingSpec[] {
   return DRILL_MODE_SETTINGS.filter((spec) => spec.modes.includes(mode));
 }
-
 
 export function defaultSettingValue(id: DrillSettingId): string {
   return DRILL_MODE_SETTINGS.find((spec) => spec.id === id)?.defaultValue ?? '';
@@ -41,7 +34,7 @@ export function defaultSettingValue(id: DrillSettingId): string {
 interface DrillSettingsState {
   values: Partial<Record<DrillSettingId, string>>;
   setValue: (id: DrillSettingId, value: string) => void;
-  
+
   reset: () => void;
 }
 
@@ -56,17 +49,14 @@ export const useDrillSettingsStore = create<DrillSettingsState>()(
   ),
 );
 
-
 export function readDrillSetting(id: DrillSettingId): string {
   return useDrillSettingsStore.getState().values[id] ?? defaultSettingValue(id);
 }
-
 
 export function useDrillSetting(id: DrillSettingId): string {
   const value = useDrillSettingsStore((state) => state.values[id]);
   return value ?? defaultSettingValue(id);
 }
-
 
 export function useModeSettings(mode: DrillMode) {
   const values = useDrillSettingsStore((state) => state.values);
@@ -81,7 +71,6 @@ export function useModeSettings(mode: DrillMode) {
     set,
   };
 }
-
 
 export function resetDrillSettings(): void {
   useDrillSettingsStore.getState().reset();

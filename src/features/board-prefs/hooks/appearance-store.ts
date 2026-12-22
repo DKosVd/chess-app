@@ -7,11 +7,7 @@ import {
   normalizePieceSize,
 } from '@/features/board-prefs/utils/appearance';
 
-
-
-
 export const BOARD_APPEARANCE_KEY = 'ctp.boardAppearance.v1';
-
 
 function pick<T extends string>(order: readonly T[], raw: unknown): T | undefined {
   return typeof raw === 'string' && (order as readonly string[]).includes(raw)
@@ -19,14 +15,12 @@ function pick<T extends string>(order: readonly T[], raw: unknown): T | undefine
     : undefined;
 }
 
-
 export function sanitizeBoardAppearancePatch(raw: unknown): Partial<BoardAppearancePatch> {
   const source = (raw ?? {}) as Record<string, unknown>;
   const active = pick(ACCENT_ORDER, source.active);
   const dots = pick(ACCENT_ORDER, source.dots);
   const shadow = pick(SHADOW_ORDER, source.shadow);
-  
-  
+
   const size = normalizePieceSize(source.size);
   return {
     ...(active ? { active } : {}),
@@ -37,7 +31,6 @@ export function sanitizeBoardAppearancePatch(raw: unknown): Partial<BoardAppeara
 }
 
 interface BoardAppearanceState {
-  
   appearance: Partial<BoardAppearancePatch>;
   setAppearance: (patch: Partial<BoardAppearancePatch>) => void;
 }

@@ -4,35 +4,27 @@ import { devtools } from 'zustand/middleware';
 import type { Side } from '@/features/board/utils/chess-utils';
 import { FIGHT_KEY, FIGHT_MAX_PLIES } from '@/features/playground/constants';
 
-
-
-
 export interface FightSnapshot {
-  
   bossId: string;
-  
+
   fen: string;
-  
+
   side: Side;
-  
+
   moves: string[];
-  
+
   undone: boolean;
 }
 
-
 const BOSS_ID_MAX_LENGTH = 64;
 
-
 const FEN_MAX_LENGTH = 128;
-
 
 function sanitizeBossId(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
   const id = raw.trim();
   return id.length > 0 && id.length <= BOSS_ID_MAX_LENGTH ? id : null;
 }
-
 
 function sanitizeFen(raw: unknown): string | null {
   if (typeof raw !== 'string' || raw.length === 0 || raw.length > FEN_MAX_LENGTH) return null;
@@ -42,7 +34,6 @@ function sanitizeFen(raw: unknown): string | null {
     return null;
   }
 }
-
 
 export function sanitizeFight(raw: unknown): FightSnapshot | null {
   if (typeof raw !== 'object' || raw === null) return null;
@@ -59,11 +50,9 @@ export function sanitizeFight(raw: unknown): FightSnapshot | null {
   return { bossId, fen, side: value.side, moves, undone: value.undone === true };
 }
 
-
 function storage(): Storage | null {
   return typeof localStorage === 'undefined' ? null : localStorage;
 }
-
 
 export function readStoredFight(): FightSnapshot | null {
   const raw = storage()?.getItem(FIGHT_KEY) ?? null;
@@ -71,11 +60,9 @@ export function readStoredFight(): FightSnapshot | null {
   try {
     return sanitizeFight(JSON.parse(raw));
   } catch {
-    
     return null;
   }
 }
-
 
 export function writeStoredFight(fight: FightSnapshot | null): void {
   const store = storage();
@@ -83,18 +70,14 @@ export function writeStoredFight(fight: FightSnapshot | null): void {
   try {
     if (fight === null) store.removeItem(FIGHT_KEY);
     else store.setItem(FIGHT_KEY, JSON.stringify(fight));
-  } catch {
-    
-  }
+  } catch {}
 }
 
 interface FightState {
-  
   fight: FightSnapshot | null;
-  
+
   setFight: (fight: FightSnapshot | null) => void;
 }
-
 
 export const useFightStore = create<FightState>()(
   devtools(
@@ -109,7 +92,6 @@ export const useFightStore = create<FightState>()(
     { name: 'playground-fight', enabled: import.meta.env.DEV },
   ),
 );
-
 
 export function useUnfinishedFight() {
   const fight = useFightStore((state) => state.fight);

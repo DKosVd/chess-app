@@ -9,7 +9,6 @@ import {
   eventLevelTypeLabel,
 } from '@/features/events/constants';
 
-
 function stateClass(state: EventLevelState): string {
   switch (state) {
     case 'COMPLETED':
@@ -30,7 +29,6 @@ function StateIcon({ state }: { state: EventLevelState }) {
   return <Lock aria-hidden="true" className="size-4" />;
 }
 
-
 function LevelNodeContent({ level }: { level: EventLevelSummary }) {
   return (
     <>
@@ -49,7 +47,6 @@ function LevelNodeContent({ level }: { level: EventLevelSummary }) {
   );
 }
 
-
 export function EventMap({
   eventId,
   levels,
@@ -57,7 +54,7 @@ export function EventMap({
 }: {
   eventId: string;
   levels: EventLevelSummary[];
-  
+
   active: boolean;
 }) {
   return (

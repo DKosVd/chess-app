@@ -48,19 +48,13 @@ import { ThemeSwitch } from '@/features/theme/components/theme-switch';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
-
-
 const PREVIEW_FEN = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3';
 
-
 const REJECT_MOVE = () => false;
-
 
 function SettingsHeader() {
   return <PageHeader title={STR.settings.title} description={STR.settings.lead} />;
 }
-
 
 function SettingToggle({
   label,
@@ -83,8 +77,6 @@ function SettingToggle({
     </label>
   );
 }
-
-
 
 function SettingsSaveStatus({ state }: { state: ProfileSaveState }) {
   if (state === 'idle') return null;
@@ -109,24 +101,19 @@ function SettingsBody() {
   const extras = useBoardExtras();
   const flip = useBoardFlip();
   const look = useBoardLook();
-  
+
   const input = useBoardInput({ fen: PREVIEW_FEN, onMove: REJECT_MOVE });
 
   const patchAppearance = (patch: Partial<BoardAppearance>) =>
     setPrefs({ appearance: { ...prefs.appearance, ...patch } });
 
-  
-  
   const cells = CELL_PALETTES[prefs.appearance.themeId];
 
   const panel: ReactNode = (
     <>
-      
       <SettingsSaveStatus state={saveState} />
 
-      
       <SettingSection title={STR.settings.sections.board}>
-        
         <SettingRow
           icon={<SquaresFour />}
           title={STR.settings.themeTitle}
@@ -195,7 +182,6 @@ function SettingsBody() {
           />
         </SettingRow>
 
-        
         <SettingRow
           icon={<Shapes />}
           title={STR.settings.pieceSetTitle}
@@ -222,7 +208,6 @@ function SettingsBody() {
         </SettingRow>
       </SettingSection>
 
-      
       <SettingSection title={STR.settings.sections.moves}>
         <SettingRow
           icon={<SealCheck />}
@@ -236,7 +221,6 @@ function SettingsBody() {
           />
         </SettingRow>
 
-        
         <SettingRow
           icon={<Table />}
           title={STR.settings.listViewTitle}
@@ -251,7 +235,6 @@ function SettingsBody() {
           />
         </SettingRow>
 
-        
         <SettingRow
           icon={<TextAa />}
           title={STR.settings.moveNotationTitle}
@@ -262,7 +245,6 @@ function SettingsBody() {
         </SettingRow>
       </SettingSection>
 
-      
       <SettingSection title={STR.settings.sections.device}>
         <SettingRow
           icon={<CircleHalfTilt />}
@@ -285,7 +267,6 @@ function SettingsBody() {
           />
         </SettingRow>
 
-        
         <SettingRow
           icon={<Highlighter />}
           title={STR.settings.arrowsTitle}
@@ -299,14 +280,12 @@ function SettingsBody() {
         </SettingRow>
       </SettingSection>
 
-      
       <CookieSettingsSection />
     </>
   );
 
   return (
     <BoardLayout
-      
       back={<TaskBack exit={{ label: STR.common.backHome, onExit: () => navigate(ROUTES.home) }} />}
       header={<SettingsHeader />}
       turn={null}
@@ -322,21 +301,16 @@ function SettingsBody() {
           onPieceDrop={input.makeDrop}
         />
       }
-      panel={
-        
-        panel
-      }
+      panel={panel}
     />
   );
 }
-
 
 const MOVE_LIST_VIEW_OPTIONS = MOVE_LIST_VIEWS.map((value) => ({
   value,
   label: value === 'table' ? STR.gameHistory.viewTable : STR.gameHistory.viewInline,
   icon: value === 'table' ? <Table /> : <TextAlignLeft />,
 })) satisfies readonly { value: MoveListView; label: string; icon: ReactNode }[];
-
 
 function MoveNotationSwitch({
   active,
@@ -362,7 +336,6 @@ function MoveNotationSwitch({
             aria-pressed={isActive}
             onClick={() => onPick(value)}
             className={cn(
-              
               'flex h-11 items-center gap-2 rounded-md border px-3 text-sm transition-colors',
               isActive
                 ? 'border-accent bg-accent-soft text-ink'
@@ -379,10 +352,8 @@ function MoveNotationSwitch({
   );
 }
 
-
 export function SettingsPage() {
   return <SettingsBody />;
 }
-
 
 export type { BoardPrefs };

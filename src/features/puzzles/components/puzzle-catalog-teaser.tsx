@@ -19,9 +19,6 @@ import { categoryRatingOf } from '@/features/puzzles/utils/puzzle-ratings';
 import { useFrequentThemes } from '@/features/puzzles/hooks/use-frequent-themes';
 import { usePuzzleStats } from '@/features/puzzles/hooks/use-puzzle-stats';
 
-
-
-
 function PuzzleCatalogTeaserHeader() {
   return (
     <PuzzleSectionHeader
@@ -32,10 +29,9 @@ function PuzzleCatalogTeaserHeader() {
   );
 }
 
-
 function PuzzleCatalogTeaserBody() {
   const { themes, loading, error, empty, refetch, size } = useFrequentThemes();
-  
+
   const { tags } = usePuzzleStats();
 
   if (empty) return null;
@@ -50,7 +46,7 @@ function PuzzleCatalogTeaserBody() {
           <Button variant="secondary" size="sm" onClick={refetch}>
             {STR.common.retry}
           </Button>
-          
+
           <Link
             href={PUZZLES_CATALOG_HREF}
             className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
@@ -69,7 +65,7 @@ function PuzzleCatalogTeaserBody() {
       <ul className="grid gap-x-8 sm:grid-cols-2">
         {themes.map((entry) => {
           const count = entry.count;
-          
+
           const row = categoryRatingOf(tags, 'theme', entry.key);
           return (
             <PuzzleListRow
@@ -84,7 +80,6 @@ function PuzzleCatalogTeaserBody() {
         })}
       </ul>
 
-      
       <div>
         <Link href={PUZZLES_CATALOG_HREF} className={cn(buttonVariants({ variant: 'outline' }))}>
           {STR.puzzles.catalogAllLink} ({size})
@@ -93,7 +88,6 @@ function PuzzleCatalogTeaserBody() {
     </div>
   );
 }
-
 
 export function PuzzleCatalogTeaser() {
   return (

@@ -7,12 +7,9 @@ import {
   type RadarGeometry,
 } from '@/features/stats/utils/radar-geometry';
 
-
 export function useCategoryRadar(): RadarGeometry | null {
   const categories = useProfileStore((state) => state.profile?.categories);
 
-  
-  
   const axes = useMemo(() => categoryRadarAxes(categories, progressCategoryName), [categories]);
   return useMemo(() => radarGeometry(axes), [axes]);
 }

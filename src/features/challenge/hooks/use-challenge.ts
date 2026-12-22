@@ -15,16 +15,13 @@ import type { PuzzleResult } from './use-challenge-puzzle';
 
 export type ChallengePhase = 'loading' | 'ready' | 'running' | 'finished';
 
-
 const BETWEEN_PUZZLES_MS = 900;
-
 
 export function useChallenge(userId: string | undefined) {
   const queryClient = useQueryClient();
-  
+
   const paid = usePaidAction('challenge');
 
-  
   const [runPhase, setRunPhase] = useState<'running' | 'finished' | null>(null);
   const [index, setIndex] = useState(0);
   const [correct, setCorrect] = useState(0);
@@ -33,11 +30,11 @@ export function useChallenge(userId: string | undefined) {
   const [reason, setReason] = useState<ChallengeFinishReason | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const startedAtRef = useRef<number | null>(null);
-  
+
   const errorsRef = useRef(0);
-  
+
   const [attempt, setAttempt] = useState<ChallengeAttempt | null>(null);
-  
+
   const [submitFailed, setSubmitFailed] = useState(false);
 
   const setQuery = useQuery(challengeTodayQueryOptions(userId));
@@ -45,26 +42,19 @@ export function useChallenge(userId: string | undefined) {
   const setData = setQuery.data;
   const puzzles = setData?.puzzles ?? [];
   const total = puzzles.length;
-  
-  
-  
+
   const timeLimit = setData?.timeLimitSeconds ?? CHALLENGE_TIME_LIMIT_FALLBACK_SECONDS;
   const setDate = setData?.date ?? null;
   const errorStatus = setQuery.error instanceof ApiError ? setQuery.error.status : undefined;
 
-  
-  
-  
   const phase: ChallengePhase = runPhase ?? (setDate ? 'ready' : 'loading');
 
-  
   const finishStartedRef = useRef(false);
   const finishRef = useRef<((reason: ChallengeFinishReason) => void) | null>(null);
-  
+
   const totalRef = useRef(total);
   totalRef.current = total;
 
-  
   const refreshLeaderboard = useCallback(
     (date: string) => {
       if (!userId) return;
@@ -94,12 +84,9 @@ export function useChallenge(userId: string | undefined) {
         });
         setAttempt(result);
         setRunPhase('finished');
-        
+
         refreshLeaderboard(result.date || setData.date);
       } catch {
-        
-        
-        
         setSubmitFailed(true);
         setRunPhase('finished');
       } finally {
@@ -110,7 +97,6 @@ export function useChallenge(userId: string | undefined) {
   );
   finishRef.current = finishRun;
 
-  
   const retrySubmit = useCallback(() => {
     finishStartedRef.current = false;
     void finishRef.current?.(reason ?? 'end');
@@ -129,10 +115,8 @@ export function useChallenge(userId: string | undefined) {
     setRunPhase('running');
   }, [setData]);
 
-  
   const start = useCallback(() => paid.guard(startRun), [paid, startRun]);
 
-  
   const abort = useCallback(() => {
     setRunPhase(null);
     setIndex(0);
@@ -145,18 +129,13 @@ export function useChallenge(userId: string | undefined) {
     startedAtRef.current = null;
   }, []);
 
-  
-  
-  
   const indexRef = useRef(0);
   useEffect(() => {
     indexRef.current = index;
   }, [index]);
 
-  
   const advance = useCallback((from: number) => {
     window.setTimeout(() => {
-      
       if (finishStartedRef.current) return;
       const next = from + 1;
       if (next >= totalRef.current) finishRef.current?.('end');
@@ -164,7 +143,6 @@ export function useChallenge(userId: string | undefined) {
     }, BETWEEN_PUZZLES_MS);
   }, []);
 
-  
   const onPuzzleDone = useCallback(
     (result: PuzzleResult, detail: ChallengePuzzleDetail) => {
       const at = indexRef.current;
@@ -179,11 +157,6 @@ export function useChallenge(userId: string | undefined) {
         return;
       }
 
-      
-      
-
-      
-      
       errorsRef.current = Math.min(errorsRef.current + 1, CHALLENGE_MAX_ERRORS);
       setErrors(errorsRef.current);
       if (errorsRef.current >= CHALLENGE_MAX_ERRORS) {
@@ -198,17 +171,14 @@ export function useChallenge(userId: string | undefined) {
   const isLoading = phase === 'loading' && setQuery.isLoading;
   const isError = phase === 'loading' && setQuery.isError;
 
-  
   const expire = useCallback(() => {
     finishRef.current?.('time');
   }, []);
 
-  
   const finish = useCallback(() => {
     finishRef.current?.('manual');
   }, []);
 
-  
   const reload = useCallback(() => {
     void setQuery.refetch();
   }, [setQuery]);
@@ -217,7 +187,7 @@ export function useChallenge(userId: string | undefined) {
     phase,
     isLoading,
     isError,
-    
+
     notFound: errorStatus === 404,
     setData,
     puzzles,
@@ -226,15 +196,15 @@ export function useChallenge(userId: string | undefined) {
     correct,
     errors,
     timeLimit,
-    
+
     startedAt: startedAtRef.current,
     submitting,
     attempt,
-    
+
     submitFailed,
-    
+
     results,
-    
+
     reason,
     start,
     abort,

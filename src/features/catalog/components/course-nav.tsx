@@ -19,9 +19,6 @@ import { splitLineTitle } from '@/features/catalog/utils/line-title';
 import { useCourseChapters } from '@/features/catalog/hooks/use-course-chapters';
 import { useCourseNav } from '@/features/catalog/hooks/use-course-nav';
 
-
-
-
 function CourseNavExit({ href, label }: { href: string; label: string }) {
   return (
     <SidebarMenu>
@@ -37,7 +34,6 @@ function CourseNavExit({ href, label }: { href: string; label: string }) {
   );
 }
 
-
 function CourseNavLine({
   title,
   href,
@@ -48,7 +44,7 @@ function CourseNavLine({
   title: string;
   href: string;
   progress: VariationProgress | undefined;
-  
+
   learned: boolean;
   current: boolean;
 }) {
@@ -58,9 +54,9 @@ function CourseNavLine({
     <li className="list-none">
       <Link
         href={href}
-        
+
         aria-current={current ? 'true' : undefined}
-        
+
         title={title}
         className={cn(
           'flex items-center gap-2 rounded-md py-1.5 pr-2 pl-2 text-[15px] transition-colors',
@@ -70,7 +66,7 @@ function CourseNavLine({
         )}
       >
         <span className="min-w-0 flex-1 truncate">{title}</span>
-        
+
         {learned ? (
           <span className="flex shrink-0 items-center text-good-text">
             <Check aria-hidden="true" className="size-3.5" />
@@ -78,7 +74,6 @@ function CourseNavLine({
           </span>
         ) : trained && progress ? (
           <span className="figure shrink-0 text-[13px] text-ink-3">
-            
             <span aria-hidden="true">{progress.trainedCount}</span>
             <span className="sr-only">{`${STR.course.statusTrained}: ${progress.trainedCount}`}</span>
           </span>
@@ -87,7 +82,6 @@ function CourseNavLine({
     </li>
   );
 }
-
 
 function CourseNavLines({
   courseId,
@@ -98,9 +92,9 @@ function CourseNavLines({
 }: {
   courseId: string;
   chapterId: string;
-  
+
   pickedLineId: string | null;
-  
+
   currentChapter: boolean;
   progress: Record<string, VariationProgress>;
 }) {
@@ -122,7 +116,6 @@ function CourseNavLines({
 
   return (
     <>
-      
       <ul
         aria-busy={lines.isFetching}
         className="mt-0.5 mb-1 ml-4 flex flex-col gap-0.5 border-l border-border pl-2"
@@ -130,8 +123,7 @@ function CourseNavLines({
         {lines.variations.map((variation, index) => (
           <CourseNavLine
             key={variation.id}
-            
-            
+
             title={splitLineTitle(variation.title).title}
             href={courseLineHref(courseId, chapterId, variation.id)}
             progress={progress[variation.id]}
@@ -153,7 +145,6 @@ function CourseNavLines({
   );
 }
 
-
 function CourseNavChapter({
   courseId,
   chapter,
@@ -164,7 +155,7 @@ function CourseNavChapter({
 }: {
   courseId: string;
   chapter: CourseChapter;
-  
+
   index: number;
   current: boolean;
   pickedLineId: string | null;
@@ -180,15 +171,14 @@ function CourseNavChapter({
       <SidebarMenuButton
         type="button"
         isActive={current}
-        
+
         tooltip={`${chapter.title}: ${open ? STR.course.foldChapter : STR.course.unfoldChapter}`}
-        
+
         title={chapter.title}
         aria-expanded={open}
         aria-controls={linesId}
         onClick={() => setOpen((previous) => !previous)}
       >
-        
         <span aria-hidden="true" className="figure shrink-0 text-[13px] text-ink-3">
           {index + 1}
         </span>
@@ -220,20 +210,12 @@ function CourseNavChapter({
   );
 }
 
-
 function CourseNavBody() {
   const nav = useCourseNav();
 
-  
-  
-  
-  
   const course = nav.course;
   const chapters = course && !nav.gated ? course.chapters : [];
-  
-  
-  
-  
+
   const exit =
     course && !nav.gated
       ? nav.chapter
@@ -247,7 +229,6 @@ function CourseNavBody() {
       : { href: ROUTES.catalog, label: STR.catalog.backToCatalog };
 
   return (
-    
     <div data-course-nav="" className="flex flex-col gap-1">
       <CourseNavExit href={exit.href} label={exit.label} />
       {course && chapters.length > 0 ? (
@@ -271,7 +252,6 @@ function CourseNavBody() {
     </div>
   );
 }
-
 
 export function CourseNavSection() {
   return <CourseNavBody />;

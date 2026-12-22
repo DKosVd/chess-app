@@ -8,18 +8,15 @@ import {
   type BoardSizeLimits,
 } from '@/features/board/utils/board-size';
 
-
 export interface BoardResize {
-  
   size: number | null;
-  
+
   onPointerDown: (event: PointerEvent<HTMLElement>) => void;
-  
+
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
-  
+
   onReset: () => void;
 }
-
 
 export function useBoardResize(boxRef: RefObject<HTMLElement | null>): BoardResize {
   const size = useBoardSizeStore((state) => state.size);
@@ -33,12 +30,11 @@ export function useBoardResize(boxRef: RefObject<HTMLElement | null>): BoardResi
     (event: PointerEvent<HTMLElement>) => {
       const box = boxRef.current;
       if (!box || event.button !== 0) return;
-      
+
       event.preventDefault();
 
       const startX = event.clientX;
-      
-      
+
       const startWidth = box.getBoundingClientRect().width || size || BOARD_SIZE_MAX_PX;
       const { min, max } = limits();
       const onMove = (moveEvent: globalThis.PointerEvent): void => {
@@ -51,8 +47,7 @@ export function useBoardResize(boxRef: RefObject<HTMLElement | null>): BoardResi
         window.removeEventListener('pointerup', onEnd);
         window.removeEventListener('pointercancel', onEnd);
       };
-      
-      
+
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onEnd);
       window.addEventListener('pointercancel', onEnd);
@@ -64,13 +59,9 @@ export function useBoardResize(boxRef: RefObject<HTMLElement | null>): BoardResi
     (event: KeyboardEvent<HTMLElement>) => {
       const { min, max } = limits();
       const step = (delta: number): void => {
-        
-        
         setSize(clampBoardSize(Math.min(max, Math.max(min, (size ?? max) + delta))));
       };
 
-      
-      
       event.stopPropagation();
       if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
         event.preventDefault();

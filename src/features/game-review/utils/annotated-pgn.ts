@@ -4,9 +4,6 @@ import { classificationLabel } from './classification-label';
 import type { AnalysisDepth } from './depth';
 import type { ReviewGame } from './review-game';
 
-
-
-
 function evalTag(score: EngineScore | null, turn: 'w' | 'b'): string | null {
   if (!score) return null;
   if (score.kind === 'mate') {
@@ -17,14 +14,12 @@ function evalTag(score: EngineScore | null, turn: 'w' | 'b'): string | null {
   return (whites / 100).toFixed(2);
 }
 
-
 function clockOf(fen: string): { turn: 'w' | 'b'; number: number } {
   const parts = fen.split(' ');
   const turn = parts[1] === 'b' ? 'b' : 'w';
   const number = Number(parts[5]);
   return { turn, number: Number.isFinite(number) && number > 0 ? number : 1 };
 }
-
 
 function headerLine(game: ReviewGame, tag: string, fallback: string): string {
   const value = game.headers[tag]?.trim();
@@ -34,13 +29,13 @@ function headerLine(game: ReviewGame, tag: string, fallback: string): string {
 export function annotatedPgn(
   game: ReviewGame,
   analysis: ReviewAnalysis,
-  
+
   depth: AnalysisDepth,
 ): string {
   const headers = ['Event', 'Site', 'Date', 'Round', 'White', 'Black', 'Result'].map((tag) =>
     headerLine(game, tag, tag === 'Result' ? '*' : '?'),
   );
-  
+
   headers.push(`[Depth "${depth}"]`);
   const start = clockOf(game.startFen);
   let turn = start.turn;
@@ -48,11 +43,8 @@ export function annotatedPgn(
   const parts: string[] = [];
 
   game.plies.forEach((ply, index) => {
-    
-    
     const prefix = turn === 'w' ? `${number}.` : `${number}...`;
-    
-    
+
     const after = analysis.evaluations[index + 1] ?? null;
     const tag = evalTag(after?.score ?? null, clockOf(ply.after).turn);
     const label = analysis.moves[index]?.label ?? null;

@@ -7,7 +7,6 @@ import { leadOf, moodOf } from '@/features/plan/utils/run-summary';
 import { RunFace } from './run-face';
 import { ThemeRunFigures } from './theme-runner';
 
-
 export function ThemeSummaryDialog({
   summary,
   onBackToList,
@@ -19,7 +18,6 @@ export function ThemeSummaryDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      
       <DialogContent
         layer="viewport"
         overlay="attention"
@@ -36,15 +34,13 @@ export function ThemeSummaryDialog({
             type="button"
             size="sm"
             onClick={() => {
-              
-              
               onOpenChange(false);
               onBackToList();
             }}
           >
             {STR.daily.backToPlan}
           </Button>
-          
+
           <DialogClose>
             <Button type="button" size="sm" variant="ghost">
               {STR.common.close}

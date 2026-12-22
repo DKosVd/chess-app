@@ -9,32 +9,28 @@ import { AUTO_NEXT_MS, type PuzzlePool } from '@/features/puzzles/constants';
 import { usePuzzleAutoNext } from './puzzle-auto-next-store';
 import { nextPuzzleQueryOptions, puzzleKeys } from '@/features/puzzles/api/queries';
 
-
 export function isHintedAttempt(attempt: SolvedAttempt): boolean {
   return attempt.hintPieceUsed || attempt.hintMoveUsed;
 }
-
 
 export function isErroredAttempt(attempt: SolvedAttempt): boolean {
   return attempt.result === 'SOLVED_AFTER_ERROR';
 }
 
-
 export function isPuzzleWin(attempt: SolvedAttempt): boolean {
   return attempt.result === 'SOLVED';
 }
-
 
 export function usePuzzleRun(pool: PuzzlePool) {
   const [round, setRound] = useState(0);
   const [outcome, setOutcome] = useState<PuzzleCompleteResponse | null>(null);
   const [lastWin, setLastWin] = useState<boolean | null>(null);
-  
+
   const [lastHinted, setLastHinted] = useState(false);
-  
+
   const [lastErrored, setLastErrored] = useState(false);
   const queryClient = useQueryClient();
-  
+
   const autoNext = usePuzzleAutoNext();
 
   const next = useQuery(nextPuzzleQueryOptions(pool, round));
@@ -43,12 +39,10 @@ export function usePuzzleRun(pool: PuzzlePool) {
     mutationFn: ({ puzzleId, win }: { puzzleId: string; win: boolean }) =>
       puzzlesApi.complete(puzzleId, win),
     onSuccess: (data) => {
-      
       if (data.applied) {
         const profile = useProfileStore.getState();
         profile.patchPuzzleRating(data.puzzleRating);
-        
-        
+
         if (data.ratingTag && data.tagRating != null) {
           profile.patchPuzzleTagRating(data.ratingKind, data.ratingTag, data.tagRating);
         }
@@ -89,7 +83,6 @@ export function usePuzzleRun(pool: PuzzlePool) {
     setLastErrored(false);
   }, []);
 
-  
   useEffect(() => {
     if (!autoNext || !outcome || isError) return;
     const timer = window.setTimeout(nextPuzzle, AUTO_NEXT_MS);
@@ -97,18 +90,17 @@ export function usePuzzleRun(pool: PuzzlePool) {
   }, [autoNext, outcome, isError, nextPuzzle]);
 
   return {
-    
     loading: next.isPending,
-    
+
     error: next.isError ? next.error : null,
-    
+
     emptyPool: next.error instanceof ApiError && next.error.status === HTTP_STATUS.NOT_FOUND,
     card: next.data ?? null,
     reload: next.refetch,
     outcome,
-    
+
     hinted: lastHinted,
-    
+
     errored: lastErrored,
     sending: isPending,
     sendError: isError,

@@ -3,7 +3,6 @@ import type { LegalDocument } from '@/ui/legal';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 export function LegalDocumentHeader({
   document,
   dateLine,
@@ -22,7 +21,7 @@ export function LegalDocumentHeader({
       <div className="flex flex-col gap-2">
         <h1 className="font-display text-3xl font-bold text-ink">{document.title}</h1>
         <p className="text-lg text-ink-2">{document.subtitle}</p>
-        
+
         <p className="flex flex-wrap items-center gap-x-4 text-[15px] text-ink-2">
           {document.place ? <span>{document.place}</span> : null}
           <span>{dateLine}</span>

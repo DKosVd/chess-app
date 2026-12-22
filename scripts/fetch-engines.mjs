@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-
 import { createWriteStream } from 'node:fs';
 import { mkdir, stat } from 'node:fs/promises';
 import { Readable } from 'node:stream';
@@ -9,19 +8,16 @@ import { pipeline } from 'node:stream/promises';
 const RELEASE_TAG = 'v19.0.0';
 const RELEASE_API = `https://api.github.com/repos/nmrugg/stockfish.js/releases/tags/${RELEASE_TAG}`;
 
-
 const FLAVORS = {
   full: { dir: 'public/engines', prefix: 'stockfish-19' },
   lite: { dir: 'public/engines', prefix: 'stockfish-19-lite' },
 };
-
 
 function sizeText(bytes) {
   return bytes < 1024 * 1024
     ? `${Math.round(bytes / 1024)} КБ`
     : `${(bytes / 1024 / 1024).toFixed(1)} МБ`;
 }
-
 
 async function sizeOf(path) {
   try {
@@ -30,7 +26,6 @@ async function sizeOf(path) {
     return null;
   }
 }
-
 
 async function releaseAssets() {
   const response = await fetch(RELEASE_API, {
@@ -42,7 +37,6 @@ async function releaseAssets() {
   const release = await response.json();
   return new Map(release.assets.map((asset) => [asset.name, asset]));
 }
-
 
 async function download(assets, name, dir) {
   const asset = assets.get(name);
@@ -72,8 +66,7 @@ async function download(assets, name, dir) {
 
 async function main() {
   const requested = process.argv.slice(2);
-  
-  
+
   const flavors =
     requested.length === 0 ? ['lite'] : requested[0] === 'all' ? Object.keys(FLAVORS) : requested;
 

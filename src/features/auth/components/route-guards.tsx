@@ -5,9 +5,7 @@ import { useAuthStatus } from '@/features/auth/hooks/use-auth';
 import { loginHrefWithReturnTo, safeReturnTo } from '@/features/auth/utils/return-to';
 import { ROUTES } from '@/routes';
 
-
 export function RequireAuth({ children }: { children: ReactNode }) {
-  
   const status = useAuthStatus();
   const [path] = useLocation();
   const search = useSearch();
@@ -17,7 +15,6 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   }
   return <>{children}</>;
 }
-
 
 export function GuestOnly({ children }: { children: ReactNode }) {
   const status = useAuthStatus();

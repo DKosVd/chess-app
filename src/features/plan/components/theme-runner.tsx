@@ -11,7 +11,6 @@ import type { ThemeRunSummary } from '@/features/plan/hooks/use-theme-run';
 import { leadOf } from '@/features/plan/utils/run-summary';
 import { RatingChangeLine } from '@/features/plan/components/rating-change-line';
 
-
 export function ThemeRunner({
   topic,
   position,
@@ -33,16 +32,16 @@ export function ThemeRunner({
   total: number;
   sending: boolean;
   error: string | null;
-  
+
   change: RatingChange | null;
-  
+
   xpGained: number | null;
   onAttempt: (attempt: SolvedAttempt) => void;
-  
+
   onRevealSolved: (attempt: SolvedAttempt) => void;
   onRetry: () => void;
   onExit: () => void;
-  
+
   onAdvance: () => void;
 }) {
   return (
@@ -50,25 +49,25 @@ export function ThemeRunner({
       key={position.id}
       position={position}
       onAttempt={onAttempt}
-      
+
       submitOnSolve="immediate"
-      
+
       freeHints={1}
       onRevealSolved={onRevealSolved}
-      
+
       revealSkip={false}
       onNext={onAdvance}
       nextReward={xpGained}
-      
+
       enginePanel={({ fen, turn, onArrows }) => (
         <BoardEnginePanel fen={fen} turn={turn} onArrows={onArrows} />
       )}
-      
+
       moves="nav"
       wholeLineWhenSolved
-      
+
       warnAlternatives
-      
+
       exit={{
         label: STR.daily.backToPlan,
         onExit,
@@ -79,14 +78,13 @@ export function ThemeRunner({
         error,
         onRetry,
       }}
-      
+
       afterVerdict={change ? <RatingChangeLine change={change} /> : null}
-      
+
       taskPanel={{ topic, title: position.questionTitle, index, total }}
     />
   );
 }
-
 
 export function ThemeRunFigures({ summary }: { summary: ThemeRunSummary }) {
   return (
@@ -97,7 +95,6 @@ export function ThemeRunFigures({ summary }: { summary: ThemeRunSummary }) {
     </div>
   );
 }
-
 
 export function ThemeSummary({
   summary,

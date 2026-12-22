@@ -14,8 +14,6 @@ import {
 } from '@/features/review/api/queries';
 import { orderReviewRows } from '@/features/review/utils/order-rows';
 
-
-
 const EMPTY_COUNTS: ReviewCounts = {
   readyCount: 0,
   scheduledCount: 0,
@@ -32,7 +30,7 @@ export function useReviewList(
   return {
     items: itemsQuery.data?.items ?? [],
     total: itemsQuery.data?.total ?? 0,
-    
+
     counts: itemsQuery.data ?? EMPTY_COUNTS,
     isLoading: itemsQuery.isLoading,
     itemsQueryIsFetching: itemsQuery.isFetching,
@@ -40,7 +38,6 @@ export function useReviewList(
     refetch: itemsQuery.refetch,
   };
 }
-
 
 export function useReviewFavorite(userId: string | undefined) {
   const queryClient = useQueryClient();
@@ -69,11 +66,9 @@ export function useReviewFavorite(userId: string | undefined) {
   };
 }
 
-
 export function useReviewPanel(userId: string | undefined) {
   const [filter, setFilter] = useState<ReviewFilter>('ALL');
-  
-  
+
   const [kind, setKind] = useState<ReviewKind | null>(null);
   const [page, setPage] = useState(1);
   const list = useReviewList(filter, userId, page, kind);
@@ -86,8 +81,6 @@ export function useReviewPanel(userId: string | undefined) {
     setPage(1);
   };
 
-  
-  
   const changeKind = (next: ReviewKind | null) => {
     setKind(next);
     setPage(1);
@@ -98,27 +91,26 @@ export function useReviewPanel(userId: string | undefined) {
     setFilter: changeFilter,
     kind,
     setKind: changeKind,
-    
+
     kindAvailable: supportsReviewKind(filter),
-    
+
     rows: orderReviewRows(list.items),
     page,
     totalPages,
     setPage,
     isLoading: list.isLoading,
-    
+
     isFetching: list.itemsQueryIsFetching,
     isError: list.isError,
     refetch: list.refetch,
     toggleFavourite: favourite.toggle,
     favouritePendingId: favourite.pendingId,
     counts: list.counts,
-    
+
     readyCount: list.counts.readyCount,
-    
+
     queueCount: list.counts.readyCount + list.counts.scheduledCount,
   };
 }
-
 
 export type ReviewPanelState = ReturnType<typeof useReviewPanel>;

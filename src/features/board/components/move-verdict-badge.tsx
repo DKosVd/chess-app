@@ -3,9 +3,7 @@ import type { CSSProperties } from 'react';
 import type { PieceBadge } from './interactive-board';
 import { STR } from '@/ui/strings';
 
-
 export type MoveVerdict = 'correct' | 'wrong' | 'neutral';
-
 
 export interface LastMoveMark {
   square: string;
@@ -30,11 +28,10 @@ const TONE: Record<MoveVerdict, { className: string; icon: typeof Check; title: 
   },
 };
 
-
 export function moveVerdictBadge(verdict: MoveVerdict, square: string): PieceBadge {
   const tone = TONE[verdict];
   const Icon = tone.icon;
-  
+
   const squareStyle: CSSProperties | undefined =
     verdict === 'correct'
       ? { backgroundColor: 'var(--board-verdict-good)' }
@@ -47,10 +44,7 @@ export function moveVerdictBadge(verdict: MoveVerdict, square: string): PieceBad
     title: tone.title,
     className: tone.className,
     squareStyle,
-    
-    
-    
-    
+
     marker: <Icon aria-hidden="true" className="size-5" />,
   };
 }

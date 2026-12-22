@@ -1,10 +1,6 @@
 import type { PositionMove } from './chess-utils';
 
-
-
-
 export type BoardSound = 'move' | 'capture' | 'win' | 'loss';
-
 
 const BOARD_SOUND_SOURCES: Record<BoardSound, string> = {
   move: '/sounds/move.aac',
@@ -13,19 +9,15 @@ const BOARD_SOUND_SOURCES: Record<BoardSound, string> = {
   loss: '/sounds/defeat.m4a',
 };
 
-
 export const BOARD_SOUND_VOLUME = 0.6;
 
-
 const PLAYERS_PER_SOUND = 2;
-
 
 export function soundForMove(move: PositionMove | null): BoardSound | null {
   if (!move) return null;
   if (move.direction === 'back') return 'move';
   return move.captured ? 'capture' : 'move';
 }
-
 
 interface SoundVoice {
   players: HTMLAudioElement[];
@@ -34,11 +26,9 @@ interface SoundVoice {
 
 const voices = new Map<BoardSound, SoundVoice>();
 
-
 function mediaAvailable(): boolean {
   return typeof Audio !== 'undefined';
 }
-
 
 function voicesFor(kind: BoardSound): SoundVoice | null {
   const cached = voices.get(kind);
@@ -55,47 +45,36 @@ function voicesFor(kind: BoardSound): SoundVoice | null {
     voices.set(kind, created);
     return created;
   } catch {
-    
     return null;
   }
 }
-
 
 function takePlayer(kind: BoardSound): HTMLAudioElement | null {
   const voice = voicesFor(kind);
   if (!voice) return null;
   const free = voice.players.find((player) => player.ended || player.paused);
   if (free) return free;
-  
+
   const player = voice.players[voice.next % voice.players.length];
   voice.next = (voice.next + 1) % voice.players.length;
   return player;
 }
 
-
 export function playBoardSound(kind: BoardSound): void {
   const player = takePlayer(kind);
   if (!player) return;
-  
-  
-  
+
   player.muted = false;
-  
-  
+
   try {
     player.currentTime = 0;
-  } catch {
-    
-  }
+  } catch {}
   try {
     void player.play().catch(() => undefined);
-  } catch {
-    
-  }
+  } catch {}
 }
 
 let primed = false;
-
 
 export function primeBoardSounds(): boolean {
   if (primed) return true;
@@ -114,23 +93,18 @@ export function primeBoardSounds(): boolean {
             player.currentTime = 0;
           })
           .catch(() => {
-            
-            
             primed = false;
           })
           .finally(() => {
             player.muted = false;
           });
-      } catch {
-        
-      }
+      } catch {}
     }
   }
-  
+
   primed = ready;
   return ready;
 }
-
 
 export function resetBoardSounds(): void {
   voices.clear();

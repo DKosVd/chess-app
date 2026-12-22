@@ -15,7 +15,6 @@ import { TaskBack } from '@/features/task-actions/components/task-back';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 function EventTaskHeader({
   level,
   eventTitle,
@@ -32,7 +31,6 @@ function EventTaskHeader({
     />
   );
 }
-
 
 export function EventTaskBoard({
   eventId,

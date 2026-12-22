@@ -4,26 +4,21 @@ import type { SolutionLine } from '@/features/board/utils/solution';
 import { orientationForSide, turnOf } from '@/features/board/utils/chess-utils';
 import { usePositionSolver, type SolvedAttempt } from '@/features/session/utils/position-solver';
 
-
 const SKIP_ADVANCE_MS = 900;
-
 
 const SOLVE_SUBMIT_MS = 400;
 
-
 export interface PositionSolvePolicy {
-  
   mateWins?: boolean;
-  
+
   warnAlternatives?: boolean;
-  
+
   submitOnSolve?: 'immediate' | 'delayed';
-  
+
   sourcePgn?: string;
-  
+
   freeHints?: number;
 }
-
 
 export function usePositionSolve(
   line: SolutionLine,
@@ -38,21 +33,19 @@ export function usePositionSolve(
     freeHints,
   } = policy;
   const [pending, setPending] = useState<SolvedAttempt | null>(null);
-  
+
   const [revealed, setRevealed] = useState(false);
-  
+
   const [hintsExhausted, setHintsExhausted] = useState(false);
-  
+
   const hintsTakenRef = useRef(0);
 
   const handleFinish = (attempt: SolvedAttempt) => setPending(attempt);
-  
-  
+
   const solver = usePositionSolver(line, handleFinish, { mateWins, warnAlternatives });
-  
+
   const { clearSelection } = solver;
 
-  
   const firedRef = useRef(false);
   const fire = useCallback(
     (attempt: SolvedAttempt) => {
@@ -63,18 +56,15 @@ export function usePositionSolve(
     [onAttempt],
   );
 
-  
   useEffect(() => {
     if (!pending || pending.result !== 'SKIPPED') return;
     const timer = window.setTimeout(() => fire(pending), SKIP_ADVANCE_MS);
     return () => window.clearTimeout(timer);
   }, [pending, fire]);
 
-  
   useEffect(() => {
     if (!submitOnSolve || !pending || pending.result === 'SKIPPED') return;
-    
-    
+
     if (submitOnSolve === 'immediate') {
       fire(pending);
       return;
@@ -88,14 +78,12 @@ export function usePositionSolve(
     fire(pending);
   }, [pending, fire]);
 
-  
   const reveal = useCallback(() => {
     if (pending) return;
     clearSelection();
     setRevealed(true);
   }, [pending, clearSelection]);
 
-  
   const hint = useCallback(
     (apply: () => void) => {
       if (pending) return;
@@ -113,13 +101,11 @@ export function usePositionSolve(
   const hintMove = useCallback(() => hint(solver.hintMove), [hint, solver.hintMove]);
   const hintWords = useCallback(() => hint(solver.hintWords), [hint, solver.hintWords]);
 
-  
   const closedAttempt = useCallback(
     (): SolvedAttempt => ({ ...solver.snapshot(), result: 'FAILED' }),
     [solver.snapshot],
   );
 
-  
   const analyzeTarget = useMemo<AnalysisTarget | null>(() => {
     if (!pending) return null;
     return {
@@ -131,7 +117,7 @@ export function usePositionSolve(
 
   return {
     ...solver,
-    
+
     hintPiece,
     hintMove,
     hintWords,

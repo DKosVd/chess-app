@@ -1,15 +1,10 @@
 import type { OpeningFamily } from '@/api/openings';
 
-
-
-
 export type OpeningSuggestion =
   | { kind: 'family'; name: string; code: string }
   | { kind: 'opening'; name: string; eco: string };
 
-
 export const OPENING_SUGGESTIONS_LIMIT = 8;
-
 
 export function openingFilterOf(
   suggestion: OpeningSuggestion,
@@ -17,11 +12,9 @@ export function openingFilterOf(
   return suggestion.kind === 'family' ? { family: suggestion.name } : { opening: suggestion.name };
 }
 
-
 export function openingSuggestionLabel(suggestion: OpeningSuggestion): string {
   return suggestion.name;
 }
-
 
 function codeContains(code: string, query: string): boolean {
   const wanted = /^([a-e])(\d{2})$/.exec(query);
@@ -39,14 +32,12 @@ function codeContains(code: string, query: string): boolean {
     });
 }
 
-
 function popularFirst(families: readonly OpeningFamily[]): OpeningSuggestion[] {
   return [...families]
     .sort((left, right) => right.variants - left.variants)
     .slice(0, OPENING_SUGGESTIONS_LIMIT)
     .map((family) => ({ kind: 'family', name: family.name, code: family.code }));
 }
-
 
 export function openingSuggestions(
   input: string,
@@ -67,8 +58,6 @@ export function openingSuggestions(
     if (matches.length >= OPENING_SUGGESTIONS_LIMIT * 4) break;
   }
 
-  
-  
   const order = (suggestion: OpeningSuggestion) => (suggestion.kind === 'family' ? 0 : 1);
   return matches
     .sort((left, right) => order(left) - order(right))

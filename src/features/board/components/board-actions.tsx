@@ -8,16 +8,12 @@ import { useBoardSoundSetting, useBoardSoundStore } from '@/features/board/hooks
 import { BoardFlipButton } from './board-flip-button';
 import { BoardLookMenu } from './board-look-menu';
 
-
-
-
 export interface BoardFlip {
   flipped: boolean;
   flip: () => void;
 }
 
 const BoardActionsContext = createContext<{ flip?: BoardFlip } | null>(null);
-
 
 export function BoardActionsProvider({
   flip,
@@ -29,7 +25,6 @@ export function BoardActionsProvider({
   const value = useMemo(() => ({ flip }), [flip]);
   return <BoardActionsContext value={value}>{children}</BoardActionsContext>;
 }
-
 
 function SoundAction() {
   const { enabled, setEnabled } = useBoardSoundSetting();
@@ -49,7 +44,6 @@ function SoundAction() {
   );
 }
 
-
 function ListViewAction() {
   const view = useMoveListView();
   const inline = view === 'inline';
@@ -68,7 +62,6 @@ function ListViewAction() {
   );
 }
 
-
 export function BoardActionsRow({
   listView = false,
   extra,
@@ -80,7 +73,6 @@ export function BoardActionsRow({
   if (!actions) return null;
 
   return (
-    
     <div data-board-actions="" className="flex items-center gap-1 border-t border-border pt-3">
       {actions.flip ? (
         <BoardFlipButton flipped={actions.flip.flipped} onFlip={actions.flip.flip} />
@@ -88,7 +80,7 @@ export function BoardActionsRow({
       <SoundAction />
       {listView ? <ListViewAction /> : null}
       {extra}
-      
+
       <BoardLookMenu />
     </div>
   );

@@ -12,24 +12,19 @@ import {
 } from '@/features/playground/utils/boss-profile';
 import { useUnfinishedFight } from './fight-store';
 
-
-
-
 export interface BossEntry {
   boss: BossProfile;
-  
+
   taunt: string | null;
   href: string;
 }
 
-
 export interface BossTierView {
   key: BossTierKey;
-  
+
   title: string;
   entries: BossEntry[];
 }
-
 
 function tierViewsOf(tiers: BossTier[]): BossTierView[] {
   return tiers.map((tier) => ({
@@ -43,7 +38,6 @@ function tierViewsOf(tiers: BossTier[]): BossTierView[] {
   }));
 }
 
-
 export function useBossList(): {
   bosses: BossProfile[];
   loading: boolean;
@@ -53,16 +47,13 @@ export function useBossList(): {
   const query = useQuery(botsQueryOptions());
   const { refetch } = query;
   const bosses = useMemo(() => bossesOfBots(query.data ?? []), [query.data]);
-  
-  
-  
+
   const refresh = useCallback(() => {
     void refetch();
   }, [refetch]);
 
   return { bosses, loading: query.isPending, error: query.isError, refresh };
 }
-
 
 export function useBossRoster(): {
   tiers: BossTierView[];
@@ -83,16 +74,13 @@ export function useBossRoster(): {
   };
 }
 
-
 export interface ResumeFightView {
-  
   bossName: string;
-  
+
   moves: number;
   href: string;
   drop: () => void;
 }
-
 
 export function useResumeFight(): ResumeFightView | null {
   const { fight, setFight } = useUnfinishedFight();
@@ -104,7 +92,7 @@ export function useResumeFight(): ResumeFightView | null {
 
   return {
     bossName: boss.name,
-    
+
     moves: Math.ceil(fight.moves.length / 2),
     href: bossHref(boss.id),
     drop,

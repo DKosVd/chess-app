@@ -4,7 +4,6 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { STR } from '@/ui/strings';
 import { downloadPgn, pgnFileName } from '@/features/analysis/utils/download-pgn';
 
-
 export function ExportPgnButton({ pgn }: { pgn: string }) {
   if (!pgn.trim()) return null;
 

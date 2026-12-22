@@ -1,12 +1,9 @@
 import type { WeeklyReview } from '@/api/rating';
 import { DEMO_POSITION_IDS } from '@/mocks/data/positions';
 
-
-
 const LITE_ID = 'dd6146ad-4344-4893-b123-a5051e15102b';
 const FREE_ID = '33333333-3333-4333-8333-333333333333';
 const PRO_ID = '0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a';
-
 
 function thisMonday(): string {
   const d = new Date();
@@ -37,7 +34,6 @@ function weekly(demotionRecommended: boolean, over: Partial<WeeklyReview> = {}):
 }
 
 const SEED_WEEKLY: Record<string, WeeklyReview> = {
-  
   [LITE_ID]: weekly(true, {
     trainingDays: 5,
     positionsAttempted: 41,
@@ -47,7 +43,7 @@ const SEED_WEEKLY: Record<string, WeeklyReview> = {
     ratingBefore: 1488,
     ratingAfter: 1500,
     ratingDelta: 12,
-    
+
     reviewPositionIds: DEMO_POSITION_IDS.slice(0, 2),
     groupCode: 'B',
     recommendedTrainer: 'TACTICS',
@@ -83,12 +79,10 @@ function seedWeeklyByUser(): Record<string, WeeklyReview> {
 
 const weeklyByUser: Record<string, WeeklyReview> = seedWeeklyByUser();
 
-
 export function resetRatingState(): void {
   for (const key of Object.keys(weeklyByUser)) delete weeklyByUser[key];
   Object.assign(weeklyByUser, seedWeeklyByUser());
 }
-
 
 export function weeklyReviewFor(userId: string): WeeklyReview {
   return weeklyByUser[userId] ?? weekly(false);

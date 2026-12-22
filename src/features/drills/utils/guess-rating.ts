@@ -10,42 +10,37 @@ import {
   GUESS_RATING_MIN,
 } from '@/features/drills/constants';
 
-
-
-
 export type GuessSide = 'user' | 'player';
 
 export interface GuessRatingInput {
   records: GuessMoveRecord[];
-  
+
   playerElo: number | null;
 }
 
 export interface GuessRatingEstimate {
-  
   rating: number;
-  
+
   base: number;
-  
+
   acpl: number;
-  
+
   playerAcpl: number;
-  
+
   playerBase: number;
-  
+
   cleanShare: number;
-  
+
   cleanMoves: number;
-  
+
   accuracy: number;
   playerElo: number | null;
-  
+
   adjusted: boolean;
-  
+
   counted: number;
   total: number;
 }
-
 
 function advantageFactor(advantageCp: number): number {
   for (const step of GUESS_ACPL_ADVANTAGE_STEPS) {
@@ -54,24 +49,19 @@ function advantageFactor(advantageCp: number): number {
   return 1;
 }
 
-
 function moveOf(record: GuessMoveRecord, side: GuessSide) {
   return side === 'user'
     ? { uci: record.userUci, cp: record.userCp }
     : { uci: record.playerUci, cp: record.playerCp };
 }
 
-
 export function clampedToRoot(rootCp: number, playedCp: number): number {
   return Math.min(playedCp, rootCp);
 }
 
-
-
 export function lossOf(record: GuessMoveRecord, side: GuessSide): number | null {
   const { uci, cp } = moveOf(record, side);
-  
-  
+
   const incomplete = side === 'user' ? record.partial : record.playerPartial;
   if (record.rootCp === null || cp === null || incomplete) return null;
   if (record.bestUci !== null && record.bestUci === uci) return 0;
@@ -79,7 +69,6 @@ export function lossOf(record: GuessMoveRecord, side: GuessSide): number | null 
   const raw = Math.max(0, record.rootCp - clamped);
   return raw * advantageFactor(clamped);
 }
-
 
 export function acplOf(records: GuessMoveRecord[], side: GuessSide): number {
   let total = 0;
@@ -93,21 +82,17 @@ export function acplOf(records: GuessMoveRecord[], side: GuessSide): number {
   return counted === 0 ? GUESS_ACPL_FALLBACK : total / counted;
 }
 
-
 export function countedMoves(records: GuessMoveRecord[], side: GuessSide): number {
   return records.filter((record) => lossOf(record, side) !== null).length;
 }
-
 
 export function ratingFromAcpl(acpl: number): number {
   return Math.round(GUESS_RATING_BASE * Math.exp(-GUESS_RATING_DECAY * acpl));
 }
 
-
 export function accuracyFromAcpl(acpl: number): number {
   return Math.round(100 * 0.995 ** acpl);
 }
-
 
 export function cleanMovesOf(
   records: GuessMoveRecord[],
@@ -121,11 +106,9 @@ export function cleanMovesOf(
   return { count, share: Math.round((count / losses.length) * 100) };
 }
 
-
 export function clampGuessRating(value: number): number {
   return Math.min(GUESS_RATING_MAX, Math.max(GUESS_RATING_MIN, value));
 }
-
 
 export function estimateGuessRating({
   records,
@@ -142,10 +125,8 @@ export function estimateGuessRating({
   const elo = playerElo && playerElo > 0 ? playerElo : null;
   if (elo !== null) {
     if (acpl < playerAcpl) {
-      
       value = Math.max(base, elo + Math.round((playerAcpl - acpl) * GUESS_RATING_ELO_STEP));
     } else if (acpl > playerAcpl) {
-      
       value = Math.min(base, elo - Math.round((acpl - playerAcpl) * GUESS_RATING_ELO_STEP));
     }
   }

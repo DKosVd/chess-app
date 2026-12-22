@@ -3,27 +3,22 @@ import type { AnalysisTarget } from '@/features/analysis/constants';
 import { pgnFromSans } from '@/lib/pgn';
 import type { ChallengePuzzleResult } from '@/features/challenge/constants';
 
-
 export type ChallengeVerdict = 'correct' | 'wrong';
-
 
 export interface ChallengeReviewRow {
   key: string;
   number: number;
   verdict: ChallengeVerdict;
-  
+
   playedSan: string | null;
-  
+
   expectedSan: string | null;
-  
+
   target: AnalysisTarget;
 }
 
-
 export function challengeReviewRows(results: ChallengePuzzleResult[]): ChallengeReviewRow[] {
   return results.map((entry) => {
-    
-    
     const sans = entry.sans.slice(0, -1);
     const line = sans.length > 0 ? pgnFromSans(entry.startFen, sans) : '';
     return {
@@ -36,7 +31,6 @@ export function challengeReviewRows(results: ChallengePuzzleResult[]): Challenge
     };
   });
 }
-
 
 export function useChallengeReview(results: ChallengePuzzleResult[]): ChallengeReviewRow[] {
   return useMemo(() => challengeReviewRows(results), [results]);

@@ -2,16 +2,14 @@ import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import type { SubscriptionInfo } from '@/api/billing';
 
-
 interface SubscriptionStoreState {
-  
   userId: string | null;
   subscription: SubscriptionInfo | null;
-  
+
   attachUser: (userId: string) => void;
-  
+
   grant: (userId: string, sub: SubscriptionInfo) => void;
-  
+
   clear: () => void;
 }
 

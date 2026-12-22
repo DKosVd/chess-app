@@ -4,11 +4,9 @@ import type { PuzzleCatalogEntry } from '@/api/puzzles';
 import { openingLabel, themeLabel } from '@/features/puzzles/constants';
 import { puzzleCatalogQueryOptions } from '@/features/puzzles/api/queries';
 
-
 function matches(entry: PuzzleCatalogEntry, name: string, needle: string): boolean {
   return entry.key.toLowerCase().includes(needle) || name.toLowerCase().includes(needle);
 }
-
 
 export function usePuzzleCatalog() {
   const query = useQuery(puzzleCatalogQueryOptions());
@@ -20,8 +18,6 @@ export function usePuzzleCatalog() {
       entries: PuzzleCatalogEntry[],
       nameOf: (token: string) => string,
     ): PuzzleCatalogEntry[] => {
-      
-      
       return entries.filter((entry) => matches(entry, nameOf(entry.key), needle));
     };
 
@@ -32,18 +28,17 @@ export function usePuzzleCatalog() {
   }, [query.data, needle]);
 
   return {
-    
     loading: query.isPending,
-    
+
     error: query.isError,
-    
+
     refetch: () => void query.refetch(),
-    
+
     search,
     setSearch,
     themes,
     openings,
-    
+
     empty: !query.isPending && !query.isError && themes.length === 0 && openings.length === 0,
   };
 }

@@ -4,7 +4,6 @@ import { DEMO_BOTS, botById } from '@/mocks/state/bots';
 import { UNAUTHORIZED, jsonError } from './helpers';
 import { userIdFromBearer } from './auth';
 
-
 export const botsHandlers = [
   http.get('/api/v1/catalog/bots', ({ request }) => {
     const userId = userIdFromBearer(request);

@@ -15,23 +15,20 @@ import { arrowOfBookMove } from '@/features/catalog/utils/book-arrow';
 import { usePlayedHistory } from '@/features/session/hooks/use-played-history';
 import type { MoveRecord } from '@/features/session/utils/position-solver';
 
-
-
 export interface CourseExplorerView {
-  
   fen: string;
   turn: 'w' | 'b';
-  
+
   viewing: boolean;
-  
+
   lastMove: ReturnType<typeof usePlayedHistory>['lastMove'];
-  
+
   history: ReturnType<typeof usePlayedHistory>;
   flip: { flipped: boolean; flip: () => void };
   showNotation: boolean;
   look: ReturnType<typeof useBoardLook>;
   input: ReturnType<typeof useBoardInput>;
-  
+
   book: {
     moves: CourseExplorerMove[];
     lineCount: number;
@@ -39,28 +36,28 @@ export interface CourseExplorerView {
     isError: boolean;
     refetch: () => void;
   };
-  
+
   bookOpen: boolean;
   toggleBook: () => void;
-  
+
   arrows: BoardArrow[];
-  
+
   hoverMove: (move: CourseExplorerMove) => void;
-  
+
   clearHover: () => void;
-  
+
   playBookMove: (move: CourseExplorerMove) => void;
-  
+
   playUci: (uci: string) => void;
-  
+
   engine: ReturnType<typeof useAnalysisEngine>;
-  
+
   shownTurn: 'w' | 'b';
 }
 
 export function useCourseExplorer(courseId: string | undefined): CourseExplorerView {
   const game = useChessGame(DEFAULT_POSITION);
-  
+
   const records = useMemo<MoveRecord[]>(
     () =>
       game.moveHistory.map((move) => ({
@@ -68,34 +65,25 @@ export function useCourseExplorer(courseId: string | undefined): CourseExplorerV
         color: move.color,
         uci: `${move.from}${move.to}${move.promotion ?? ''}`,
       })),
-    
+
     [game.fen],
   );
-  
-  
+
   const history = usePlayedHistory(DEFAULT_POSITION, game.fen, records);
   const flip = useBoardFlip();
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
-  
+
   const [bookOpen, setBookOpen] = useState(true);
-  
+
   const [hoveredUci, setHoveredUci] = useState<string | null>(null);
 
-  
   const branchFromShown = useCallback(() => {
     if (!history.viewing) return;
     game.truncateTo(history.ply ?? 0);
     history.toEnd();
   }, [game, history]);
 
-  
-  
-  
-  
-  
-  
-  
   const input = useBoardInput({
     fen: history.fen,
     onMove: (from, to, promotion) => {
@@ -104,14 +92,10 @@ export function useCourseExplorer(courseId: string | undefined): CourseExplorerV
     },
   });
 
-  
-  
   const query = useQuery(courseExplorerQueryOptions(courseId, history.fen));
 
-  
   const engine = useAnalysisEngine(history.fen);
 
-  
   const arrows = useMemo<BoardArrow[]>(() => {
     if (!hoveredUci) return [];
     const arrow = arrowOfBookMove(hoveredUci);
@@ -120,7 +104,6 @@ export function useCourseExplorer(courseId: string | undefined): CourseExplorerV
 
   const playBookMove = useCallback(
     (move: CourseExplorerMove) => {
-      
       setHoveredUci(null);
       branchFromShown();
       game.play(move.uci);
@@ -128,7 +111,6 @@ export function useCourseExplorer(courseId: string | undefined): CourseExplorerV
     [game, branchFromShown],
   );
 
-  
   const playUci = useCallback(
     (uci: string) => {
       setHoveredUci(null);
@@ -141,7 +123,6 @@ export function useCourseExplorer(courseId: string | undefined): CourseExplorerV
   const hoverMove = useCallback((move: CourseExplorerMove) => setHoveredUci(move.uci), []);
   const clearHover = useCallback(() => setHoveredUci(null), []);
   const toggleBook = useCallback(() => {
-    
     setHoveredUci(null);
     setBookOpen((previous) => !previous);
   }, []);

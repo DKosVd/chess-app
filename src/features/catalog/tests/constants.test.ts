@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hasCatalogTab, isAfterLearn } from '@/features/catalog/constants';
 
-
 describe('Раздел каталога в адресе', () => {
   it('видит выбранный раздел', () => {
     expect(hasCatalogTab('?tab=courses')).toBe(true);
@@ -15,7 +14,6 @@ describe('Раздел каталога в адресе', () => {
     expect(hasCatalogTab('?tab=everything')).toBe(false);
   });
 });
-
 
 describe('Режим самотеста: «после изучения»', () => {
   it('узнаёт значение в разном написании', () => {
@@ -31,8 +29,6 @@ describe('Режим самотеста: «после изучения»', () =>
   });
 
   it('неизвестный режим читается как дефолт контракта', () => {
-    
-    
     expect(isAfterLearn(undefined)).toBe(true);
     expect(isAfterLearn(null)).toBe(true);
   });

@@ -3,13 +3,11 @@ import type { DrillGame } from '@/api/drills';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 function playerLine(name?: string | null, elo?: number | null): string | null {
   if (!name && elo == null) return null;
   if (!name) return String(elo);
   return elo == null ? name : `${name} (${elo})`;
 }
-
 
 function eventLine(game: DrillGame): string | null {
   const date = game.playedOn?.slice(0, 10).split('-').reverse().join('.');
@@ -17,12 +15,10 @@ function eventLine(game: DrillGame): string | null {
   return parts.length > 0 ? parts.join(' · ') : null;
 }
 
-
 function openingLine(game: DrillGame): string | null {
   const name = [game.opening, game.eco ? `(${game.eco})` : null].filter(Boolean).join(' ');
   return name.length > 0 ? name : null;
 }
-
 
 function PlayerRow({
   color,
@@ -52,7 +48,6 @@ function PlayerRow({
     </li>
   );
 }
-
 
 export function GameMeta({ game }: { game: DrillGame }) {
   const white = playerLine(game.white, game.whiteElo);

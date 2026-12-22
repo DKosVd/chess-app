@@ -12,7 +12,6 @@ import { formatStudyDate } from '@/features/studies/utils/format';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
 
-
 export function MembersDialog({
   id,
   open,

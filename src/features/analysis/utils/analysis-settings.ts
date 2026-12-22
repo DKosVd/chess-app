@@ -2,32 +2,25 @@ import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 import { ENGINE_THREAD_OPTIONS } from '@/features/engine/constants';
 
-
-
 export interface AnalysisSettings {
-  
   enabled: boolean;
-  
+
   movetimeMs: number;
-  
+
   multiPv: number;
-  
+
   hashMb: number;
-  
+
   threads?: number;
-  
+
   showArrows: boolean;
 }
 
-
 export const ANALYSIS_SETTINGS_KEY = 'ctp.analysisSettings.v1';
-
 
 export const MOVETIME_OPTIONS_SECONDS = [1, 2, 5, 10, 30] as const;
 
-
 export const MULTIPV_OPTIONS = [1, 2, 3, 4, 5] as const;
-
 
 export const HASH_OPTIONS_MB = [16, 32, 64, 128] as const;
 
@@ -39,11 +32,9 @@ export const DEFAULT_ANALYSIS_SETTINGS: AnalysisSettings = {
   showArrows: true,
 };
 
-
 function pickOption<T extends number>(options: readonly T[], raw: unknown, fallback: T): T {
   return options.find((option) => option === raw) ?? fallback;
 }
-
 
 export function sanitizeAnalysisSettings(raw: unknown): AnalysisSettings {
   const value: Partial<Record<keyof AnalysisSettings, unknown>> =
@@ -58,11 +49,9 @@ export function sanitizeAnalysisSettings(raw: unknown): AnalysisSettings {
     movetimeMs: pickOption(MOVETIME_OPTIONS_SECONDS, seconds, 30) * 1000,
     multiPv: pickOption(MULTIPV_OPTIONS, value.multiPv, DEFAULT_ANALYSIS_SETTINGS.multiPv),
     hashMb: pickOption(HASH_OPTIONS_MB, value.hashMb, DEFAULT_ANALYSIS_SETTINGS.hashMb),
-    
-    
+
     ...(threads === undefined ? {} : { threads }),
-    
-    
+
     showArrows: value.showArrows !== false,
   };
 }
@@ -92,7 +81,6 @@ export const useAnalysisSettingsStore = create<AnalysisSettingsState>()(
     },
   ),
 );
-
 
 export function useAnalysisSettings() {
   const settings = useAnalysisSettingsStore((state) => state.settings);

@@ -20,7 +20,6 @@ import { referralsHandlers } from './handlers/referrals';
 import { promoHandlers } from './handlers/promo';
 import { gamificationHandlers } from './handlers/gamification';
 
-
 export const handlers: HttpHandler[] = [
   ...authHandlers,
   ...lightHandlers,

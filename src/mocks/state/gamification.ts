@@ -14,8 +14,6 @@ import type { Tier } from '@/api/auth';
 import { SEED_USERS } from '@/mocks/data/users';
 import { todayIsoDate } from '@/lib/today-iso';
 
-
-
 export class MockGamificationError extends Error {
   constructor(
     readonly status: number,
@@ -40,11 +38,9 @@ interface QuestSeed {
   titleKey: string;
 }
 
-
 function quest(seed: QuestSeed): QuestItem {
   return { ...seed };
 }
-
 
 function weightDone(items: QuestItem[]): number {
   const total = items.reduce((sum, item) => sum + item.weight, 0);
@@ -427,7 +423,6 @@ export function purchase(userId: string, sku: string): { item: ShopItem; pebbles
 
   return { item: structuredClone(item), pebbles: state.snapshot.profile.pebbles };
 }
-
 
 export function resetGamificationState(): void {
   for (const key of Object.keys(states)) delete states[key];

@@ -1,15 +1,13 @@
 import { Button } from '@/components/ui/button';
 import { STR } from '@/ui/strings';
 
-
 export function PartyRow({
   loaded,
   meta,
   onOpen,
 }: {
-  
   loaded: boolean;
-  
+
   meta: string | null;
   onOpen: () => void;
 }) {

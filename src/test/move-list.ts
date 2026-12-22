@@ -1,7 +1,6 @@
 import { waitFor, within } from '@testing-library/react';
 import { expect } from 'vitest';
 
-
 export async function expectEmptyMoveList(): Promise<HTMLElement> {
   return waitFor(() => {
     const panel = document.querySelector('[data-move-list]');
@@ -12,7 +11,6 @@ export async function expectEmptyMoveList(): Promise<HTMLElement> {
     return element;
   });
 }
-
 
 export async function expectNoMoveList(): Promise<void> {
   await waitFor(() => {

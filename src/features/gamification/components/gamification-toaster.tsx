@@ -4,7 +4,6 @@ import { TOAST_DURATION_MS } from '@/features/gamification/constants';
 import { STR } from '@/ui/strings';
 import { useGamificationToastStore } from '@/features/gamification/hooks/toast-store';
 
-
 export function GamificationToaster() {
   const toasts = useGamificationToastStore((state) => state.toasts);
   const dismiss = useGamificationToastStore((state) => state.dismiss);

@@ -1,22 +1,18 @@
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
-
 export interface SlabProps extends Omit<React.ComponentProps<'span'>, 'children'> {
-  
   from: string;
-  
+
   to: string;
-  
+
   rim?: string;
-  
+
   fade?: string;
   children?: ReactNode;
 }
 
 export function Slab({ from, to, rim, fade, className, children, ...props }: SlabProps) {
-  
-  
   const faceId = `slab-face-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
   return (
@@ -32,7 +28,6 @@ export function Slab({ from, to, rim, fade, className, children, ...props }: Sla
       }
       {...props}
     >
-      
       <span
         aria-hidden="true"
         data-slab-fade
@@ -45,13 +40,12 @@ export function Slab({ from, to, rim, fade, className, children, ...props }: Sla
         className="relative block h-full w-full"
       >
         <defs>
-          
           <linearGradient id={faceId} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" style={{ stopColor: 'var(--slab-from)' }} />
             <stop offset="1" style={{ stopColor: 'var(--slab-to)' }} />
           </linearGradient>
         </defs>
-        
+
         <g transform="translate(43.5 26.5) scale(1 0.626) rotate(45)">
           <rect
             x="-32"
@@ -62,7 +56,7 @@ export function Slab({ from, to, rim, fade, className, children, ...props }: Sla
             style={{ fill: 'var(--slab-rim)' }}
           />
         </g>
-        
+
         <g transform="translate(43.5 24.25) scale(1 0.551) rotate(45)">
           <rect x="-32" y="-32" width="64" height="64" rx="20.5" fill={`url(#${faceId})`} />
         </g>

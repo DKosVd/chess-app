@@ -12,52 +12,41 @@ import {
   type NavSection,
 } from '@/features/access/constants';
 
-
-
-
 export interface Subs {
-  
   active: boolean;
-  
+
   plan: Tier | null;
 }
 
-
 export interface AccessPlan {
-  
   tier: Tier | null;
   isFree: boolean;
   isLite: boolean;
   isPro: boolean;
-  
+
   paidActive: boolean;
-  
+
   subscriptionStatus: 'NONE' | BillingStatus;
-  
+
   serverStatus: SubscriptionInfo | null;
 }
-
 
 export function canAccess(tier: Tier | null, feature: AccessFeature): boolean {
   return tier !== null && ACCESS[feature].has(tier);
 }
-
 
 export function limitOf(tier: Tier | null, limit: AccessLimit): number {
   const unlimited = tier === 'LITE' || tier === 'PRO';
   return unlimited ? Number.POSITIVE_INFINITY : LIMITS[limit];
 }
 
-
 export function isPremiumVisible(tier: Tier | null, premium: boolean): boolean {
   return !premium || canAccess(tier, 'premiumCourse');
 }
 
-
 export function effectiveTier(tier: Tier | null, subs: Subs): Tier | null {
   return subs.active ? tier : 'FREE';
 }
-
 
 export function planOf(
   tier: Tier | null,
@@ -67,7 +56,7 @@ export function planOf(
   const isFree = tier === 'FREE';
   const isLite = tier === 'LITE';
   const isPro = tier === 'PRO';
-  
+
   const serverStatus = isFree ? null : subscription;
   return {
     tier,
@@ -80,7 +69,6 @@ export function planOf(
   };
 }
 
-
 export interface NavEntry {
   path: string;
   feature?: AccessFeature;
@@ -88,13 +76,12 @@ export interface NavEntry {
     id: AppNavId;
     label: string;
     icon: PhosphorIcon;
-    
+
     section?: NavSection;
-    
+
     children?: readonly NavChildEntry[];
   };
 }
-
 
 export interface NavChildEntry {
   id: AppNavId;
@@ -103,7 +90,6 @@ export interface NavChildEntry {
   icon: PhosphorIcon;
   feature?: AccessFeature;
 }
-
 
 export function navItemsOf<T extends NavEntry>(entries: readonly T[]): NavItem[] {
   return entries
@@ -120,7 +106,6 @@ export function navItemsOf<T extends NavEntry>(entries: readonly T[]): NavItem[]
       };
     });
 }
-
 
 function navChildrenOf(children: readonly NavChildEntry[] | undefined): NavChild[] {
   return (children ?? []).map((child) => ({

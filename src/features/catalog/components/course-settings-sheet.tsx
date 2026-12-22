@@ -11,7 +11,6 @@ import { useCourseSettingsSheet } from '@/features/catalog/hooks/use-course-sett
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 export function CourseSettingsTools({ courseId }: { courseId: string }) {
   const sheet = useCourseSettingsSheet();
   const settings = useCourseSettings(courseId, true);

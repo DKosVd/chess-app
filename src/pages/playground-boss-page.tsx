@@ -13,9 +13,6 @@ import { bossOfBot } from '@/features/playground/utils/boss-profile';
 import { PLAYGROUND_HREF } from '@/features/playground/constants';
 import { PlaygroundFightBoard } from '@/features/playground/components/playground-fight';
 
-
-
-
 function UnknownBoss() {
   return (
     <div className="flex flex-col gap-6 py-4 sm:py-6">
@@ -27,14 +24,11 @@ function UnknownBoss() {
   );
 }
 
-
 function PlaygroundBossBody({ id }: { id: string }) {
   const bot = useQuery(botQueryOptions(id));
 
   if (bot.isPending) return <AreaLoader />;
 
-  
-  
   if (bot.isError) {
     const notFound = bot.error instanceof ApiError && bot.error.status === HTTP_STATUS.NOT_FOUND;
     if (notFound) return <UnknownBoss />;
@@ -59,10 +53,8 @@ function PlaygroundBossBody({ id }: { id: string }) {
 
   if (!bot.data) return <UnknownBoss />;
 
-  
   return <PlaygroundFightBoard key={bot.data.id} boss={bossOfBot(bot.data)} />;
 }
-
 
 export function PlaygroundBossPage() {
   const [, params] = useRoute(ROUTES.playgroundBoss);

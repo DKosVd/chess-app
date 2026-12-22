@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseCookieConsent } from '@/features/cookie-consent/utils/cookie-consent-mode';
 
-
 describe('Согласие на cookie: запись в хранилище', () => {
   it('читает своё решение с датой и редакцией', () => {
     const raw = JSON.stringify({

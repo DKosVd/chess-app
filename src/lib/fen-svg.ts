@@ -1,7 +1,5 @@
 import { Chess } from 'chess.js';
 
-
-
 const GLYPH: Record<string, string> = {
   k: '♚',
   q: '♛',
@@ -13,11 +11,9 @@ const GLYPH: Record<string, string> = {
 
 const CELL = 12;
 
-
 function cellColor(file: number, rank: number): string {
   return (file + rank) % 2 === 0 ? '#f0d9b5' : '#b58863';
 }
-
 
 export function fenToBoardSvg(fen: string, size = 96): string | null {
   let board;

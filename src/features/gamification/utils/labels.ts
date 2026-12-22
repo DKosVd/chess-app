@@ -1,7 +1,5 @@
 import type { Achievement, ShopCategory, ShopItem } from '@/api/gamification';
 
-
-
 const ACHIEVEMENT_COLOR: Record<string, string> = {
   TASKS: 'var(--accent)',
   STREAK: 'var(--gold)',
@@ -21,7 +19,6 @@ const SHOP_COLOR: Record<ShopCategory, string> = {
   frames: 'var(--gold-light)',
   courses: 'var(--accent)',
 };
-
 
 export function humanizeKey(key: string): string {
   const words = key.replace(/[_./-]+/g, ' ').trim();

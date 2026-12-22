@@ -27,7 +27,6 @@ export interface PromoRedemption extends PromoQuote {
   createdAt?: string | null;
 }
 
-
 export const promoApi = {
   async validate(input: PromoValidateInput): Promise<PromoQuote> {
     return request<PromoQuote>('/billing/promo-codes/validate', {

@@ -12,15 +12,12 @@ import { useMasterGameAccess } from '@/features/catalog/hooks/use-master-games';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
-
-
 function CatalogGameBody({ id }: { id: string }) {
   const game = useMasterGameAccess(id);
 
   if (game.isLoading) return <AreaLoader />;
   if (game.isError) return <CatalogLoadError tab="games" onRetry={game.refetch} />;
-  
+
   if (game.locked) return <CatalogLimitGate />;
   if (!game.game) return <CatalogNotFound tab="games" />;
 
@@ -36,14 +33,11 @@ function CatalogGameBody({ id }: { id: string }) {
   );
 }
 
-
 export function CatalogGamePage() {
   const [match, params] = useRoute(ROUTES.catalogGame);
   const id = match ? params?.id : undefined;
 
-  
   if (!id || !isCatalogId(id)) return <CatalogNotFound tab="games" />;
 
-  
   return <CatalogGameBody key={id} id={id} />;
 }

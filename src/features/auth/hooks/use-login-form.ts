@@ -18,7 +18,6 @@ export interface LoginFormValues {
 
 type RootServerError = { serverError?: { message?: string } };
 
-
 export function useLoginForm() {
   const { login, verifyTwoFactor } = useAuth();
   const [challenge, setChallenge] = useState<{ id: string; email: string } | null>(null);

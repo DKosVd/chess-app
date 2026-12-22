@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { squareBadgeStyle, squareCornerStyle } from '@/features/board/utils/square-corner';
 
-
 describe('значок у фигуры: положение на доске', () => {
   it('у внутренней клетки стоит серединой на правом верхнем углу', () => {
     expect(squareBadgeStyle('e5', 'white')).toMatchObject({
@@ -24,7 +23,6 @@ describe('значок у фигуры: положение на доске', () 
   });
 
   it('за чёрных кромка зеркалится вместе с доской', () => {
-    
     expect(squareBadgeStyle('a1', 'black')?.transform).toBe('translate(-100%, 0%)');
     expect(squareBadgeStyle('h1', 'black')?.transform).toBe('translate(-50%, 0%)');
   });

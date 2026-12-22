@@ -34,9 +34,6 @@ import { pluralForm } from '@/lib/plural';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
-
-
 function CourseBackLink() {
   return (
     <Link
@@ -48,19 +45,16 @@ function CourseBackLink() {
   );
 }
 
-
 function CourseColorLine({ color }: { color: string }) {
   return <CourseColorGlyph color={color} className="size-6" />;
 }
-
 
 function CourseMeta({ course }: { course: CoursePage }) {
   const level =
     course.ratingMin != null && course.ratingMax != null
       ? `${course.ratingMin}–${course.ratingMax}`
       : null;
-  
-  
+
   const price = formatRubles(course.priceCents);
 
   return (
@@ -76,7 +70,6 @@ function CourseMeta({ course }: { course: CoursePage }) {
         ) : null}
       </span>
       <ul className="flex flex-col gap-1 text-[15px] text-ink-2">
-        
         <li>
           <CourseColorLine color={course.color} />
           <span className="sr-only">{courseColorLabel(course.color)}</span>
@@ -103,7 +96,6 @@ function CourseMeta({ course }: { course: CoursePage }) {
   );
 }
 
-
 function CourseProgressBar({ trained, total }: { trained: number; total: number }) {
   const percent = total === 0 ? 0 : Math.round((trained / total) * 100);
   return (
@@ -119,7 +111,6 @@ function CourseProgressBar({ trained, total }: { trained: number; total: number 
   );
 }
 
-
 function CourseDescription({ text }: { text: string }) {
   const { expanded, toggle } = useExpandedText();
   const long = descriptionNeedsToggle(text);
@@ -132,7 +123,7 @@ function CourseDescription({ text }: { text: string }) {
       >
         {text}
       </p>
-      
+
       {long ? (
         <button
           type="button"
@@ -148,13 +139,10 @@ function CourseDescription({ text }: { text: string }) {
   );
 }
 
-
 const DESCRIPTION_ID = 'course-description';
-
 
 function CourseHero({ course }: { course: CoursePage }) {
   return (
-    
     <div className="grid max-w-4xl grid-cols-1 gap-5 md:grid-cols-[minmax(0,1fr)_18rem] md:items-start lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="flex min-w-0 flex-col gap-3">
         <div className="flex flex-col gap-1">
@@ -171,16 +159,11 @@ function CourseHero({ course }: { course: CoursePage }) {
   );
 }
 
-
 function CourseReviewLink({ course }: { course: CoursePage }) {
   const due = course.dueCount ?? 0;
 
   return (
     <div
-      
-      
-      
-      
       className={cn(
         'flex max-w-4xl flex-wrap items-center justify-between gap-3',
         'rounded-md border border-accent-edge bg-accent-soft px-3 py-2.5',
@@ -189,7 +172,7 @@ function CourseReviewLink({ course }: { course: CoursePage }) {
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="flex flex-wrap items-center gap-2">
           <span className="text-sm font-medium text-ink">{STR.courseReview.title}</span>
-          
+
           {due > 0 ? (
             <Badge variant="neutral" size="sm">
               {due} {STR.courseReview.dueBadge}
@@ -207,18 +190,15 @@ function CourseReviewLink({ course }: { course: CoursePage }) {
   );
 }
 
-
 function CourseSettingsAside({ courseId, allowed }: { courseId: string; allowed: boolean }) {
   const settings = useCourseSettings(courseId, allowed);
 
   return (
     <aside
-      
       data-course-aside=""
-      
+
       className="relative hidden flex-col gap-3 rounded-md bg-surface px-3 py-2.5 shadow-[var(--shadow-1)] lg:flex"
     >
-      
       <div className="absolute top-1 right-1">
         <CourseSettingsHelp />
       </div>
@@ -238,7 +218,6 @@ function CourseSettingsAside({ courseId, allowed }: { courseId: string; allowed:
   );
 }
 
-
 function CourseBody() {
   const [match, params] = useRoute(ROUTES.course);
   const courseId = match ? params?.id : undefined;
@@ -251,31 +230,29 @@ function CourseBody() {
 
   if (notFound || !course) return <CourseNotFound />;
 
-  
-  
   if (gated) return <CoursePremiumGate />;
 
   return (
     <article className="flex flex-col gap-5">
       <CourseBackLink />
       <CourseHero course={course} />
-      
+
       <CourseReviewLink course={course} />
-      
+
       <VideoBlock
         source={videoSourceOf(course)}
         title={STR.video.titles.course}
         defaultOpen={false}
         onRefresh={() => void refetch()}
       />
-      
+
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <CourseChapters
           courseId={course.id}
           chapters={course.chapters}
           action={<CourseSettingsTools courseId={course.id} />}
         />
-        
+
         <div data-course-side className="flex flex-col gap-3">
           <CourseSettingsAside courseId={course.id} allowed />
           <Link
@@ -293,7 +270,6 @@ function CourseBody() {
     </article>
   );
 }
-
 
 export function CoursePage() {
   return <CourseBody />;

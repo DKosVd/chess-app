@@ -15,19 +15,17 @@ import { DrillNotice } from '@/features/drills/components/drill-notice';
 import { DrillRunner } from '@/features/drills/components/drill-runner';
 import { DrillSetupDialog } from '@/features/drills/components/drill-setup-dialog';
 
-
 export function DrillRunPage() {
   const [match, params] = useRoute(ROUTES.drillRun);
   const search = useSearch();
   const [, navigate] = useLocation();
   const kind = match ? parseDrillKind(params?.kind) : null;
-  
+
   const filter = useMemo(() => parseDrillFilter(search), [search]);
   const mode = useMemo(() => (kind ? parseDrillMode(kind, search) : 'single'), [kind, search]);
-  
+
   const pgn = useMemo(() => parseDrillPgn(search), [search]);
-  
-  
+
   const [setupOpen, setSetupOpen] = useState(() => hasDrillSetup(search));
 
   if (!match) return null;
@@ -39,13 +37,11 @@ export function DrillRunPage() {
     );
   }
 
-  
   const runHref = (nextMode: DrillMode = mode, nextFilter: DrillFilter = filter) =>
     drillRunHref(kind, nextMode, nextFilter, undefined, pgn);
 
   return (
     <>
-      
       <div inert={setupOpen || undefined}>
         <DrillRunner kind={kind} mode={mode} filter={filter} pgn={pgn} paused={setupOpen} />
       </div>
@@ -54,7 +50,7 @@ export function DrillRunPage() {
         open={setupOpen}
         onOpenChange={(open) => {
           setSetupOpen(open);
-          
+
           if (!open) navigate(runHref(), { replace: true });
         }}
         onStart={(href) => {

@@ -4,7 +4,6 @@
 @import './tokens.css';
 @import './error-art.css';
 
-
 @theme inline {
   --color-bg: var(--bg);
   --color-bg-section: var(--bg-section);
@@ -44,7 +43,6 @@
   --color-live-soft: var(--live-soft);
   --color-live-edge: var(--live-edge);
 
-  
   --color-label-brilliant: var(--label-brilliant);
   --color-label-great: var(--label-great);
   --color-label-best: var(--label-best);
@@ -73,10 +71,10 @@
   --color-info-edge: var(--info-edge);
   --color-on-good: var(--on-good);
   --color-on-miss: var(--on-miss);
-  
+
   --color-miss-solid: var(--miss-solid);
   --color-on-miss-solid: var(--on-miss-solid);
-  
+
   --color-caution: var(--caution);
   --color-caution-text: var(--caution-text);
   --color-caution-soft: var(--caution-soft);
@@ -106,13 +104,11 @@
   --radius-lg: var(--radius-lg);
   --radius-card: var(--radius-card);
 
-  
   --spacing-control-compact: var(--control-compact);
   --spacing-control-sm: var(--control-sm);
   --spacing-control-md: var(--control-md);
   --spacing-control-lg: var(--control-lg);
 
-  
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -121,7 +117,6 @@
     border-color: var(--border);
   }
 
-  
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -136,7 +131,7 @@
   html {
     -webkit-text-size-adjust: 100%;
     scrollbar-gutter: stable;
-    
+
     font-size: 106.25%;
   }
 
@@ -144,13 +139,12 @@
     background-color: var(--bg);
     color: var(--ink);
     font-family: var(--font-ui);
-    font-size: 1rem; 
+    font-size: 1rem;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
-  
   ::selection {
     background-color: var(--accent);
     color: var(--accent-ink);
@@ -167,7 +161,6 @@
     scrollbar-color: var(--border-strong) transparent;
   }
 
-  
   :focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
@@ -179,12 +172,10 @@
     text-wrap: balance;
   }
 
-  
   .pad-nav-bar {
     padding-bottom: calc(var(--nav-bar-h) + env(safe-area-inset-bottom, 0px));
   }
 
-  
   .hit-target {
     position: relative;
   }
@@ -201,42 +192,37 @@
 }
 
 @layer utilities {
-  
   .pad-safe-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
-  
   .pad-safe-x {
     padding-left: max(0.25rem, env(safe-area-inset-left, 0px));
     padding-right: max(0.25rem, env(safe-area-inset-right, 0px));
   }
 
-  
   .figure {
     font-variant-numeric: tabular-nums;
     font-feature-settings: 'tnum';
     letter-spacing: -0.01em;
   }
 
-  
   .machine {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
 
-  
   .eval-bar {
     position: relative;
     overflow: hidden;
-    
+
     background-color: var(--eval-black);
   }
 
   .eval-bar-fill {
     position: absolute;
     inset: 0;
-    
+
     background-color: var(--eval-white);
     transition: transform 1s ease;
     will-change: transform;
@@ -247,7 +233,6 @@
     transform-origin: bottom;
   }
 
-  
   .eval-bar-v-flipped .eval-bar-fill {
     transform-origin: top;
   }
@@ -259,14 +244,12 @@
     display: none;
   }
 
-  
   [data-board] [data-piece] > svg {
     transform: scale(var(--board-piece-scale, 1));
     transform-origin: center;
     filter: var(--board-piece-shadow, none);
   }
 
-  
   [data-board] [data-square] > div {
     border-radius: inherit;
   }
@@ -304,7 +287,6 @@
   }
 }
 
-
 @media (max-width: 640px) {
   input:not([type='checkbox'], [type='radio']),
   select,
@@ -312,7 +294,6 @@
     font-size: 1rem;
   }
 }
-
 
 @property --upgrade-angle {
   syntax: '<angle>';
@@ -366,7 +347,6 @@
     animation: none;
   }
 }
-
 
 @keyframes plan-start-bounce {
   0%,

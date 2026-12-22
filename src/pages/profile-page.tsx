@@ -20,13 +20,9 @@ import { pluralForm } from '@/lib/plural';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
-
-
 function ProfileHeader() {
   return <PageHeader title={STR.profile.title} />;
 }
-
 
 function AccountCard({
   name,
@@ -58,7 +54,6 @@ function AccountCard({
   );
 }
 
-
 function PlanCard({ tier }: { tier: string | null }) {
   return (
     <Card>
@@ -67,7 +62,6 @@ function PlanCard({ tier }: { tier: string | null }) {
         <CardDescription>{STR.profile.planHint}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center gap-3">
-        
         {tier ? (
           <Badge size="lg" className="font-semibold tracking-wide uppercase">
             {tier}
@@ -83,7 +77,6 @@ function PlanCard({ tier }: { tier: string | null }) {
     </Card>
   );
 }
-
 
 function SettingsCard() {
   return (
@@ -103,7 +96,6 @@ function SettingsCard() {
     </Card>
   );
 }
-
 
 function RatingCard({
   rating,
@@ -141,7 +133,6 @@ function RatingCard({
     </Card>
   );
 }
-
 
 function DeleteAccountCard({
   asking,
@@ -199,20 +190,18 @@ function DeleteAccountCard({
   );
 }
 
-
 function ProfileBody() {
   const { name, email, rating, ratedPositions, group, isLoading } = useProfileScreen();
   const { logout } = useAuth();
   const deletion = useDeleteAccount();
   const access = useAccess();
-  
+
   const tierLabel = access.plan.tier ? STR.billing.planNames[access.plan.tier] : null;
 
   return (
     <div className="flex flex-col gap-4">
       <AccountCard name={name} email={email} onLogout={logout} />
 
-      
       <div data-profile-columns className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-4">
           <GamificationProfileCard rating={rating} />
@@ -243,7 +232,6 @@ function ProfileBody() {
     </div>
   );
 }
-
 
 export function ProfilePage() {
   return (

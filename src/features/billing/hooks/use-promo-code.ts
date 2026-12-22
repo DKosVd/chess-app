@@ -6,7 +6,6 @@ import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import { STR } from '@/ui/strings';
 
-
 export function usePromoCode() {
   const [code, setCode] = useState('');
   const [quote, setQuote] = useState<PromoQuote | null>(null);
@@ -44,8 +43,7 @@ export function usePromoCode() {
           ? `${STR.billing.promoAppliedDays} ${result.days}`
           : STR.billing.promoApplied,
       );
-      
-      
+
       void profileApi
         .get()
         .then((profile) => useProfileStore.getState().setProfile(profile))

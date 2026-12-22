@@ -11,11 +11,9 @@ import { fill } from '@/lib/fill';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 function TasksHeader() {
   return <PageHeader title={STR.tasks.title} description={STR.tasks.lead} />;
 }
-
 
 function TasksStreak() {
   const { streak, history, isPending } = useStreakHero();
@@ -23,13 +21,11 @@ function TasksStreak() {
   return <StreakHero streak={streak} history={history} detailsHref={ROUTES.stats} />;
 }
 
-
 function TasksBody() {
   const { plan, allowed, pending, counts, complete } = useTasksPage();
 
   if (pending) return <LoadingArea size="lg" className="min-h-[40dvh]" />;
 
-  
   if (!allowed) {
     return (
       <div className="flex flex-col gap-5">
@@ -83,7 +79,6 @@ function TasksBody() {
     </div>
   );
 }
-
 
 export function TasksPage() {
   return (

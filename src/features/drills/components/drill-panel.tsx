@@ -9,7 +9,6 @@ import { drillSetupHref, DRILL_KIND_ICONS, HUB_DRILL_KINDS } from '@/features/dr
 import { resetDrillSettings } from '@/features/drills/utils/drill-settings';
 import { useDrillStats } from '@/features/drills/hooks/use-drill-stats';
 
-
 function DrillKindCard({ kind, stats }: { kind: DrillKind; stats: DrillKindStats | undefined }) {
   const Icon = DRILL_KIND_ICONS[kind];
 
@@ -21,7 +20,6 @@ function DrillKindCard({ kind, stats }: { kind: DrillKind; stats: DrillKindStats
         aria-label={STR.drills.kinds[kind]}
         className="group flex h-full min-w-0 flex-col gap-3 p-4"
       >
-        
         <span
           aria-hidden="true"
           className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-text"
@@ -37,7 +35,6 @@ function DrillKindCard({ kind, stats }: { kind: DrillKind; stats: DrillKindStats
           <span className="text-[15px] text-ink-3">{STR.drills.kindHints[kind]}</span>
         </span>
         <span className="flex items-center justify-between gap-2">
-          
           {stats && stats.attempted > 0 ? (
             <Badge size="md" className="figure">
               {stats.percentCorrect}%{' '}
@@ -56,18 +53,14 @@ function DrillKindCard({ kind, stats }: { kind: DrillKind; stats: DrillKindStats
   );
 }
 
-
 function DrillPanelHeader() {
   return <PageHeader title={STR.drills.title} description={STR.drills.hubLead} />;
 }
-
 
 function DrillPanelBody() {
   const stats = useDrillStats();
 
   return (
-    
-    
     <ul className="grid max-w-5xl grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3">
       {HUB_DRILL_KINDS.map((kind) => (
         <li key={kind} className="min-w-0">
@@ -77,7 +70,6 @@ function DrillPanelBody() {
     </ul>
   );
 }
-
 
 export function DrillPanel() {
   return (

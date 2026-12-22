@@ -3,11 +3,9 @@ import { drillsApi, type DrillAttemptBody, type DrillKind } from '@/api/drills';
 import { useProfileStore } from '@/features/profile/hooks/profile-store';
 import type { DrillAnswer } from './use-drill-solver';
 
-
 export function drillAttemptBody(answer: DrillAnswer): DrillAttemptBody {
   return answer.score === undefined ? { correct: answer.correct } : { score: answer.score };
 }
-
 
 export function useDrillAttempt(kind: DrillKind) {
   return useMutation({

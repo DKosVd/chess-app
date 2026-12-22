@@ -21,7 +21,6 @@ import { EvalAnswer } from './eval-answer';
 import type { DrillAnswer } from '@/features/drills/hooks/use-drill-solver';
 import { useDrillSolver } from '@/features/drills/hooks/use-drill-solver';
 
-
 export function DrillCard({
   item,
   onAnswer,
@@ -33,35 +32,30 @@ export function DrillCard({
   item: DrillItem;
   onAnswer: (answer: DrillAnswer) => void;
   actions?: ReactNode;
-  
+
   result?: ReactNode;
-  
+
   header?: ReactNode;
-  
+
   exit: TaskExit;
 }) {
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
   const solver = useDrillSolver(item, onAnswer);
-  
+
   const flip = useBoardFlip();
 
-  
-  
   const sideToMove = solver.sideToMove;
   const answer = solver.answer;
   const score = answer ? answerScore(answer) : 0;
   const verdict = drillVerdict(score, answer?.verdictSource);
-  
+
   const mark = answer ? lastMoveOfUci(solver.playedUci) : null;
   const markVerdict: MoveVerdict =
     verdict.tone === 'success' ? 'correct' : verdict.tone === 'warning' ? 'neutral' : 'wrong';
-  
-  
-  
-  
+
   const sourceLabel = answer?.verdictSource === 'unchecked' ? STR.drills.verdict.unchecked : null;
-  
+
   const verdictNote: ReactNode = (
     <>
       {answer?.score !== undefined && score !== 1 ? (
@@ -74,7 +68,7 @@ export function DrillCard({
       ) : null}
     </>
   );
-  
+
   const verdictZone = solver.verdictPending ? (
     <p role="status" aria-busy="true" className="flex items-center gap-2 text-sm text-live-text">
       <CircleNotch aria-hidden="true" className="size-4 motion-safe:animate-spin" />
@@ -96,32 +90,29 @@ export function DrillCard({
     <BoardLayout
       header={header}
       back={<TaskBack exit={exit} />}
-      
+
       meta={item.game ? <GameMeta game={item.game} /> : null}
       flip={flip}
-      
-      
-      
+
       turn={solver.isMoveKind ? sideToMove : null}
-      
+
       turnSpace={solver.isMoveKind}
       verdict={verdictZone}
       board={
         <InteractiveBoard
           fen={solver.fen}
-          
+
           lastMove={lastMoveOfUci(solver.playedUci)}
-          
+
           pieceBadge={mark ? moveVerdictBadge(markVerdict, mark.to) : null}
-          
+
           orientation={orientationForSide(solver.sideToMove, flip.flipped)}
           squareStyles={solver.squareStyles}
           look={look}
           showNotation={prefs.showNotation}
-          
-          
+
           busy={solver.verdictPending}
-          
+
           onPieceDrop={solver.isMoveKind && !solver.verdictPending ? solver.makeDrop : undefined}
           onSquareClick={
             solver.isMoveKind && !solver.verdictPending ? solver.selectSquare : undefined
@@ -130,8 +121,6 @@ export function DrillCard({
       }
       panel={
         <>
-          
-
           {answer ? (
             <>
               <DrillSolution
@@ -140,7 +129,7 @@ export function DrillCard({
                 playedLossCp={solver.playedLossCp}
                 candidates={solver.candidates}
               />
-              
+
               {solver.isMoveKind ? null : (
                 <EvalAnswer
                   sideToMove={sideToMove}
@@ -151,7 +140,6 @@ export function DrillCard({
             </>
           ) : (
             <>
-              
               {solver.verdictPending || solver.isMoveKind ? null : (
                 <EvalAnswer
                   sideToMove={sideToMove}
@@ -162,7 +150,6 @@ export function DrillCard({
             </>
           )}
 
-          
           {actions}
         </>
       }

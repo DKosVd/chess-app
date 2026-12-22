@@ -22,28 +22,24 @@ import { cn } from '@/lib/cn';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
 
-
 function BillingHeader() {
   return <PageHeader title={STR.billing.title} description={STR.billing.lead} />;
 }
-
 
 const CELL_LABEL: Record<Exclude<PlanCell, 'limits'>, string> = {
   yes: STR.billing.cellYes,
   no: STR.billing.cellNo,
 };
 
-
 function PlanCellMark({
   cell,
   align = 'center',
 }: {
   cell: PlanCell;
-  
+
   align?: 'center' | 'end';
 }) {
   if (cell === 'limits') {
-    
     return (
       <span className="shrink-0 text-[15px] whitespace-nowrap text-ink-2">
         {STR.billing.cellLimits}
@@ -63,7 +59,7 @@ function PlanCellMark({
       ) : (
         <Check
           aria-hidden="true"
-          
+
           className="size-4 text-accent-text"
         />
       )}
@@ -71,7 +67,6 @@ function PlanCellMark({
     </span>
   );
 }
-
 
 const PlanComparisonTable = memo(function PlanComparisonTable({ tier }: { tier: Tier }) {
   const lastRow = PLAN_COMPARISON.length - 1;
@@ -90,7 +85,7 @@ const PlanComparisonTable = memo(function PlanComparisonTable({ tier }: { tier: 
         >
           <table className="w-full border-separate border-spacing-0 text-[17px]">
             <caption className="sr-only">{STR.billing.comparisonCaption}</caption>
-            
+
             <colgroup>
               <col className="w-[40%] sm:w-[46%]" />
               {COMPARISON_TIERS.map((plan) => (
@@ -160,14 +155,12 @@ const PlanComparisonTable = memo(function PlanComparisonTable({ tier }: { tier: 
         </div>
         <PlanComparisonList tier={tier} />
 
-        
         {PLAN_LIMITS_NOTE ? <p className="text-[15px] text-ink-2">{PLAN_LIMITS_NOTE}</p> : null}
         <p className="text-[15px] text-ink-2">{STR.billing.proNote}</p>
       </CardContent>
     </Card>
   );
 });
-
 
 function PlanComparisonList({ tier }: { tier: Tier }) {
   return (
@@ -208,7 +201,6 @@ function PlanComparisonList({ tier }: { tier: Tier }) {
   );
 }
 
-
 function PlanConditions() {
   return (
     <div className="flex flex-col gap-2">
@@ -229,7 +221,6 @@ function PlanConditions() {
     </div>
   );
 }
-
 
 function CurrentPlan({
   tier,
@@ -259,7 +250,7 @@ function CurrentPlan({
       </CardHeader>
       <CardContent className="flex flex-col gap-1.5">
         <p className="text-xl font-semibold text-ink">{planName}</p>
-        
+
         <p role="status" className="text-sm text-ink-2">
           <span className="font-medium text-ink">{statusTitle}</span> — {statusText}
         </p>
@@ -273,7 +264,6 @@ function CurrentPlan({
   );
 }
 
-
 function BillingBody() {
   const { tier, isPro, subscription, trialDaysLeft, busy, error, startTrial, confirmLite } =
     useBilling();
@@ -283,7 +273,6 @@ function BillingBody() {
   const showConfirm = !isPro && subscription === 'TRIALING';
 
   return (
-    
     <div className="flex w-full flex-col gap-6">
       <div className="grid w-full grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="flex w-full flex-col gap-3">
@@ -319,7 +308,7 @@ function BillingBody() {
                     ? STR.billing.confirm
                     : STR.billing.startTrial}
               </Button>
-              
+
               <p className="text-[15px] text-ink-2">
                 {showConfirm ? STR.billing.confirmLead : STR.billing.startTrialHint}
               </p>
@@ -327,19 +316,15 @@ function BillingBody() {
           ) : null}
         </div>
 
-        
         <PlanConditions />
       </div>
 
-      
       <SubscriptionPlans />
 
-      
       <PlanComparisonTable tier={tier} />
     </div>
   );
 }
-
 
 export function BillingPage() {
   return (

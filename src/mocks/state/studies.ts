@@ -30,8 +30,6 @@ import {
 } from '@/features/studies/constants';
 import { SEED_USERS } from '@/mocks/data/users';
 
-
-
 interface MockStudy {
   id: string;
   ownerId: string;
@@ -77,7 +75,6 @@ const VIEWER_PERMISSIONS: StudyPermissions = {
   canShare: false,
   canManageMembers: false,
 };
-
 
 export function resetStudiesState(): void {
   studies.clear();
@@ -144,7 +141,6 @@ function treeOf(pgn: string): { tree: StudyTree; startFen: string } {
   };
 }
 
-
 function afterFen(parentFen: string, uci: string): string {
   return play(parentFen, uci)?.fen ?? parentFen;
 }
@@ -157,7 +153,6 @@ function countMoves(nodes: readonly PgnMove[]): number {
   return total;
 }
 
-
 function levelOf(nodes: readonly PgnMove[], parentFen: string): StudyNode[] {
   const head = nodes[0];
   if (!head) return [];
@@ -169,7 +164,7 @@ function levelOf(nodes: readonly PgnMove[], parentFen: string): StudyNode[] {
     ...(head.comment ? { comment: head.comment } : {}),
     children: levelOf(nodes.slice(1), mainFen),
   };
-  
+
   const alternatives = head.variations.flatMap((line) => levelOf(line, parentFen));
   return [main, ...alternatives];
 }
@@ -414,7 +409,6 @@ export function listMembers(userId: string, id: string): StudyMembersResponse {
   return { items, total: items.length };
 }
 
-
 export function listRemovedMembers(userId: string, id: string): StudyRemovedMembersResponse {
   const study = findStudy(id);
   requireOwner(study, userId);
@@ -430,7 +424,6 @@ export function listRemovedMembers(userId: string, id: string): StudyRemovedMemb
     }));
   return { items, total: items.length };
 }
-
 
 export function restoreMember(userId: string, id: string, memberId: string): void {
   const study = findStudy(id);

@@ -1,7 +1,5 @@
-
 import { PROGRESS_CATEGORIES } from '@/api/progress';
 import type { CategoryRating, PuzzleTagRating } from '@/api/profile';
-
 
 export const RADAR_MAX_AXES = 8;
 
@@ -11,17 +9,13 @@ export const RADAR_SIZE = 240;
 
 export const RADAR_INSET = 14;
 
-
 export const RADAR_LABEL_GAP = 12;
 
 export const RADAR_MIN_SPAN = 80;
 
-
 export const RADAR_BASE_RADIUS = 0.6;
 
-
 const RADAR_RINGS = [1, 0.8, RADAR_BASE_RADIUS] as const;
-
 
 export const RADAR_COLORS = [
   'var(--series-1)',
@@ -34,25 +28,21 @@ export const RADAR_COLORS = [
   'var(--series-8)',
 ] as const;
 
-
 export function radarColorAt(index: number): string {
   return RADAR_COLORS[index % RADAR_COLORS.length]!;
 }
 
-
 export interface RadarInput {
   label: string;
   value: number;
-  
+
   color: string;
 }
-
 
 export interface RadarAxis extends RadarInput {
   tag: string;
   kind: string | null;
 }
-
 
 export interface RadarVertex {
   x: number;
@@ -60,48 +50,43 @@ export interface RadarVertex {
   axis: RadarInput;
 }
 
-
 export interface RadarSpoke {
   x: number;
   y: number;
   color: string;
 }
 
-
 export interface RadarLabel {
-  
   x: number;
   y: number;
-  
+
   anchor: 'start' | 'middle' | 'end';
-  
+
   dy: number;
-  
+
   text: string;
-  
+
   value: number;
 }
 
 export interface RadarGeometry {
   vertices: RadarVertex[];
-  
+
   polygon: string;
-  
+
   rings: string[];
-  
+
   spokes: RadarSpoke[];
-  
+
   labels: RadarLabel[];
-  
+
   lo: number;
   hi: number;
 }
 
-
 function round(value: number): number {
   return Math.round(value * 100) / 100;
 }
-
 
 function angleAt(index: number, count: number): number {
   return (Math.PI * 2 * index) / count - Math.PI / 2;
@@ -122,7 +107,6 @@ function ringPoints(count: number, radius: number, center: number): string {
   }).join(' ');
 }
 
-
 export function radarGeometry(
   axes: readonly RadarInput[],
   size = RADAR_SIZE,
@@ -139,14 +123,11 @@ export function radarGeometry(
   const hi = max + pad;
 
   const vertices = axes.map((axis, index) => {
-    
-    
     const share = (axis.value - lo) / (hi - lo);
     const value = radius * (RADAR_BASE_RADIUS + (1 - RADAR_BASE_RADIUS) * share);
     return { ...pointAt(index, axes.length, value, center), axis };
   });
 
-  
   const labels: RadarLabel[] = axes.map((axis, index) => {
     const angle = angleAt(index, axes.length);
     const cos = Math.cos(angle);
@@ -174,7 +155,6 @@ export function radarGeometry(
   };
 }
 
-
 export function radarAxesOf(
   tags: readonly PuzzleTagRating[] | undefined,
   nameOf: (kind: string | null, tag: string) => string,
@@ -193,7 +173,6 @@ export function radarAxesOf(
     }));
 }
 
-
 export function categoryRadarAxes(
   categories: readonly CategoryRating[] | undefined,
   nameOf: (category: string) => string,
@@ -202,7 +181,7 @@ export function categoryRadarAxes(
 
   return PROGRESS_CATEGORIES.flatMap((code, index) => {
     const rating = byCode.get(code)?.rating;
-    
+
     if (typeof rating !== 'number') return [];
     return [{ label: nameOf(code), value: rating, color: radarColorAt(index) }];
   });

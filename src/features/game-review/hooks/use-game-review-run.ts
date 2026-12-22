@@ -10,32 +10,30 @@ import {
 } from '@/features/game-review/utils/depth';
 import type { ReviewGame } from '@/features/game-review/utils/review-game';
 
-
-
 export type ReviewRunStatus = 'idle' | 'running' | 'ready' | 'failed';
 
 export interface GameReviewRun {
   status: ReviewRunStatus;
-  
+
   done: number;
   total: number;
-  
+
   stopped: boolean;
-  
+
   supported: boolean;
   analysis: ReviewAnalysis | null;
-  
+
   depth: AnalysisDepth;
-  
+
   restored: boolean;
-  
+
   depthKnown: boolean;
-  
+
   dropped: number;
-  
+
   budgetMs: number;
   start: (depth: AnalysisDepth) => void;
-  
+
   retry: () => void;
   stop: () => void;
 }
@@ -49,13 +47,13 @@ interface RunState {
   depth: AnalysisDepth;
   dropped: number;
   budgetMs: number;
-  
+
   restored: boolean;
 }
 
 export function useGameReviewRun(
   game: ReviewGame,
-  
+
   initial: { analysis: ReviewAnalysis; depth: AnalysisDepth | null } | null = null,
 ): GameReviewRun {
   const [state, setState] = useState<RunState>(() => ({
@@ -70,7 +68,7 @@ export function useGameReviewRun(
     restored: initial !== null,
   }));
   const abortRef = useRef<AbortController | null>(null);
-  
+
   const runIdRef = useRef(0);
 
   const stop = useCallback(() => {
@@ -80,7 +78,6 @@ export function useGameReviewRun(
 
   const start = useCallback(
     (depth: AnalysisDepth) => {
-      
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
@@ -96,7 +93,7 @@ export function useGameReviewRun(
         depth,
         dropped: 0,
         budgetMs: positionBudgetMs(depth),
-        
+
         restored: false,
       });
 
@@ -112,13 +109,10 @@ export function useGameReviewRun(
       )
         .then((analysis) => {
           if (runIdRef.current !== runId) return;
-          
-          
-          
+
           const judged = analysis.moves.some((move) => move.label !== null);
           const aborted = controller.signal.aborted;
-          
-          
+
           const dropped = analysis.evaluations.filter((item) => item === null).length;
           setState((prev) => ({
             ...prev,
@@ -135,12 +129,8 @@ export function useGameReviewRun(
     [game],
   );
 
-  
-  
-  
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  
   const retry = useCallback(() => start(state.depth), [start, state.depth]);
 
   return {

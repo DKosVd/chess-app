@@ -29,11 +29,7 @@ import { cn } from '@/lib/cn';
 import { longDate } from '@/lib/format-date';
 import { STR } from '@/ui/strings';
 
-
-
-
 const REVIEW_PREVIEW_PX = 240;
-
 
 function reviewDateLabel(row: ReviewItem): string | null {
   const iso = (row.nextReviewAt ?? row.masteredAt)?.slice(0, 10);
@@ -41,10 +37,6 @@ function reviewDateLabel(row: ReviewItem): string | null {
   const date = longDate(iso, STR.date.months);
   return row.nextReviewAt ? `${STR.review.dueOn} ${date}` : `${STR.review.masteredOn} ${date}`;
 }
-
-
-
-
 
 function ReviewBoardThumb({ svg, fen }: { svg?: string; fen: string }) {
   const src = boardPreviewUrl(svg, fen, REVIEW_PREVIEW_PX);
@@ -62,12 +54,9 @@ function ReviewBoardThumb({ svg, fen }: { svg?: string; fen: string }) {
   );
 }
 
-
 function rowKey(item: ReviewItem): string {
-  
   return item.positionId ?? item.drillItemId ?? item.fen ?? item.questionTitle;
 }
-
 
 const ReviewPositionCard = memo(function ReviewPositionCard({
   item,
@@ -76,7 +65,7 @@ const ReviewPositionCard = memo(function ReviewPositionCard({
 }: {
   item: ReviewItem;
   pending: boolean;
-  
+
   onToggleFavourite: (positionId: string) => void;
 }) {
   const date = reviewDateLabel(item);
@@ -85,9 +74,8 @@ const ReviewPositionCard = memo(function ReviewPositionCard({
 
   const body = (
     <>
-      
       <ReviewBoardThumb svg={item.boardSvg} fen={item.fen} />
-      
+
       <div className="flex min-w-0 flex-col gap-2 px-4 py-3">
         <div className="flex flex-wrap items-center gap-1.5">
           <ReviewStatusChips chips={reviewChips(item)} />
@@ -99,10 +87,9 @@ const ReviewPositionCard = memo(function ReviewPositionCard({
         </div>
         <CardTitle className="line-clamp-2">{item.topic}</CardTitle>
         <CardDescription className="text-ink-3">
-          
           {[item.category, date].filter(Boolean).join(' · ')}
         </CardDescription>
-        
+
         {item.editorialRating > 0 ? (
           <p className="figure text-[15px] text-ink-2">
             {STR.review.ratingLabel}: {formatRating(item.editorialRating)}
@@ -116,7 +103,6 @@ const ReviewPositionCard = memo(function ReviewPositionCard({
     <li className="min-w-0">
       <Card className={`relative overflow-hidden ${CARD_HOVER}`}>
         {target ? (
-          
           <Link
             href={target.href}
             aria-label={`${target.label}: ${item.topic}`}
@@ -140,11 +126,9 @@ const ReviewPositionCard = memo(function ReviewPositionCard({
   );
 });
 
-
 function ReviewPanelBody({ panel }: { panel: ReviewPanelState }) {
   return (
     <div className="flex flex-col gap-5">
-      
       <div
         role="group"
         aria-label={STR.review.filtersLabel}
@@ -158,7 +142,6 @@ function ReviewPanelBody({ panel }: { panel: ReviewPanelState }) {
             aria-pressed={panel.filter === filter}
             onClick={() => panel.setFilter(filter)}
             className={cn(
-              
               'inline-flex min-h-11 shrink-0 items-center rounded-md border px-3.5 text-sm font-medium transition-colors',
               panel.filter === filter
                 ? 'border-accent bg-accent text-accent-ink'
@@ -170,7 +153,6 @@ function ReviewPanelBody({ panel }: { panel: ReviewPanelState }) {
         ))}
       </div>
 
-      
       {panel.kindAvailable ? (
         <div>
           <Select
@@ -192,7 +174,6 @@ function ReviewPanelBody({ panel }: { panel: ReviewPanelState }) {
       {panel.isLoading ? (
         <LoadingArea />
       ) : panel.isError ? (
-        
         <div className="flex flex-col items-start gap-2">
           <p role="alert" className="text-sm text-miss-text">
             {STR.review.errorLoad}
@@ -202,7 +183,6 @@ function ReviewPanelBody({ panel }: { panel: ReviewPanelState }) {
           </Button>
         </div>
       ) : panel.rows.length === 0 ? (
-        
         panel.filter === REVIEW_DEFAULT_FILTER ? (
           <p className="text-sm text-ink-2">{STR.review.empty}</p>
         ) : (
@@ -219,7 +199,6 @@ function ReviewPanelBody({ panel }: { panel: ReviewPanelState }) {
           </div>
         )
       ) : (
-        
         <div className="relative">
           <ul
             data-review-grid
@@ -235,7 +214,7 @@ function ReviewPanelBody({ panel }: { panel: ReviewPanelState }) {
               />
             ))}
           </ul>
-          
+
           {panel.isFetching ? (
             <div className="absolute inset-0 z-10 rounded-md bg-bg/70 backdrop-blur-[2px]">
               <div className="sticky top-[45vh] flex justify-center">
@@ -246,7 +225,6 @@ function ReviewPanelBody({ panel }: { panel: ReviewPanelState }) {
         </div>
       )}
 
-      
       {!panel.isLoading && !panel.isError ? (
         <Pager
           page={panel.page}
@@ -259,7 +237,6 @@ function ReviewPanelBody({ panel }: { panel: ReviewPanelState }) {
   );
 }
 
-
 function ReviewPicking({
   userId,
   starting,
@@ -267,7 +244,7 @@ function ReviewPicking({
   onStart,
 }: {
   userId: string | undefined;
-  
+
   starting: boolean;
   startError: string | null;
   onStart: () => void;
@@ -276,18 +253,18 @@ function ReviewPicking({
   return (
     <div className="flex flex-col gap-6">
       <ReviewHeader />
-      
+
       {startError ? (
         <p role="alert" className="text-sm text-miss-text">
           {startError}
         </p>
       ) : null}
-      
+
       <Button
         type="button"
         size="lg"
         className="self-start"
-        
+
         disabled={starting || panel.isLoading || panel.readyCount === 0}
         onClick={onStart}
       >
@@ -297,8 +274,6 @@ function ReviewPicking({
     </div>
   );
 }
-
-
 
 function ReviewFlow() {
   const { user } = useAuth();
@@ -310,7 +285,7 @@ function ReviewFlow() {
       userId={user?.id}
       starting={starting}
       startError={error}
-      
+
       onStart={() => {
         void start().then((sessionId) => {
           if (sessionId) navigate(reviewProgressHref(sessionId));
@@ -319,7 +294,6 @@ function ReviewFlow() {
     />
   );
 }
-
 
 function ReviewLockedBody() {
   return (
@@ -330,19 +304,15 @@ function ReviewLockedBody() {
   );
 }
 
-
 function ReviewBody() {
   const { status, canAccess } = useAccess();
 
-  
-  
   if (status !== 'ready') return <AreaLoader />;
-  
+
   if (!canAccess('review')) return <ReviewLockedBody />;
 
   return <ReviewFlow />;
 }
-
 
 export function ReviewPage() {
   return <ReviewBody />;

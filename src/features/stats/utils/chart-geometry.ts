@@ -1,26 +1,20 @@
-
 export interface RatingPoint {
   at: string;
   rating: number;
-  
+
   delta: number | null;
 }
-
-
-
 
 export const CHART_W = 320;
 export const CHART_H = 120;
 export const CHART_PAD_X = 8;
 export const CHART_PAD_Y = 14;
 
-
 export interface ChartCoord {
   x: number;
   y: number;
   point: RatingPoint;
 }
-
 
 export interface ChartGridLine {
   y: number;
@@ -29,24 +23,23 @@ export interface ChartGridLine {
 
 export interface ChartGeometry {
   coords: ChartCoord[];
-  
+
   valueLabel: { x: number; anchor: 'middle' | 'end' };
-  
+
   line: string;
-  
+
   area: string;
   last: ChartCoord;
   first: ChartCoord;
-  
+
   grid: ChartGridLine[];
-  
+
   min: number;
-  
+
   max: number;
-  
+
   step: number;
 }
-
 
 export function chartGeometry(points: readonly RatingPoint[]): ChartGeometry | null {
   if (points.length === 0) return null;
@@ -77,8 +70,6 @@ export function chartGeometry(points: readonly RatingPoint[]): ChartGeometry | n
     { y: y(min), label: String(Math.round(min)) },
   ];
 
-  
-  
   const valueAnchor: 'middle' | 'end' = last.x > CHART_W - 40 ? 'end' : 'middle';
   const valueLabel = {
     x: valueAnchor === 'end' ? CHART_W - CHART_PAD_X : Math.max(last.x, 14),
@@ -87,7 +78,6 @@ export function chartGeometry(points: readonly RatingPoint[]): ChartGeometry | n
 
   return { coords, line, area, last, first, grid, min, max, step, valueLabel };
 }
-
 
 export function nearestPointIndex(geom: ChartGeometry, viewBoxX: number): number {
   const index = Math.round((viewBoxX - CHART_PAD_X) / geom.step);

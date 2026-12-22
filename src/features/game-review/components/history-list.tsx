@@ -11,9 +11,6 @@ import { cn } from '@/lib/cn';
 import { fill } from '@/lib/fill';
 import { STR } from '@/ui/strings';
 
-
-
-
 function HistoryEmpty() {
   return (
     <Card>
@@ -27,7 +24,7 @@ function HistoryEmpty() {
 
 export function GameReviewHistoryBody() {
   const history = useGameReviewHistory();
-  
+
   const limit = historyLimitOf(useAccess().plan);
 
   if (history.failed) {

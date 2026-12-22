@@ -11,7 +11,6 @@ import { renderApp } from '@/test/render-app';
 import { LEGAL } from '@/ui/legal';
 import { STR } from '@/ui/strings';
 
-
 describe('Правовые документы: страницы', () => {
   it.each(LEGAL_DOC_IDS)('гость открывает документ «%s» и видит его текст', async (id) => {
     await renderApp(LEGAL_DOC_PATHS[id], { as: null });

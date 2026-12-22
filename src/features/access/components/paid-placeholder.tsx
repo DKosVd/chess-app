@@ -6,15 +6,12 @@ import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import { PAID_BENEFITS } from '@/features/access/utils/paid-benefits';
 
-
-
-
 function PaidPlaceholderArea({
   className,
   titleAs: Title = 'h2',
 }: {
   className?: string;
-  
+
   titleAs?: 'h1' | 'h2';
 }) {
   return (
@@ -51,7 +48,6 @@ function PaidPlaceholderArea({
   );
 }
 
-
 function PaidPlaceholderCard({ className }: { className?: string }) {
   return (
     <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-2', className)}>
@@ -72,14 +68,13 @@ function PaidPlaceholderCard({ className }: { className?: string }) {
   );
 }
 
-
 export function PaidPlaceholder({
   size = 'area',
   titleAs,
   className,
 }: {
   size?: 'area' | 'card';
-  
+
   titleAs?: 'h1' | 'h2';
   className?: string;
 }) {

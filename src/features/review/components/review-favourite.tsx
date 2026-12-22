@@ -2,7 +2,6 @@ import { Heart } from '@phosphor-icons/react';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 export function FavouriteButton({
   active,
   pending,
@@ -12,7 +11,7 @@ export function FavouriteButton({
   active: boolean;
   pending: boolean;
   onToggle: () => void;
-  
+
   className?: string;
 }) {
   return (
@@ -23,7 +22,6 @@ export function FavouriteButton({
       disabled={pending}
       onClick={onToggle}
       className={cn(
-        
         'hit-target grid size-8 place-items-center rounded-md border transition-colors',
         active
           ? 'border-live-edge bg-live-soft text-live-text'

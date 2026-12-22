@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 import { useLocation } from 'wouter';
 import { useSidebar } from '@/components/ui/sidebar';
 
-
 export function useCloseMenuOnNavigate(): void {
   const [location] = useLocation();
   const { closeDrawer } = useSidebar();

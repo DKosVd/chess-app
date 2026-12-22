@@ -4,7 +4,6 @@ import { usePurchase, useShop } from '@/features/gamification/hooks/use-gamifica
 import { ApiError } from '@/lib/api';
 import { STR } from '@/ui/strings';
 
-
 export function useShopPage() {
   const query = useShop();
   const purchase = usePurchase();

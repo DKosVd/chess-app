@@ -7,8 +7,6 @@ import {
   videoSourceOf,
 } from '../utils/video-source';
 
-
-
 function media(overrides: Partial<MediaRef>): MediaRef {
   return { id: 'media-1', kind: 'video', url: '/demo/clip.mp4', ...overrides };
 }
@@ -38,7 +36,7 @@ describe('видео: какой кадр', () => {
       }),
     });
     expect(source?.frame).toBe('iframe');
-    
+
     expect(source?.url).toBe('/video/player/video/abc');
   });
 
@@ -53,7 +51,7 @@ describe('видео: какой кадр', () => {
     expect(
       videoSourceOf({ video: media({ provider: 's3' }), videoId: '/demo/other.mp4' })?.url,
     ).toBe('/demo/clip.mp4');
-    
+
     expect(
       videoSourceOf({
         video: media({ id: '', url: 'javascript:alert(1)' }),
@@ -63,12 +61,10 @@ describe('видео: какой кадр', () => {
   });
 
   it('файл играем прямой ссылкой хранилища — без ретрансляции через наш бэкенд', () => {
-    
     const source = videoSourceOf({
       video: media({ provider: 's3', url: 'https://s3.example/videos/clip.mp4?sig=1' }),
     });
 
-    
     expect(source).toMatchObject({
       frame: 'video',
       url: 'https://s3.example/videos/clip.mp4?sig=1',
@@ -88,7 +84,6 @@ describe('видео: какой кадр', () => {
 
 describe('видео: путь прокси для страницы плеера', () => {
   it('свой хост → наш `/video`, путь и подпись переносятся байт в байт', () => {
-    
     expect(hostedPlayerPath('https://runtime.video.cloud.yandex.net/player/video/abc')).toBe(
       '/video/player/video/abc',
     );
@@ -100,7 +95,6 @@ describe('видео: путь прокси для страницы плеера
   });
 
   it('чужой хост, другая схема и похожий домен не переписываются', () => {
-    
     for (const url of [
       'https://example.com/player/video/abc',
       'http://runtime.video.cloud.yandex.net/player/video/abc',
@@ -114,7 +108,7 @@ describe('видео: путь прокси для страницы плеера
 
   it('`..` в пути не протаскиваем через прокси', () => {
     expect(hostedPlayerPath('https://runtime.video.cloud.yandex.net/player/../secret')).toBeNull();
-    
+
     expect(hostedPlayerPath('https://runtime.video.cloud.yandex.net/player/a..b')).toBe(
       '/video/player/a..b',
     );

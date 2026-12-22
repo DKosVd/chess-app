@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 
-
 const QUERY = '(prefers-color-scheme: dark)';
 
 export function usePrefersDark(): boolean {

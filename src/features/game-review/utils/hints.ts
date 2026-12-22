@@ -13,9 +13,6 @@ import {
   type AttackedPiece,
 } from './tactics';
 
-
-
-
 const GOOD_LABELS: ReadonlySet<MoveLabel> = new Set<MoveLabel>([
   'brilliant',
   'great',
@@ -24,22 +21,17 @@ const GOOD_LABELS: ReadonlySet<MoveLabel> = new Set<MoveLabel>([
   'good',
 ]);
 
-
 const OPENING_PLIES = 20;
 
-
 const CAPTURE_MIN_VALUE = 3;
-
 
 function pieceName(type: PieceSymbol): string {
   return STR.gameReview.pieceNom[type];
 }
 
-
 function pieceAccusative(type: PieceSymbol): string {
   return STR.gameReview.pieceAcc[type];
 }
-
 
 function joinPieces(pieces: readonly AttackedPiece[]): string {
   const names = pieces.map((piece) => pieceName(piece.type));
@@ -49,22 +41,20 @@ function joinPieces(pieces: readonly AttackedPiece[]): string {
 }
 
 export interface MoveHintInput {
-  
   fenBefore: string;
-  
+
   fenAfter: string;
-  
+
   move: Move;
-  
+
   ply: number;
-  
+
   label: MoveLabel | null;
-  
+
   isSacrifice: boolean;
-  
+
   bestMoveSan: string | null;
 }
-
 
 function badFallback(label: MoveLabel, bestMoveSan: string | null): string {
   const hints = STR.gameReview.hints;
@@ -78,7 +68,6 @@ function badFallback(label: MoveLabel, bestMoveSan: string | null): string {
   }
   return bestMoveSan ? fill(hints.inaccuracy, { best: bestMoveSan }) : hints.inaccuracyShort;
 }
-
 
 function goodFallback(label: MoveLabel): string {
   const hints = STR.gameReview.hints;
@@ -96,7 +85,6 @@ function goodFallback(label: MoveLabel): string {
   }
 }
 
-
 export function buildMoveHint(input: MoveHintInput): string {
   const { fenBefore, fenAfter, move, ply, label, isSacrifice, bestMoveSan } = input;
   if (!label) return '';
@@ -107,7 +95,6 @@ export function buildMoveHint(input: MoveHintInput): string {
     before = new Chess(fenBefore);
     after = new Chess(fenAfter);
   } catch {
-    
     return '';
   }
 
@@ -116,12 +103,9 @@ export function buildMoveHint(input: MoveHintInput): string {
   const moverColor = move.color;
 
   if (!GOOD_LABELS.has(label)) {
-    
-    
     if (label === 'miss') return badFallback(label, bestMoveSan);
     const hanging = detectHangingPiece(after);
     if (hanging) {
-      
       return fill(STR.gameReview.hints.hanging, {
         piece: pieceName(hanging.type),
         square: hanging.square,

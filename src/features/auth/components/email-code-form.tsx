@@ -5,7 +5,6 @@ import { Label } from '@/components/ui/label';
 import type { CodeFormValues, ResendState } from '@/features/auth/utils/two-factor';
 import { STR } from '@/ui/strings';
 
-
 export function EmailCodeForm({
   title,
   hint,
@@ -23,19 +22,19 @@ export function EmailCodeForm({
 }: {
   title: string;
   hint: string;
-  
+
   idPrefix: string;
   email: string | null;
   register: UseFormRegister<CodeFormValues>;
   rules: RegisterOptions<CodeFormValues, 'code'>;
   errors: FieldErrors<CodeFormValues>;
-  
+
   error: string | null | undefined;
   resendState: ResendState;
   isVerifying: boolean;
   onSubmit: React.FormEventHandler<HTMLFormElement>;
   onResend: () => void;
-  
+
   back?: { label: string; onClick: () => void };
 }) {
   const hintId = `${idPrefix}-code-hint`;

@@ -1,16 +1,12 @@
 import type { ReviewItem } from '@/api/review';
 
-
 export type ReviewBadge = 'READY' | 'SCHEDULED' | 'MASTERED' | 'NONE';
-
 
 export function reviewBadge(item: Pick<ReviewItem, 'reviewStatus'>): ReviewBadge {
   return item.reviewStatus ?? 'NONE';
 }
 
-
 export type ReviewChipKey = ReviewBadge | 'MISTAKES' | 'WITH_HELP';
-
 
 export function reviewChips(
   item: Pick<ReviewItem, 'reviewStatus' | 'failures' | 'hintsUsed'>,

@@ -7,12 +7,11 @@ import { UCI_LIMIT_GRACE_MS } from '@/features/engine/utils/uci';
 import type { EnginePolicy } from '@/features/engine/utils/policy';
 import { cachedEvaluation, rememberEvaluation } from './eval-cache';
 
-
 export async function evaluatePosition(
   fen: string,
   policy: EnginePolicy,
   budgetMs: number,
-  
+
   signal?: AbortSignal,
 ): Promise<EngineEval | null> {
   const cached = cachedEvaluation(fen, policy);
@@ -25,8 +24,7 @@ export async function evaluatePosition(
     multiPv: policy.multiPv,
     threads: policy.threads,
     options: { Hash: policy.hashMb },
-    
-    
+
     safetyTimeoutMs: budgetMs + UCI_LIMIT_GRACE_MS,
   });
   const timer = window.setTimeout(() => handle.cancel(), budgetMs);
@@ -36,12 +34,10 @@ export async function evaluatePosition(
   try {
     const evaluation = await handle.promise;
     if (!evaluation.complete) return null;
-    
-    
+
     rememberEvaluation(fen, policy, evaluation);
     return evaluation;
   } catch {
-    
     return null;
   } finally {
     window.clearTimeout(timer);

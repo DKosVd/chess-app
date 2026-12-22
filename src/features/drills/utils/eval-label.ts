@@ -6,13 +6,9 @@ import {
   type EvalCategoryId,
 } from '@/features/drills/constants';
 
-
-
-
 export function capitalizeFirst(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
-
 
 export function evalCategoryLabel(category: EvalCategory, sideToMove: 'w' | 'b'): string {
   const phrase = STR.drills.evalPhrases[category.degree];
@@ -21,7 +17,6 @@ export function evalCategoryLabel(category: EvalCategory, sideToMove: 'w' | 'b')
   const side = better === 'w' ? STR.drills.sideWhite : STR.drills.sideBlack;
   return `${phrase} ${side}`;
 }
-
 
 const OPPOSITE_CATEGORY_ID: Record<EvalCategoryId, EvalCategoryId> = {
   losing: 'winning',
@@ -33,11 +28,9 @@ const OPPOSITE_CATEGORY_ID: Record<EvalCategoryId, EvalCategoryId> = {
   winning: 'losing',
 };
 
-
 const CATEGORY_BY_ID = Object.fromEntries(
   EVAL_CATEGORIES.map((category) => [category.id, category]),
 ) as Record<EvalCategoryId, EvalCategory>;
-
 
 export function evalCategoryDisplay(
   category: EvalCategory,
@@ -46,7 +39,6 @@ export function evalCategoryDisplay(
   const shown = sideToMove === 'w' ? category : CATEGORY_BY_ID[OPPOSITE_CATEGORY_ID[category.id]];
   return { symbol: shown.symbol, rangeLabel: shown.rangeLabel };
 }
-
 
 export function evalValueLabel(centipawns: number, sideToMove: 'w' | 'b'): string {
   const whitePov = sideToMove === 'w' ? centipawns : -centipawns;

@@ -1,10 +1,8 @@
 import * as React from 'react';
 import { cn } from '@/lib/cn';
 
-
 export const CARD_HOVER =
   'transition-[background-color,box-shadow] hover:bg-surface-3 hover:shadow-[var(--shadow-2)]';
-
 
 function Card({ className, ...props }: React.ComponentProps<'div'>) {
   return (
@@ -24,7 +22,6 @@ function CardTitle({
   as: Tag = 'h2',
   ...props
 }: React.ComponentProps<'h2'> & {
-  
   as?: React.ElementType;
 }) {
   const Comp = Tag as React.ElementType;

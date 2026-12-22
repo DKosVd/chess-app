@@ -2,7 +2,6 @@ import { queryOptions } from '@tanstack/react-query';
 import { studiesApi, type StudyScope } from '@/api/studies';
 import { STUDY_PAGE_SIZE } from '@/features/studies/constants';
 
-
 export const studiesKeys = {
   all: ['studies'] as const,
   list: (userId: string | undefined, scope: StudyScope, page: number) =>
@@ -14,7 +13,6 @@ export const studiesKeys = {
   pgn: (id: string | undefined) => ['studies', 'pgn', id] as const,
   emojis: (userId: string | undefined) => ['studies', 'emojis', userId] as const,
 };
-
 
 export function studiesListQueryOptions(
   userId: string | undefined,
@@ -30,7 +28,6 @@ export function studiesListQueryOptions(
   });
 }
 
-
 export function studyDetailQueryOptions(id: string | undefined, userId: string | undefined) {
   return queryOptions({
     queryKey: studiesKeys.detail(id, userId),
@@ -40,7 +37,6 @@ export function studyDetailQueryOptions(id: string | undefined, userId: string |
     retry: false,
   });
 }
-
 
 export function studyMembersQueryOptions(id: string | undefined, enabled: boolean) {
   return queryOptions({
@@ -52,7 +48,6 @@ export function studyMembersQueryOptions(id: string | undefined, enabled: boolea
   });
 }
 
-
 export function studyRemovedMembersQueryOptions(id: string | undefined, enabled: boolean) {
   return queryOptions({
     queryKey: studiesKeys.removedMembers(id),
@@ -63,7 +58,6 @@ export function studyRemovedMembersQueryOptions(id: string | undefined, enabled:
   });
 }
 
-
 export function studyPgnQueryOptions(id: string | undefined, enabled: boolean) {
   return queryOptions({
     queryKey: studiesKeys.pgn(id),
@@ -73,7 +67,6 @@ export function studyPgnQueryOptions(id: string | undefined, enabled: boolean) {
     retry: false,
   });
 }
-
 
 export function studyEmojisQueryOptions(userId: string | undefined) {
   return queryOptions({

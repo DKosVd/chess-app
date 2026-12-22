@@ -7,10 +7,7 @@ import { studyHref } from '@/features/studies/constants';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 export function StudyCard({ study }: { study: StudyListItem }) {
-  
-  
   const shareLabel = study.share?.active ? STR.studies.shareActive : null;
 
   return (

@@ -4,9 +4,6 @@ import type { BoardArrow } from '@/features/board/components/interactive-board';
 import type { DrawnArrow } from '@/features/board/utils/board-arrows';
 import type { BoardMarkRole, BoardMarks } from '@/features/board/utils/board-marks';
 
-
-
-
 const MARKUP_HEX: Record<PgnMarkupColor, string> = {
   green: '#15781b',
   red: '#882020',
@@ -14,29 +11,23 @@ const MARKUP_HEX: Record<PgnMarkupColor, string> = {
   blue: '#003088',
 };
 
-
 const MARKUP_ALPHA = 'b3';
 
-
 const CIRCLE_RADIUS = '26%';
-
 
 function withAlpha(hex: string): string {
   return `${hex}${MARKUP_ALPHA}`;
 }
 
-
 export function markupArrows(markup: PgnMarkup | undefined): BoardArrow[] {
   if (!markup) return [];
-  
-  
+
   return markup.arrows.map((arrow) => ({
     startSquare: arrow.from,
     endSquare: arrow.to,
     color: MARKUP_HEX[arrow.color],
   }));
 }
-
 
 export function markupSquareStyles(markup: PgnMarkup | undefined): Record<string, CSSProperties> {
   const styles: Record<string, CSSProperties> = {};
@@ -48,7 +39,6 @@ export function markupSquareStyles(markup: PgnMarkup | undefined): Record<string
   }
   return styles;
 }
-
 
 const COLOR_OF_ROLE: Record<BoardMarkRole, PgnMarkupColor> = {
   success: 'green',
@@ -64,7 +54,6 @@ const ROLE_OF_COLOR: Record<PgnMarkupColor, BoardMarkRole> = {
   blue: 'info',
 };
 
-
 export function markupDrawnArrows(markup: PgnMarkup | undefined): DrawnArrow[] {
   return (markup?.arrows ?? []).map((arrow) => ({
     from: arrow.from,
@@ -72,7 +61,6 @@ export function markupDrawnArrows(markup: PgnMarkup | undefined): DrawnArrow[] {
     role: ROLE_OF_COLOR[arrow.color],
   }));
 }
-
 
 export function markupMarks(markup: PgnMarkup | undefined): BoardMarks {
   const marks: Record<string, BoardMarkRole> = {};
@@ -82,14 +70,12 @@ export function markupMarks(markup: PgnMarkup | undefined): BoardMarks {
   return marks;
 }
 
-
 export function markupOfDrawn(
   arrows: readonly DrawnArrow[],
   marks: BoardMarks,
 ): PgnMarkup | undefined {
   const pgnArrows: PgnMarkupArrow[] = [];
   for (const arrow of arrows) {
-    
     if (arrow.role === 'ink') continue;
     pgnArrows.push({ from: arrow.from, to: arrow.to, color: COLOR_OF_ROLE[arrow.role] });
   }

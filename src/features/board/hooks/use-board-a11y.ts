@@ -1,7 +1,6 @@
 import { useEffect, type RefObject } from 'react';
 import { pieceAriaLabel } from '@/features/board/utils/piece-aria';
 
-
 const DRAGGABLE_SELECTOR = '[aria-roledescription="draggable"]';
 
 const SQUARE_SELECTOR = '[data-square]';
@@ -9,7 +8,6 @@ const SQUARE_SELECTOR = '[data-square]';
 const PIECE_SELECTOR = '[data-piece]';
 
 const LIVE_REGION_SELECTOR = '[id^="DndLiveRegion"]';
-
 
 export function useBoardA11y(
   rootRef: RefObject<HTMLElement | null>,

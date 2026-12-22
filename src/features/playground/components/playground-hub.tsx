@@ -16,13 +16,9 @@ import {
   type BossTierView,
 } from '@/features/playground/hooks/use-playground-hub';
 
-
-
-
 function PlaygroundHeader() {
   return <PageHeader title={STR.playground.title} />;
 }
-
 
 function BossCard({ entry }: { entry: BossEntry }) {
   const { boss, taunt, href } = entry;
@@ -47,7 +43,7 @@ function BossCard({ entry }: { entry: BossEntry }) {
             <span className="text-[17px] leading-tight font-semibold text-ink">{boss.name}</span>
             <span className="figure text-[15px] text-ink-2">{eloLabel(boss)}</span>
           </p>
-          
+
           {taunt ? (
             <p id={tauntId} className="max-w-[52ch] text-[15px] text-ink-2">
               {taunt}
@@ -69,7 +65,6 @@ function BossCard({ entry }: { entry: BossEntry }) {
   );
 }
 
-
 function BossList({ tiers }: { tiers: BossTierView[] }) {
   return (
     <div className="flex flex-col gap-5">
@@ -87,7 +82,6 @@ function BossList({ tiers }: { tiers: BossTierView[] }) {
   );
 }
 
-
 function ResumeFight({
   bossName,
   moves,
@@ -95,7 +89,7 @@ function ResumeFight({
   onDrop,
 }: {
   bossName: string;
-  
+
   moves: number;
   href: string;
   onDrop: () => void;
@@ -124,7 +118,6 @@ function ResumeFight({
   );
 }
 
-
 function ResumeFightBody() {
   const fight = useResumeFight();
   if (!fight) return null;
@@ -138,7 +131,6 @@ function ResumeFightBody() {
     />
   );
 }
-
 
 function RosterError({ onRetry }: { onRetry: () => void }) {
   return (
@@ -158,7 +150,6 @@ function RosterError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-
 function RosterEmpty() {
   return (
     <Card>
@@ -171,7 +162,6 @@ function RosterEmpty() {
     </Card>
   );
 }
-
 
 function PlaygroundBody() {
   const roster = useBossRoster();
@@ -191,7 +181,6 @@ function PlaygroundBody() {
     </div>
   );
 }
-
 
 export function Playground() {
   return (

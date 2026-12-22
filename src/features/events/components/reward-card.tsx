@@ -5,7 +5,6 @@ import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 export function RewardCard({ reward }: { reward: EventReward }) {
   const granted = reward.state === 'GRANTED';
 

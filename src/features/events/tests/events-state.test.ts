@@ -11,7 +11,6 @@ import {
   submitEventResult,
 } from '@/mocks/state/events';
 
-
 describe('mocks/state/events', () => {
   afterEach(() => resetEventsState());
 

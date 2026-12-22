@@ -15,7 +15,6 @@ import {
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 export function CourseFilterPills({
   filters,
   onChange,
@@ -23,7 +22,7 @@ export function CourseFilterPills({
 }: {
   filters: CourseFilters;
   onChange: (next: CourseFilters) => void;
-  
+
   showPremium?: boolean;
 }) {
   const narrowed = hasCourseFilters(filters);
@@ -32,11 +31,9 @@ export function CourseFilterPills({
     <div
       role="group"
       aria-label={STR.catalog.filtersLabel}
-      
-      
+
       className="flex items-center gap-1 max-sm:w-full max-sm:overflow-x-auto max-sm:pb-1"
     >
-      
       <button
         type="button"
         aria-pressed={!narrowed}
@@ -79,8 +76,7 @@ export function CourseFilterPills({
         value={filters.kind ?? ''}
         options={[
           { value: '', label: STR.catalog.filterKindAll },
-          
-          
+
           ...COURSE_KINDS.map((kind) => ({ value: kind, label: courseKindLabel(kind) })),
         ]}
         onSelect={(value) =>
@@ -88,18 +84,15 @@ export function CourseFilterPills({
         }
       />
 
-      
       <FilterPillDialog filters={filters} onChange={onChange} showPremium={showPremium} />
     </div>
   );
 }
 
-
 interface PillOption {
   value: string;
   label: string;
 }
-
 
 function FilterPillMenu({
   axis,
@@ -107,15 +100,13 @@ function FilterPillMenu({
   value,
   onSelect,
 }: {
-  
   axis: string;
   options: readonly PillOption[];
   value: string;
   onSelect: (value: string) => void;
 }) {
   const selected = options.find((option) => option.value === value);
-  
-  
+
   const narrowed = value !== '' && selected !== undefined;
 
   return (
@@ -158,7 +149,6 @@ function FilterPillMenu({
     </Popover>
   );
 }
-
 
 function FilterPillDialog({
   filters,

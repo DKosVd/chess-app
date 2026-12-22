@@ -12,7 +12,6 @@ import {
 } from '@/features/gamification/api/queries';
 import { useGamificationToastStore } from './toast-store';
 
-
 export function useGamification() {
   const userId = useAuth().user?.id;
   return useQuery(gamificationQueryOptions(userId));
@@ -27,7 +26,6 @@ export function useShop() {
   const userId = useAuth().user?.id;
   return useQuery(shopQueryOptions(userId));
 }
-
 
 export function useResultSeen() {
   const userId = useAuth().user?.id;
@@ -55,7 +53,6 @@ export function useResultSeen() {
   });
 }
 
-
 export function usePurchase() {
   const userId = useAuth().user?.id;
   const queryClient = useQueryClient();
@@ -64,8 +61,6 @@ export function usePurchase() {
   return useMutation({
     mutationFn: gamificationApi.purchase,
     onSuccess: (result) => {
-      
-      
       if (result.gamification) {
         queryClient.setQueryData(gamificationKeys.detail(userId), result.gamification);
       } else {

@@ -26,69 +26,65 @@ import {
   type NodeEvaluationData,
 } from '@/lib/move-tree';
 
-
 export interface FocusRequest {
-  
   nodeId: string | null;
 }
 
-
 export interface AnalysisTreeState {
-  
   rootFen: string;
-  
+
   fen: string;
   turn: Side;
   tree: MoveTree;
-  
+
   tokens: MoveListToken[];
-  
+
   nodes: MoveNode[];
   currentId: string;
-  
+
   path: MoveNode[];
-  
+
   ply: number;
-  
+
   lastMove: LastMove | null;
   canPrev: boolean;
   canNext: boolean;
-  
+
   canVariation: boolean;
-  
+
   playUci: (uci: string) => boolean;
   jumpTo: (nodeId: string) => void;
   toStart: () => void;
   toPrev: () => void;
   toNext: () => void;
   toEnd: () => void;
-  
+
   toVariation: (direction: 1 | -1) => void;
-  
+
   canPromote: (nodeId: string) => boolean;
-  
+
   promoteAt: (nodeId: string) => void;
-  
+
   canPromoteLine: (nodeId: string) => boolean;
-  
+
   promoteLineAt: (nodeId: string) => void;
-  
+
   removeAt: (nodeId: string) => void;
-  
+
   setCommentAt: (nodeId: string, text: string) => void;
-  
+
   setEvaluationAt: (nodeId: string, data: NodeEvaluationData) => void;
-  
+
   setMarkupAt: (nodeId: string, markup: PgnMarkup | undefined) => void;
-  
+
   updateMarkupAt: (
     nodeId: string,
     update: (markup: PgnMarkup | undefined) => PgnMarkup | undefined,
   ) => void;
-  
+
   focus: FocusRequest | null;
   loadPosition: (fen: string) => void;
-  
+
   loadTree: (tree: MoveTree, currentId?: string) => void;
 }
 
@@ -102,7 +98,6 @@ export function useAnalysisTree(
   initialTree: MoveTree,
   initialCurrentId: string = ROOT_NODE_ID,
 ): AnalysisTreeState {
-  
   const [state, setState] = useState<TreeState>(() => ({
     tree: initialTree,
     currentId: initialCurrentId,
@@ -116,8 +111,7 @@ export function useAnalysisTree(
   const tokens = useMemo(() => moveListTokens(tree), [tree]);
   const nodes = useMemo(() => childNodes(tree), [tree]);
   const path = useMemo(() => nodePath(tree, currentId), [tree, currentId]);
-  
-  
+
   const lastMove = useMemo(() => lastMoveOfUci(current.uci), [current]);
 
   const jumpTo = useCallback((nodeId: string) => {
@@ -137,7 +131,6 @@ export function useAnalysisTree(
     });
   }, []);
 
-  
   const toNext = useCallback(() => {
     setState((prev) => {
       const childId = prev.tree.nodes.get(prev.currentId)?.children[0];
@@ -152,7 +145,6 @@ export function useAnalysisTree(
     });
   }, []);
 
-  
   const toVariation = useCallback((direction: 1 | -1) => {
     setState((prev) => {
       const nextId = siblingVariationId(prev.tree, prev.currentId, direction);
@@ -160,7 +152,6 @@ export function useAnalysisTree(
     });
   }, []);
 
-  
   const canPromote = useCallback((nodeId: string) => canPromoteVariation(tree, nodeId), [tree]);
 
   const promoteAt = useCallback((nodeId: string) => {
@@ -172,7 +163,6 @@ export function useAnalysisTree(
 
   const canPromoteLineAt = useCallback((nodeId: string) => canPromoteLine(tree, nodeId), [tree]);
 
-  
   const promoteLineAt = useCallback((nodeId: string) => {
     setState((prev) => {
       const nextTree = promoteLine(prev.tree, nodeId);
@@ -185,8 +175,7 @@ export function useAnalysisTree(
       const removed = removeBranch(prev.tree, nodeId);
       if (!removed) return prev;
       const { tree: nextTree, parentId } = removed;
-      
-      
+
       const nextId = nextTree.nodes.has(prev.currentId) ? prev.currentId : parentId;
       return {
         ...prev,
@@ -197,7 +186,6 @@ export function useAnalysisTree(
     });
   }, []);
 
-  
   const setCommentAt = useCallback((nodeId: string, text: string) => {
     setState((prev) => {
       const nextTree = setComment(prev.tree, nodeId, text);
@@ -205,7 +193,6 @@ export function useAnalysisTree(
     });
   }, []);
 
-  
   const setEvaluationAt = useCallback((nodeId: string, data: NodeEvaluationData) => {
     setState((prev) => {
       const nextTree = setEvaluation(prev.tree, nodeId, data);
@@ -213,7 +200,6 @@ export function useAnalysisTree(
     });
   }, []);
 
-  
   const setMarkupAt = useCallback((nodeId: string, markup: PgnMarkup | undefined) => {
     setState((prev) => {
       const nextTree = setMarkup(prev.tree, nodeId, markup);
@@ -234,8 +220,6 @@ export function useAnalysisTree(
 
   const playUci = useCallback(
     (uci: string): boolean => {
-      
-      
       const played = playOnFen(fen, uci);
       if (!played) return false;
       setState((prev) => {
@@ -254,12 +238,10 @@ export function useAnalysisTree(
     [fen],
   );
 
-  
   const loadPosition = useCallback((nextFen: string) => {
     setState({ tree: createMoveTree(nextFen), currentId: ROOT_NODE_ID, focus: null });
   }, []);
 
-  
   const loadTree = useCallback((nextTree: MoveTree, nextCurrentId?: string) => {
     setState({
       tree: nextTree,

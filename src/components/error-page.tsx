@@ -5,7 +5,6 @@ import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 export function ErrorPageLink({
   href,
   variant = 'default',
@@ -21,7 +20,6 @@ export function ErrorPageLink({
     </Link>
   );
 }
-
 
 export function ErrorPage({
   title,

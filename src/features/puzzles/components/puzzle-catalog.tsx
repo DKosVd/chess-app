@@ -26,9 +26,6 @@ import { categoryRatingOf } from '@/features/puzzles/utils/puzzle-ratings';
 import { usePuzzleCatalog } from '@/features/puzzles/hooks/use-puzzle-catalog';
 import { usePuzzleStats } from '@/features/puzzles/hooks/use-puzzle-stats';
 
-
-
-
 function PuzzleCatalogHeader() {
   return (
     <div className="flex flex-col gap-1">
@@ -40,7 +37,6 @@ function PuzzleCatalogHeader() {
       </h1>
       <p className="max-w-[68ch] text-sm text-ink-2">{STR.puzzles.catalogLead}</p>
       <div className="pt-1">
-        
         <Link
           href={PUZZLES_HUB_HREF}
           className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
@@ -52,7 +48,6 @@ function PuzzleCatalogHeader() {
   );
 }
 
-
 function CatalogGroup({
   title,
   kind,
@@ -63,7 +58,7 @@ function CatalogGroup({
   title: string;
   kind: 'theme' | 'opening';
   entries: PuzzleCatalogEntry[];
-  
+
   tags: readonly PuzzleTagRating[] | undefined;
   nameOf: (token: string) => string;
 }) {
@@ -77,20 +72,20 @@ function CatalogGroup({
           <Icon aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
           {title}
         </h2>
-        
+
         <span className="figure text-[15px] text-ink-3">{entries.length}</span>
       </div>
       <ul className="grid gap-x-8 sm:grid-cols-2">
         {entries.map((entry) => {
           const count = entry.count;
-          
+
           const row = categoryRatingOf(tags, kind, entry.key);
           return (
             <PuzzleListRow
               key={poolKey({ kind, token: entry.key })}
               href={puzzleRunHref({ kind, token: entry.key })}
               label={nameOf(entry.key)}
-              
+
               icon={kind === 'theme' ? themeIcon(entry.key) : Icon}
               metric={`${count} ${pluralForm(count, PUZZLE_TASK_FORMS)}`}
               note={row ? `${STR.puzzles.cardRatingLabel}: ${formatRating(row.rating)}` : undefined}
@@ -102,10 +97,9 @@ function CatalogGroup({
   );
 }
 
-
 function PuzzleCatalogBody() {
   const catalog = usePuzzleCatalog();
-  
+
   const { tags } = usePuzzleStats();
 
   if (catalog.error) {
@@ -114,7 +108,7 @@ function PuzzleCatalogBody() {
         <p role="alert" className="text-sm text-miss-text">
           {STR.puzzles.motifsError}
         </p>
-        
+
         <Button variant="secondary" size="sm" onClick={catalog.refetch}>
           {STR.common.retry}
         </Button>
@@ -126,7 +120,6 @@ function PuzzleCatalogBody() {
 
   return (
     <section aria-labelledby={PUZZLE_CATALOG_TITLE_ID} className="flex flex-col gap-4">
-      
       <div className="flex max-w-md flex-col gap-1.5">
         <Label htmlFor={PUZZLE_CATALOG_SEARCH_ID}>{STR.puzzles.motifsSearchLabel}</Label>
         <Input
@@ -164,7 +157,6 @@ function PuzzleCatalogBody() {
     </section>
   );
 }
-
 
 export function PuzzleCatalog() {
   return (

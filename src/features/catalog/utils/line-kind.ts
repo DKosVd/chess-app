@@ -1,6 +1,5 @@
 import type { CourseLineType, CourseVariation } from '@/api/catalog';
 
-
 const KINDS: readonly CourseLineType[] = ['theoretic', 'exercise', 'repeat'];
 
 export function lineKindOf(

@@ -6,7 +6,6 @@ import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 
-
 function useNarrowScreen(): void {
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: true,
@@ -26,7 +25,6 @@ afterEach(() => {
 
 describe('Каркас узкого экрана', () => {
   it('внизу пять целей, и активна ровно одна', async () => {
-    
     useNarrowScreen();
     const goals: [string, string][] = [
       [STR.nav.home, ROUTES.home],
@@ -36,10 +34,8 @@ describe('Каркас узкого экрана', () => {
       [STR.shell.profile, ROUTES.profile],
     ];
 
-    
     await renderApp(ROUTES.home);
 
-    
     const nav = await screen.findByRole('navigation', { name: STR.nav.mainAria });
     expect(within(nav).getAllByRole('link')).toHaveLength(goals.length);
     for (const [label, href] of goals) {
@@ -51,19 +47,15 @@ describe('Каркас узкого экрана', () => {
   });
 
   it('верхняя полоса показывает счётчики дня', async () => {
-    
-    
     useNarrowScreen();
-    
+
     const counter = (template: string, values: Record<string, string>) => {
       const name = fill(template, values);
       return screen.findByRole('img', { name }).catch(() => screen.findByRole('button', { name }));
     };
 
-    
     await renderApp(ROUTES.home);
 
-    
     expect(await counter(STR.shell.counters.level, { value: '10' })).toBeVisible();
     expect(await counter(STR.shell.counters.streak, { value: '3' })).toBeVisible();
     expect(await counter(STR.shell.counters.rating, { value: '1500' })).toBeVisible();
@@ -72,7 +64,6 @@ describe('Каркас узкого экрана', () => {
   });
 
   it('«Меню» верхней полосы открывает полное меню шторкой, пункт её закрывает', async () => {
-    
     useNarrowScreen();
     const user = userEvent.setup();
     const { container } = await renderApp(ROUTES.home);
@@ -84,18 +75,14 @@ describe('Каркас узкого экрана', () => {
     const menu = within(topBar).getByRole('button', { name: STR.shell.menu });
     expect(menu).toHaveAttribute('aria-expanded', 'false');
 
-    
     await user.click(menu);
 
-    
     const sheet = await screen.findByRole('dialog');
     expect(menu).toHaveAttribute('aria-expanded', 'true');
     expect(within(sheet).getByRole('heading', { level: 2, name: STR.shell.menu })).toBeVisible();
 
-    
     await user.click(within(sheet).getByRole('link', { name: STR.nav.studies }));
 
-    
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(menu).toHaveAttribute('aria-expanded', 'false');
   });

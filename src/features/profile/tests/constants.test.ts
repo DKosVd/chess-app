@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest';
 import type { ThemeRating } from '@/api/profile';
 import { toggleTrackedTheme, TRACKED_THEMES_MAX } from '@/features/profile/constants';
 
-
-
 const theme = (id: string): ThemeRating => ({
   themeId: id,
   code: id.toUpperCase(),
@@ -18,11 +16,9 @@ const THEMES: ThemeRating[] = [theme('a'), theme('b'), theme('c')];
 
 describe('Отслеживаемые темы: переключение', () => {
   it('включает тему в порядке сида, а не нажатия', () => {
-    
     const step1 = toggleTrackedTheme([], 'c', THEMES);
     const step2 = toggleTrackedTheme(step1 ?? [], 'a', THEMES);
 
-    
     expect(step2).toEqual(['a', 'c']);
   });
 
@@ -32,13 +28,11 @@ describe('Отслеживаемые темы: переключение', () => 
   });
 
   it('сверх предела включение не проходит (null), выключение — проходит', () => {
-    
     const full = Array.from({ length: TRACKED_THEMES_MAX }, (_, i) => `t${i}`);
     const all = [...full.map(theme), theme('extra')];
 
-    
     expect(toggleTrackedTheme(full, 'extra', all)).toBeNull();
-    
+
     const freed = toggleTrackedTheme(full, 't0', all);
     expect(freed).toHaveLength(TRACKED_THEMES_MAX - 1);
     expect(toggleTrackedTheme(freed ?? [], 'extra', all)).toHaveLength(TRACKED_THEMES_MAX);

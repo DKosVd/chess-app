@@ -2,7 +2,6 @@ import type * as React from 'react';
 import * as SliderPrimitive from '@radix-ui/react-slider';
 import { cn } from '@/lib/cn';
 
-
 const Slider = ({
   className,
   ref,
@@ -28,8 +27,7 @@ const Slider = ({
       aria-valuetext={ariaValueText}
       className={cn(
         'relative block h-4 w-4 rounded-full border border-border-strong bg-ink',
-        
-        
+
         'hit-target',
         'disabled:pointer-events-none',
       )}

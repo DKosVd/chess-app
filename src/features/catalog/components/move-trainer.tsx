@@ -26,20 +26,14 @@ import { TaskHintButton } from '@/features/task-actions/components/task-hints';
 import { TaskNextRow } from '@/features/task-actions/components/task-next-row';
 import { STR } from '@/ui/strings';
 
-
 export interface TrainerSeries {
   done: number;
   target: number;
-  
+
   solved: boolean;
 }
 
-
 function MoveTrainerHeader({ variation }: { variation: CourseVariation }) {
-  
-  
-  
-  
   const { title } = splitLineTitle(variation.title);
 
   return (
@@ -51,9 +45,7 @@ function MoveTrainerHeader({ variation }: { variation: CourseVariation }) {
   );
 }
 
-
 const NO_MISTAKES: TrainerResult = { perfect: true, mistakes: 0 };
-
 
 function LineModeToggle({
   visible,
@@ -77,7 +69,6 @@ function LineModeToggle({
   );
 }
 
-
 function MoveTrainerBody({
   variation,
   line,
@@ -95,34 +86,34 @@ function MoveTrainerBody({
   autoAdvance = false,
 }: {
   variation: CourseVariation;
-  
+
   line: CourseLine;
-  
+
   onRefresh?: (() => void) | undefined;
   onComplete: (result: TrainerResult) => void;
-  
+
   onExit?: (() => void) | undefined;
-  
+
   exitLabel?: string | undefined;
-  
+
   series?: TrainerSeries | undefined;
-  
+
   note?: ReactNode;
-  
+
   firstPass?: boolean;
-  
+
   showLine?: boolean;
-  
+
   onContinue?: (() => void) | undefined;
-  
+
   depthMoves?: number | null;
-  
+
   kind?: CourseLineType;
-  
+
   autoAdvance?: boolean;
 }) {
   const trainer = useMoveTrainer(line, onComplete, { firstPass, depthMoves, kind });
-  
+
   const view = useLineView(
     line,
     {
@@ -135,17 +126,17 @@ function MoveTrainerBody({
   );
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
-  
+
   const flip = useBoardFlip();
 
   const running = trainer.phase === 'running';
   const result = trainer.result ?? NO_MISTAKES;
-  
+
   const lineLearned = kind === 'exercise' || continueTarget(series) === 'next';
-  
+
   const autoResult = trainer.result;
   const resetTrainer = trainer.reset;
-  
+
   const doneAtFinish = useRef<number | null>(null);
   const seriesDone = series?.done ?? null;
   useEffect(() => {
@@ -159,7 +150,7 @@ function MoveTrainerBody({
   useEffect(() => {
     if (!autoAdvance || autoResult === null) return;
     const before = doneAtFinish.current;
-    
+
     if (before !== null && seriesDone !== null && seriesDone <= before) return;
     if (lineLearned) {
       onContinue?.();
@@ -167,10 +158,9 @@ function MoveTrainerBody({
     }
     resetTrainer();
   }, [autoAdvance, autoResult, doneAtFinish, lineLearned, onContinue, resetTrainer, seriesDone]);
-  
+
   const video = videoSourceOf(variation);
 
-  
   const lineToggle = (
     <LineModeToggle visible={view.listVisible} onToggle={view.toggle} className="min-w-0 flex-1" />
   );
@@ -198,7 +188,6 @@ function MoveTrainerBody({
     />
   );
 
-  
   const continueAction = running ? null : kind === 'theoretic' ? (
     onContinue ? (
       <TaskNextRow onNext={onContinue} label={STR.trainer.continue} />
@@ -213,39 +202,38 @@ function MoveTrainerBody({
   return (
     <BoardLayout
       header={<MoveTrainerHeader variation={variation} />}
-      
+
       turn={view.reading || running ? turnOf(view.fen) : null}
       turnSpace
-      
+
       verdict={continueAction}
       videoPanel={video != null}
-      
+
       listView
       flip={flip}
       board={
         <InteractiveBoard
           fen={view.fen}
-          
+
           lastMove={view.lastMove}
-          
+
           orientation={orientationForSide(trainer.userColor, flip.flipped)}
-          
+
           arrows={view.arrows}
-          
+
           squareStyles={view.interactive ? trainer.squareStyles : view.squareStyles}
           look={look}
           showNotation={prefs.showNotation}
-          
+
           pieceBadge={
             view.interactive && trainer.lastMoveMark
               ? moveVerdictBadge(trainer.lastMoveMark.verdict, trainer.lastMoveMark.square)
               : null
           }
-          
+
           onPieceDrop={view.interactive ? trainer.makeDrop : undefined}
           onSquareClick={view.interactive ? trainer.selectSquare : undefined}
-          
-          
+
           onInputStart={trainer.onInputStart}
           promotion={trainer.promotion}
           onPromotionPick={trainer.pickPromotion}
@@ -254,14 +242,12 @@ function MoveTrainerBody({
       }
       panel={
         <>
-          
           {video ? (
             <VideoBlock source={video} title={STR.video.titles.line} onRefresh={onRefresh} />
           ) : null}
 
           {history}
 
-          
           <TaskActions
             stretch
             beforeReveal={
@@ -281,10 +267,8 @@ function MoveTrainerBody({
             onReveal={!view.reading && kind === 'exercise' ? trainer.revealSolution : undefined}
           />
 
-          
           {running && !view.reading ? (
             <>
-              
               {trainer.feedback === 'wrong' && (
                 <p
                   role="alert"
@@ -296,7 +280,7 @@ function MoveTrainerBody({
                   {STR.session.wrongText}
                 </p>
               )}
-              
+
               {trainer.feedback === 'alternative' && (
                 <p
                   role="status"
@@ -305,11 +289,9 @@ function MoveTrainerBody({
                   {STR.session.alternativeText}
                 </p>
               )}
-              
             </>
           ) : null}
 
-          
           {kind === 'repeat' && series ? (
             <div className="flex flex-col gap-0.5 rounded-md border border-border bg-surface-2 px-3 py-2">
               <p className="text-sm font-medium text-ink">{STR.trainer.seriesTitle}</p>
@@ -321,7 +303,6 @@ function MoveTrainerBody({
               ) : (
                 <>
                   <p className="figure text-[15px] text-ink-2">
-                    
                     {Math.min(series.done, series.target)} / {series.target}
                   </p>
                 </>
@@ -329,21 +310,17 @@ function MoveTrainerBody({
             </div>
           ) : null}
 
-          
           {note ? <div className="flex flex-col gap-2">{note}</div> : null}
 
-          
           {running ? null : (
             <>
               {kind === 'theoretic' ? (
-                
                 <p className="rounded-md border border-border bg-surface-2 px-3 py-2 text-sm text-ink-2">
                   {STR.trainer.theoryNote}
                 </p>
               ) : (
                 <>
                   <div className="flex flex-col gap-1 rounded-md border border-border bg-surface-2 px-3 py-2">
-                    
                     <p className="text-sm font-medium text-ink">
                       {kind === 'exercise'
                         ? trainer.revealed
@@ -361,18 +338,15 @@ function MoveTrainerBody({
                           {STR.trainer.doneMistakes}: {result.mistakes}
                         </span>
                       ) : (
-                        
                         <span className="text-ink-2">{STR.trainer.doneHinted}</span>
                       )}
                     </p>
                   </div>
-                  
                 </>
               )}
             </>
           )}
 
-          
           {onExit ? (
             <Button variant="ghost" size="sm" type="button" className="self-start" onClick={onExit}>
               {exitLabel ?? STR.trainer.backToVariations}
@@ -383,7 +357,6 @@ function MoveTrainerBody({
     />
   );
 }
-
 
 export function MoveTrainer({
   variation,
@@ -402,30 +375,30 @@ export function MoveTrainer({
   autoAdvance,
 }: {
   variation: CourseVariation;
-  
+
   courseColor: string;
-  
+
   onRefresh?: (() => void) | undefined;
   onComplete: (result: TrainerResult) => void;
-  
+
   onExit?: (() => void) | undefined;
-  
+
   exitLabel?: string | undefined;
-  
+
   series?: TrainerSeries | undefined;
-  
+
   note?: ReactNode;
-  
+
   firstPass?: boolean;
-  
+
   onContinue?: (() => void) | undefined;
-  
+
   showLine?: boolean;
-  
+
   depthMoves?: number | null;
-  
+
   kind?: CourseLineType;
-  
+
   autoAdvance?: boolean;
 }) {
   const line = useCourseLine(variation, courseColor);
@@ -448,8 +421,6 @@ export function MoveTrainer({
       autoAdvance={autoAdvance}
     />
   ) : (
-    
-    
     <div className="flex flex-col items-start gap-3">
       <PositionNotice
         header={<MoveTrainerHeader variation={variation} />}

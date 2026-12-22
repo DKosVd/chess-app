@@ -1,6 +1,5 @@
 import type { SVGProps } from 'react';
 
-
 export function QuestChestIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg aria-hidden="true" viewBox="0 0 40 29" fill="none" {...props}>

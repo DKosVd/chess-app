@@ -1,6 +1,4 @@
-
 export const STICKY_TOP_GAP = 24;
-
 
 export function stickyTopFor(
   viewportHeight: number,

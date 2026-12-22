@@ -22,13 +22,9 @@ import { OpeningFilter } from './opening-filter';
 import { PlayerFilter } from './player-filter';
 import { useDrillSetup } from '@/features/drills/hooks/use-drill-setup';
 
-
 const COLOR_CHOICES: readonly (DrillColor | undefined)[] = [undefined, 'w', 'b'];
 
-
-
 const RESULT_CHOICES: readonly (DrillResult | undefined)[] = [undefined, 'WIN', 'LOSS', 'DRAW'];
-
 
 function TextField({
   label,
@@ -41,7 +37,7 @@ function TextField({
   mono = false,
 }: {
   label: string;
-  
+
   hint?: string;
   placeholder: string;
   value: string;
@@ -88,12 +84,10 @@ function FilterChip({ text }: { text: string }) {
   );
 }
 
-
 function SideGlyph({ side }: { side: DrillColor | undefined }) {
   if (side === undefined) return <SplitPieceGlyph left="wK" right="bK" />;
   return <PieceGlyph code={side === 'w' ? 'wK' : 'bK'} />;
 }
-
 
 function DrillKindHeader({ kind }: { kind: DrillKind }) {
   const Icon = DRILL_KIND_ICONS[kind];
@@ -119,7 +113,6 @@ function DrillKindHeader({ kind }: { kind: DrillKind }) {
     </header>
   );
 }
-
 
 function ChoiceButton({
   pressed,
@@ -147,7 +140,6 @@ function ChoiceButton({
   );
 }
 
-
 function DrillSetupBody({
   kind,
   onStart,
@@ -155,7 +147,7 @@ function DrillSetupBody({
 }: {
   kind: DrillKind;
   onStart: (href: string) => void;
-  
+
   hrefFor: (mode: DrillMode, filter: DrillFilter, pgn?: string) => string;
 }) {
   const {
@@ -190,36 +182,21 @@ function DrillSetupBody({
     validatePgn,
   } = useDrillSetup(kind);
 
-  
-  
   const start = () => {
-    
-    
     if (!validatePgn()) return;
-    
-    
+
     if (custom ? false : !validateFen()) return;
-    onStart(
-      custom
-        ? 
-          
-          hrefFor('single', { color: side }, pgn.trim())
-        : hrefFor(mode, filter),
-    );
+    onStart(custom ? hrefFor('single', { color: side }, pgn.trim()) : hrefFor(mode, filter));
   };
 
-  
   const clearAll = () => clearFilter();
 
-  
-  
   const stormHint = stormTimeLimitSeconds(kind)
     ? STR.drills.modeHints.stormTimed
     : STR.drills.modeHints.stormUntimed;
 
   return (
     <div className="flex flex-col gap-6">
-      
       <form
         className="flex flex-col gap-5"
         onSubmit={(event) => {
@@ -227,7 +204,6 @@ function DrillSetupBody({
           start();
         }}
       >
-        
         <div className="flex flex-col gap-2.5">
           <p className="text-sm font-medium text-ink">{STR.drills.colorLabel}</p>
           <div role="group" aria-label={STR.drills.colorLabel} className="flex flex-wrap gap-2">
@@ -250,12 +226,10 @@ function DrillSetupBody({
           </div>
         </div>
 
-        
         {kind === CUSTOM_DRILL_KIND ? (
           <CustomGameField value={pgn} error={pgnError} active={custom} onChange={setPgn} />
         ) : null}
 
-        
         {custom ? null : (
           <>
             <OpeningFilter
@@ -268,7 +242,6 @@ function DrillSetupBody({
 
             <PlayerFilter value={playerDraft} onChange={setPlayerDraft} onChoose={setPlayer} />
 
-            
             <div className="flex flex-col gap-2.5">
               <p className="text-sm font-medium text-ink">{STR.drills.resultLabel}</p>
               <div
@@ -288,7 +261,6 @@ function DrillSetupBody({
               </div>
             </div>
 
-            
             {kind === GUESS_DRILL_KIND ? (
               <TextField
                 label={STR.drills.fenLabel}
@@ -303,7 +275,6 @@ function DrillSetupBody({
           </>
         )}
 
-        
         {hasFilter && !custom ? (
           <div className="flex flex-wrap items-center gap-2">
             {filter.color ? <FilterChip text={STR.drills.colorWords[filter.color]} /> : null}
@@ -311,7 +282,7 @@ function DrillSetupBody({
             {filter.opening ? <FilterChip text={filter.opening} /> : null}
             {filter.player ? <FilterChip text={filter.player} /> : null}
             {filter.result ? <FilterChip text={STR.drills.resultWords[filter.result]} /> : null}
-            
+
             {filter.fen ? <FilterChip text={STR.drills.filterFenChip} /> : null}
             <button
               type="button"
@@ -323,11 +294,9 @@ function DrillSetupBody({
           </div>
         ) : null}
 
-        
         <button type="submit" aria-hidden="true" tabIndex={-1} className="hidden" />
       </form>
 
-      
       {showModes && !custom ? (
         <div className="flex flex-col gap-2.5">
           <p className="text-sm font-medium text-ink">{STR.drills.modeLabel}</p>
@@ -338,12 +307,11 @@ function DrillSetupBody({
               </ChoiceButton>
             ))}
           </div>
-          
+
           {mode === 'storm' ? <p className="max-w-md text-xs text-ink-2">{stormHint}</p> : null}
         </div>
       ) : null}
 
-      
       {settings.specs.length > 0 && !custom ? (
         <div className="flex flex-col gap-4">
           <p className="text-sm font-medium text-ink">{STR.drills.settingsTitle}</p>
@@ -371,7 +339,6 @@ function DrillSetupBody({
         </div>
       ) : null}
 
-      
       <div className="flex flex-wrap items-center justify-end gap-3">
         <DialogClose>
           <Button variant="destructive">{STR.drills.setupClose}</Button>
@@ -384,7 +351,6 @@ function DrillSetupBody({
   );
 }
 
-
 export function DrillSetupDialog({
   kind,
   open,
@@ -395,9 +361,9 @@ export function DrillSetupDialog({
   kind: DrillKind;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  
+
   onStart: (href: string) => void;
-  
+
   hrefFor?: (mode: DrillMode, filter: DrillFilter, pgn?: string) => string;
 }) {
   const buildHref =
@@ -406,7 +372,6 @@ export function DrillSetupDialog({
       drillRunHref(kind, mode, filter, undefined, pgn));
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      
       <DialogContent
         layer="viewport"
         overlay="attention"
@@ -414,7 +379,6 @@ export function DrillSetupDialog({
         mobile="fullscreen"
         className="relative w-full max-w-xl items-stretch gap-0 p-5 sm:p-6"
       >
-        
         <DialogClose>
           <Button
             variant="ghost"
@@ -440,7 +404,7 @@ export function DrillSetupDialog({
           <div className="pr-12 max-sm:pl-10">
             <DrillKindHeader kind={kind} />
           </div>
-          
+
           <div className="min-h-0 max-sm:flex-1 max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:pb-2">
             <DrillSetupBody kind={kind} onStart={onStart} hrefFor={buildHref} />
           </div>

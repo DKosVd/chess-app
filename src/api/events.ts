@@ -1,20 +1,14 @@
 import { request } from '@/lib/api';
 
-
 export type EventStatus = 'UPCOMING' | 'ACTIVE' | 'FINISHED' | 'CANCELLED';
-
 
 export type EventTier = 'FREE' | 'LITE' | 'PRO' | 'EXCLUSIVE';
 
-
 export type EventLevelState = 'LOCKED' | 'AVAILABLE' | 'COMPLETED' | 'LIMIT_REACHED';
-
 
 export type EventLevelType = 'TASK' | 'BOT';
 
-
 export type EventRewardState = 'LOCKED' | 'GRANTED';
-
 
 export type EventRewardType = 'PIECE_SET' | 'BOARD_THEME' | 'BADGE' | 'COSMETIC' | 'TITLE';
 
@@ -70,7 +64,6 @@ export interface EventMyResult {
   rewardCount: number;
 }
 
-
 export interface EventSummary {
   id: string;
   slug: string;
@@ -81,7 +74,7 @@ export interface EventSummary {
   endsAt: string;
   access: EventAccess;
   locked: boolean;
-  
+
   backgroundUrl?: string | null;
   levelsTotal: number;
   levelsCompleted: number | null;
@@ -98,7 +91,6 @@ export interface EventListResponse {
   history: EventSummary[];
   nextCursor: string | null;
 }
-
 
 export interface EventLevelSummary {
   id: string;
@@ -121,10 +113,9 @@ export interface EventBot {
   name: string;
   avatarUrl: string | null;
   rating: number;
-  
+
   engine: EventBotEngine;
 }
-
 
 export interface EventAssets {
   backgroundUrl?: string | null;
@@ -133,12 +124,10 @@ export interface EventAssets {
   mapDotsImageUrl?: string | null;
 }
 
-
 export interface EventHints {
   allowed: number;
   moveHint?: string | null;
 }
-
 
 export type EventCompletionPolicy = 'COMPLETE' | 'RETRY';
 
@@ -147,7 +136,6 @@ export interface EventOutcomeRewards {
   draw?: EventCompletionPolicy;
   loss?: EventCompletionPolicy;
 }
-
 
 export interface EventLevelPayload {
   kind: EventLevelType;
@@ -160,7 +148,6 @@ export interface EventLevelPayload {
   rewards?: EventOutcomeRewards;
   scoreTarget?: number | null;
 }
-
 
 export interface EventLevel {
   id: string;
@@ -230,7 +217,6 @@ export interface EventDetail extends EventSummary {
   progress: EventProgress | null;
 }
 
-
 export interface EventLevelStart {
   attemptId: string;
   level: EventLevel;
@@ -254,7 +240,6 @@ export interface EventResultResponse {
   rewardsGranted: EventReward[];
 }
 
-
 export const eventsApi = {
   list(): Promise<EventListResponse> {
     return request<EventListResponse>('/events');
@@ -264,14 +249,12 @@ export const eventsApi = {
     return request<EventDetail>(`/events/${id}`);
   },
 
-  
   startLevel(eventId: string, levelId: string): Promise<EventLevelStart> {
     return request<EventLevelStart>(`/events/${eventId}/levels/${levelId}/start`, {
       method: 'POST',
     });
   },
 
-  
   submitResult(
     eventId: string,
     attemptId: string,
@@ -283,14 +266,12 @@ export const eventsApi = {
     });
   },
 
-  
   solution(eventId: string, attemptId: string): Promise<EventSolutionResponse> {
     return request<EventSolutionResponse>(`/events/${eventId}/attempts/${attemptId}/solution`, {
       method: 'POST',
     });
   },
 
-  
   history(eventId: string): Promise<EventHistoryResponse> {
     return request<EventHistoryResponse>(`/events/${eventId}/history`);
   },

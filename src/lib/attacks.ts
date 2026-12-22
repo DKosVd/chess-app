@@ -1,5 +1,3 @@
-
-
 import {
   fileIndex,
   rankIndex,
@@ -10,15 +8,12 @@ import {
   type Square,
 } from './board-setup';
 
-
 type PieceKind = 'pawn' | 'knight' | 'bishop' | 'rook' | 'queen' | 'king';
-
 
 const CODES: Record<SetupSide, Record<PieceKind, PieceCode>> = {
   w: { pawn: 'P', knight: 'N', bishop: 'B', rook: 'R', queen: 'Q', king: 'K' },
   b: { pawn: 'p', knight: 'n', bishop: 'b', rook: 'r', queen: 'q', king: 'k' },
 };
-
 
 const ORTHOGONAL = [
   [1, 0],
@@ -27,14 +22,12 @@ const ORTHOGONAL = [
   [0, -1],
 ] as const;
 
-
 const DIAGONAL = [
   [1, 1],
   [1, -1],
   [-1, 1],
   [-1, -1],
 ] as const;
-
 
 const RAYS: readonly {
   steps: readonly (readonly [number, number])[];
@@ -43,7 +36,6 @@ const RAYS: readonly {
   { steps: ORTHOGONAL, kinds: ['rook', 'queen'] },
   { steps: DIAGONAL, kinds: ['bishop', 'queen'] },
 ];
-
 
 const KNIGHT_STEPS = [
   [1, 2],
@@ -56,16 +48,13 @@ const KNIGHT_STEPS = [
   [-1, 2],
 ] as const;
 
-
 const KING_STEPS = [...ORTHOGONAL, ...DIAGONAL];
-
 
 export function isSquareAttacked(pieces: SetupPieces, square: Square, by: SetupSide): boolean {
   const codes = CODES[by];
   const file = fileIndex(square);
   const rank = rankIndex(square);
 
-  
   const pawnRank = rank + (by === 'w' ? -1 : 1);
   if (
     [-1, 1].some((step) => {
@@ -76,7 +65,6 @@ export function isSquareAttacked(pieces: SetupPieces, square: Square, by: SetupS
     return true;
   }
 
-  
   if (
     KNIGHT_STEPS.some(([df, dr]) => {
       const from = squareAt(file + df, rank + dr);
@@ -86,7 +74,6 @@ export function isSquareAttacked(pieces: SetupPieces, square: Square, by: SetupS
     return true;
   }
 
-  
   if (
     RAYS.some(({ steps, kinds }) =>
       steps.some(([df, dr]) => {
@@ -98,13 +85,11 @@ export function isSquareAttacked(pieces: SetupPieces, square: Square, by: SetupS
     return true;
   }
 
-  
   return KING_STEPS.some(([df, dr]) => {
     const from = squareAt(file + df, rank + dr);
     return from !== null && pieces[from] === codes.king;
   });
 }
-
 
 function firstPieceOnRay(
   pieces: SetupPieces,

@@ -6,23 +6,21 @@ import {
 } from '@/features/drills/utils/opening-suggestions';
 import { openingsQueryOptions } from '@/features/drills/api/queries';
 
-
-
 export interface OpeningFieldList {
   suggestions: OpeningSuggestion[];
-  
+
   isLoading: boolean;
-  
+
   open: boolean;
-  
+
   activeIndex: number;
   onFocus: () => void;
   onBlur: () => void;
-  
+
   onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
-  
+
   choose: (suggestion: OpeningSuggestion) => void;
-  
+
   clear: () => void;
 }
 
@@ -34,8 +32,7 @@ export function useDrillOpeningField(
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const query = useQuery(openingsQueryOptions());
-  
-  
+
   const suggestions = useMemo(
     () => openingSuggestions(value, query.data ?? []),
     [value, query.data],
@@ -79,8 +76,6 @@ export function useDrillOpeningField(
         return;
       }
 
-      
-      
       if (event.key === 'Enter' && activeIndex >= 0) {
         const picked = suggestions[activeIndex];
         if (!picked) return;

@@ -29,12 +29,9 @@ import { UNAUTHORIZED, jsonError } from './helpers';
 import { userIdFromBearer } from './auth';
 import { normalizeFen } from '@/features/board/utils/chess-utils';
 
-
 function sameName(left: string, right: string): boolean {
   return left.toLowerCase() === right.toLowerCase();
 }
-
-
 
 const KINDS: readonly DrillKind[] = ['EVAL', 'GUESS', 'QUIET', 'INTUITION'];
 
@@ -42,19 +39,15 @@ function isKind(value: string): value is DrillKind {
   return (KINDS as readonly string[]).includes(value);
 }
 
-
 function kindFromPath(value: string): DrillKind | null {
   const upper = value.toUpperCase();
   return isKind(upper) ? upper : null;
 }
 
-
 function filterValue(raw: string | null): string | undefined {
   const trimmed = raw?.trim();
   return trimmed ? trimmed : undefined;
 }
-
-
 
 const DRILL_RESULTS: readonly DrillResult[] = ['WIN', 'LOSS', 'DRAW'];
 
@@ -77,7 +70,7 @@ export const drillHandlers = [
 
     const params = new URL(request.url).searchParams;
     const query = params.get('q') ?? '';
-    
+
     if (query.trim().length < DRILL_PLAYER_MIN_QUERY) {
       return jsonError(HTTP_STATUS.BAD_REQUEST, 'q must be at least 2 characters');
     }
@@ -89,8 +82,6 @@ export const drillHandlers = [
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
 
-    
-    
     const item = drillById(String(params.id));
     if (!item) return jsonError(HTTP_STATUS.NOT_FOUND, 'Unknown drill');
     return HttpResponse.json(item);
@@ -109,24 +100,19 @@ export const drillHandlers = [
       return jsonError(HTTP_STATUS.BAD_REQUEST, 'Unknown mode');
     }
     const mode = modeParam as DrillMode;
-    
+
     if (mode === 'storm' && kind === 'GUESS') {
       return jsonError(HTTP_STATUS.BAD_REQUEST, 'GUESS does not support storm');
     }
 
-    
-    
     const colorParam = filterValue(searchParams.get(DRILL_COLOR_PARAM));
     if (colorParam && colorParam !== 'w' && colorParam !== 'b') {
       return jsonError(HTTP_STATUS.BAD_REQUEST, 'color must be w or b');
     }
-    
-    
+
     const color: DrillColor | undefined =
       colorParam === 'w' || colorParam === 'b' ? colorParam : undefined;
 
-    
-    
     const resultParam = filterValue(searchParams.get(DRILL_RESULT_PARAM))?.toUpperCase();
     if (resultParam && !DRILL_RESULTS.includes(resultParam as DrillResult)) {
       return jsonError(HTTP_STATUS.BAD_REQUEST, 'result must be WIN, LOSS or DRAW');
@@ -136,16 +122,10 @@ export const drillHandlers = [
         ? (resultParam as DrillResult)
         : undefined;
 
-    
-    
-    
     const fenParam = filterValue(searchParams.get(DRILL_FEN_PARAM));
     const fen = fenParam ? (normalizeFen(fenParam) ?? undefined) : undefined;
     if (fenParam && !fen) return jsonError(HTTP_STATUS.BAD_REQUEST, 'fen is not a position');
 
-    
-    
-    
     const familyParam = filterValue(searchParams.get(DRILL_FAMILY_PARAM));
     if (familyParam && !OPENINGS.some((family) => sameName(family.name, familyParam))) {
       return jsonError(HTTP_STATUS.BAD_REQUEST, 'unknown opening family');
@@ -156,10 +136,6 @@ export const drillHandlers = [
       OPENINGS.some((family) => family.items.some((item) => sameName(item.name, openingParam)));
     if (!knownOpening) return jsonError(HTTP_STATUS.BAD_REQUEST, 'unknown opening');
 
-    
-    
-    
-    
     const filter = {
       family: familyParam,
       opening: openingParam,

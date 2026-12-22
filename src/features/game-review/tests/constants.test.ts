@@ -7,8 +7,6 @@ import {
 } from '@/features/game-review/constants';
 import { ROUTES } from '@/routes';
 
-
-
 const PGN = '[Event "Тест"]\n\n1. e4 e5 *';
 
 describe('Ссылки разбора партии', () => {
@@ -25,7 +23,6 @@ describe('Ссылки разбора партии', () => {
   });
 
   it('партия сжимается тем же кодом, что у остальных ссылок на разбор', () => {
-    
     const href = gameReviewHref(PGN);
     expect(href.startsWith(`${ROUTES.gameReviewAnalysis}?pgn=`)).toBe(true);
     expect(href).not.toContain('[Event');

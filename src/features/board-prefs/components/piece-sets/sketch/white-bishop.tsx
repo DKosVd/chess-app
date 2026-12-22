@@ -1,4 +1,3 @@
-
 export function WhiteBishopSketch() {
   return (
     <g transform="translate(30.31 81.49) scale(0.9566)">

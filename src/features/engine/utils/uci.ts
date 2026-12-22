@@ -1,50 +1,36 @@
-
-
-
 export const UCI_MAX_DEPTH = 24;
-
 
 export const UCI_MAX_MULTIPV = 5;
 
-
 export const UCI_MIN_MOVETIME_MS = 100;
-
 
 export const UCI_MIN_NODES = 1;
 export const UCI_MAX_NODES = 1_000_000;
 
-
 export const UCI_LIMIT_GRACE_MS = 5000;
-
 
 export const UCI_DEPTH_TIMEOUT_MS = 8000;
 
-
 export type EngineScore = { kind: 'cp'; value: number } | { kind: 'mate'; value: number };
 
-
 export interface EngineLine {
-  
   multipv: number;
   score: EngineScore | null;
-  
+
   pv: string[];
 }
-
 
 export interface EngineEval {
-  
   score: EngineScore | null;
-  
+
   depth: number;
-  
+
   pv: string[];
-  
+
   lines: EngineLine[];
-  
+
   complete: boolean;
 }
-
 
 export type EngineLimit =
   | { depth: number }
@@ -52,15 +38,13 @@ export type EngineLimit =
   | { nodes: number }
   | { depth: number; movetime: number };
 
-
 export interface UciInfo {
   depth: number;
-  
+
   multipv: number;
   score: EngineScore | null;
   pv: string[];
 }
-
 
 export function parseInfoLine(line: string): UciInfo | null {
   const depthMatch = line.match(/ depth (\d+)/);
@@ -83,7 +67,6 @@ export function parseInfoLine(line: string): UciInfo | null {
   };
 }
 
-
 export interface UciLines {
   depth: number;
   lines: Map<number, EngineLine & { depth: number }>;
@@ -92,7 +75,6 @@ export interface UciLines {
 export function createUciLines(): UciLines {
   return { depth: 0, lines: new Map() };
 }
-
 
 export function applyUciInfo(state: UciLines, info: UciInfo): void {
   if (info.depth > state.depth) state.depth = info.depth;
@@ -105,7 +87,6 @@ export function applyUciInfo(state: UciLines, info: UciInfo): void {
     depth: info.depth,
   });
 }
-
 
 export function uciLinesToEval(state: UciLines, complete: boolean): EngineEval {
   const lines = [...state.lines.values()]
@@ -121,23 +102,19 @@ export function uciLinesToEval(state: UciLines, complete: boolean): EngineEval {
   };
 }
 
-
 function oneLine(value: string | number): string {
   return String(value)
     .replace(/[\r\n]+/g, ' ')
     .trim();
 }
 
-
 export function setOptionCommand(name: string, value: string | number): string {
   return `setoption name ${oneLine(name)} value ${oneLine(value)}`;
 }
 
-
 export function positionCommand(fen: string): string {
   return `position fen ${oneLine(fen)}`;
 }
-
 
 export function goCommand(limit: EngineLimit): string {
   const parts: string[] = [];
@@ -147,21 +124,17 @@ export function goCommand(limit: EngineLimit): string {
   return `go ${parts.join(' ')}`;
 }
 
-
 function clampDepth(depth: number): number {
   return Math.min(Math.max(1, Math.round(depth)), UCI_MAX_DEPTH);
 }
-
 
 function clampMovetime(movetime: number): number {
   return Math.max(UCI_MIN_MOVETIME_MS, Math.round(movetime));
 }
 
-
 function clampNodes(nodes: number): number {
   return Math.min(Math.max(UCI_MIN_NODES, Math.round(nodes)), UCI_MAX_NODES);
 }
-
 
 export function clampLimit(limit: EngineLimit): EngineLimit {
   if ('nodes' in limit) return { nodes: clampNodes(limit.nodes) };
@@ -172,7 +145,6 @@ export function clampLimit(limit: EngineLimit): EngineLimit {
   return { movetime: clampMovetime(limit.movetime) };
 }
 
-
 export function limitKey(limit: EngineLimit): string {
   const parts: string[] = [];
   if ('depth' in limit) parts.push(`d${limit.depth}`);
@@ -181,16 +153,11 @@ export function limitKey(limit: EngineLimit): string {
   return parts.join('+');
 }
 
-
 export function clampMultiPv(multiPv: number): number {
   return Math.min(Math.max(1, Math.round(multiPv)), UCI_MAX_MULTIPV);
 }
 
-
 export function safetyTimeoutMs(limit: EngineLimit, overrideMs?: number): number {
-  
-  
-  
   if (overrideMs !== undefined) return Math.max(overrideMs, UCI_MIN_MOVETIME_MS);
   return 'movetime' in limit ? limit.movetime + UCI_LIMIT_GRACE_MS : UCI_DEPTH_TIMEOUT_MS;
 }

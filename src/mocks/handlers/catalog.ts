@@ -27,21 +27,16 @@ import {
 import { UNAUTHORIZED, jsonError } from './helpers';
 import { userIdFromBearer } from './auth';
 
-
-
-
 function pageParam(raw: string | null, fallback: number): number {
   const parsed = Number(raw);
   return Number.isFinite(parsed) && parsed >= 1 ? parsed : fallback;
 }
-
 
 function flagParam(raw: string | null): boolean | undefined {
   if (raw === 'true') return true;
   if (raw === 'false') return false;
   return undefined;
 }
-
 
 function kindParam(raw: string | null): CourseKind | undefined {
   return COURSE_KINDS.find((kind) => kind === raw);
@@ -77,7 +72,6 @@ export const catalogHandlers = [
     }
   }),
 
-  
   http.get('/api/v1/catalog/courses/:id/progress', ({ request, params }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
@@ -90,7 +84,6 @@ export const catalogHandlers = [
     }
   }),
 
-  
   http.delete('/api/v1/catalog/courses/:id/progress', ({ request, params }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
@@ -103,7 +96,6 @@ export const catalogHandlers = [
     }
   }),
 
-  
   http.get('/api/v1/catalog/courses/:id/explorer', ({ request, params }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
@@ -117,7 +109,6 @@ export const catalogHandlers = [
     }
   }),
 
-  
   http.get('/api/v1/catalog/courses/:id/review', ({ request, params }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();

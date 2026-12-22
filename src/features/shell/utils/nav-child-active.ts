@@ -1,4 +1,3 @@
-
 export function navChildActive(href: string, location: string, search: string): boolean {
   const [path, query] = href.split('?');
   const pathHit = location === path || location.startsWith(`${path}/`);

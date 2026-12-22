@@ -8,9 +8,6 @@ import {
   judgeMove,
 } from '@/features/drills/utils/verdict';
 
-
-
-
 const REFERENCE = new Set(['g5f6']);
 
 describe('Вердикт хода: эталон главный', () => {
@@ -33,8 +30,6 @@ describe('Вердикт хода: эталон главный', () => {
       lossCp: null,
     });
 
-    
-    
     expect(verdict).toEqual({ correct: false, source: 'unchecked', lossCp: null });
   });
 });
@@ -117,9 +112,8 @@ describe('Вердикт оценки (EVAL)', () => {
       engineCategory: 'bigEdge',
     });
 
-    
     expect(byEngine).toMatchObject({ correct: true, score: 1, revalidate: true });
-    
+
     expect(byStored).toMatchObject({ correct: true, score: 1, revalidate: true });
   });
 
@@ -130,13 +124,11 @@ describe('Вердикт оценки (EVAL)', () => {
       engineCategory: 'bigEdge',
     });
 
-    
     expect(verdict.correct).toBe(false);
     expect(verdict.score).toBeLessThanOrEqual(0.5);
     expect(verdict.revalidate).toBe(true);
   });
 });
-
 
 describe('Вердикт «Интуиции»: судит потеря движка', () => {
   it('потеря до 0.3 пешки включительно — эталонный ход', () => {
@@ -166,7 +158,7 @@ describe('Вердикт «Интуиции»: судит потеря движ�
       source: 'tolerance',
       lossCp: INTUITION_REFERENCE_CP + 1,
     });
-    
+
     expect(edge).toEqual({
       correct: true,
       source: 'tolerance',
@@ -189,13 +181,12 @@ describe('Вердикт «Интуиции»: судит потеря движ�
   });
 
   it('без движка эталон принимаем, а расхождение — честно «не проверил»', () => {
-    
     expect(judgeIntuition({ playedUci: 'g5f6', expected: REFERENCE, lossCp: null })).toEqual({
       correct: true,
       source: 'server',
       lossCp: null,
     });
-    
+
     expect(judgeIntuition({ playedUci: 'e2e4', expected: REFERENCE, lossCp: null })).toEqual({
       correct: false,
       source: 'unchecked',

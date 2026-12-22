@@ -7,7 +7,6 @@ import {
   type ThemeChoice,
 } from '@/features/theme/utils/theme-mode';
 
-
 function prefersDark(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
   return window.matchMedia(DARK_MEDIA_QUERY).matches;
@@ -18,7 +17,6 @@ type Theme = {
   setChoice: (choice: ThemeChoice) => void;
 };
 
-
 export function useTheme(): Theme {
   const choice = useThemeStore((state) => state.choice);
   const setChoice = useThemeStore((state) => state.setChoice);
@@ -26,9 +24,7 @@ export function useTheme(): Theme {
   useEffect(() => {
     const apply = () => {
       document.documentElement.setAttribute(THEME_ATTR, resolveTheme(choice, prefersDark()));
-      
-      
-      
+
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) {
         const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
@@ -37,10 +33,8 @@ export function useTheme(): Theme {
     };
     apply();
 
-    
     if (choice !== 'system') return;
-    
-    
+
     if (typeof window.matchMedia !== 'function') return;
     const media = window.matchMedia(DARK_MEDIA_QUERY);
     media.addEventListener('change', apply);

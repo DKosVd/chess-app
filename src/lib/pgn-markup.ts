@@ -1,8 +1,4 @@
-
-
-
 export type PgnMarkupColor = 'green' | 'red' | 'yellow' | 'blue';
-
 
 export interface PgnMarkupArrow {
   from: string;
@@ -10,18 +6,15 @@ export interface PgnMarkupArrow {
   color: PgnMarkupColor;
 }
 
-
 export interface PgnMarkupSquare {
   square: string;
   color: PgnMarkupColor;
 }
 
-
 export interface PgnMarkup {
   arrows: readonly PgnMarkupArrow[];
   squares: readonly PgnMarkupSquare[];
 }
-
 
 const MARKUP_COLORS: Record<string, PgnMarkupColor> = {
   G: 'green',
@@ -30,7 +23,6 @@ const MARKUP_COLORS: Record<string, PgnMarkupColor> = {
   B: 'blue',
 };
 
-
 const MARKUP_LETTERS: Record<PgnMarkupColor, string> = {
   green: 'G',
   red: 'R',
@@ -38,12 +30,10 @@ const MARKUP_LETTERS: Record<PgnMarkupColor, string> = {
   blue: 'B',
 };
 
-
 const SQUARE_RE = /^[a-h][1-8]$/;
 
 const CAL_RE = /\[%cal\s+([^\]]*)\]/gi;
 const CSL_RE = /\[%csl\s+([^\]]*)\]/gi;
-
 
 function itemsOf(list: string): string[] {
   return list
@@ -52,13 +42,11 @@ function itemsOf(list: string): string[] {
     .filter(Boolean);
 }
 
-
 function markupLists(text: string, blockRe: RegExp): string[] {
   const lists: string[] = [];
   for (const match of text.matchAll(blockRe)) lists.push(match[1] as string);
   return lists;
 }
-
 
 export function parsePgnMarkup(text: string): PgnMarkup | undefined {
   const arrows: PgnMarkupArrow[] = [];
@@ -66,7 +54,6 @@ export function parsePgnMarkup(text: string): PgnMarkup | undefined {
 
   for (const list of markupLists(text, CAL_RE)) {
     for (const item of itemsOf(list)) {
-      
       const color = MARKUP_COLORS[item.charAt(0).toUpperCase()];
       const from = item.slice(1, 3);
       const to = item.slice(3, 5);
@@ -78,7 +65,6 @@ export function parsePgnMarkup(text: string): PgnMarkup | undefined {
 
   for (const list of markupLists(text, CSL_RE)) {
     for (const item of itemsOf(list)) {
-      
       const color = MARKUP_COLORS[item.charAt(0).toUpperCase()];
       const square = item.slice(1, 3);
       if (color && SQUARE_RE.test(square)) squares.push({ square, color });
@@ -88,7 +74,6 @@ export function parsePgnMarkup(text: string): PgnMarkup | undefined {
   if (arrows.length === 0 && squares.length === 0) return undefined;
   return { arrows, squares };
 }
-
 
 export function mergePgnMarkup(
   first: PgnMarkup | undefined,
@@ -116,7 +101,6 @@ function sameArrow(a: PgnMarkupArrow, b: PgnMarkupArrow): boolean {
 function sameSquare(a: PgnMarkupSquare, b: PgnMarkupSquare): boolean {
   return a.square === b.square && a.color === b.color;
 }
-
 
 export function formatPgnMarkup(markup: PgnMarkup): string {
   const parts: string[] = [];

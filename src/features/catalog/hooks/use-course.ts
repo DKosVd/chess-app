@@ -10,7 +10,6 @@ import {
   courseProgressQueryOptions,
 } from '@/features/catalog/api/queries';
 
-
 export function useCourse(id: string | undefined) {
   const userId = useAuthStore((s) => s.user?.id);
   const { canSeePremium } = useAccess();
@@ -20,11 +19,10 @@ export function useCourse(id: string | undefined) {
   const notFound = query.error instanceof ApiError && query.error.status === HTTP_STATUS.NOT_FOUND;
 
   const page = query.data;
-  
+
   const gated = Boolean(page && !canSeePremium(page.premium));
   const open = Boolean(page) && !gated;
 
-  
   const progressQuery = useQuery(courseProgressQueryOptions(id, userId, open));
   const progress = progressQuery.data ?? page?.progress;
 
@@ -34,12 +32,11 @@ export function useCourse(id: string | undefined) {
     return {
       ...page,
       progress,
-      
+
       dueCount: progress.due ?? page.dueCount ?? 0,
     };
   }, [page, progress]);
 
-  
   const progressByVariation = useMemo(() => {
     const map: Record<string, VariationProgress> = {};
     for (const item of course?.progress.variations ?? []) map[item.variationId] = item;
@@ -54,7 +51,7 @@ export function useCourse(id: string | undefined) {
     notFound,
     gated,
     refetch: query.refetch,
-    
+
     refetchProgress: progressQuery.refetch,
   };
 }

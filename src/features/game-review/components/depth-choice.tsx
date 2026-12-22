@@ -2,8 +2,6 @@ import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { DEPTH_VALUES, type AnalysisDepth } from '@/features/game-review/utils/depth';
 
-
-
 const CARD = 'flex flex-col items-start gap-0.5 rounded-lg border p-2.5 transition-colors';
 const CARD_IDLE = 'border-border bg-surface-2 hover:bg-surface-3';
 const CARD_ACTIVE = 'peer-checked:border-accent-edge peer-checked:bg-accent-soft';
@@ -15,14 +13,12 @@ export function DepthChoice({
   depth,
   onSelect,
 }: {
-  
   depth: AnalysisDepth;
-  
+
   onSelect: (depth: AnalysisDepth) => void;
 }) {
   return (
     <fieldset className="flex flex-col gap-2">
-      
       <legend className="sr-only">{STR.gameReview.depth.lead}</legend>
       <div className="grid grid-cols-2 gap-2">
         {DEPTH_VALUES.map((option, index) => (
@@ -40,7 +36,7 @@ export function DepthChoice({
               <span className="text-xs text-ink-2">{STR.gameReview.depth.level[index]}</span>
               <span className="text-[13px] text-ink-3">{STR.gameReview.depth.estimate[index]}</span>
             </span>
-            
+
             <span
               aria-hidden
               className="pointer-events-none absolute top-2 right-2 text-accent-text opacity-0 peer-checked:opacity-100"

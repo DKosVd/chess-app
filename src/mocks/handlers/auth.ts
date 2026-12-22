@@ -17,21 +17,13 @@ import { puzzleProfile } from '@/mocks/state/puzzles';
 import { EDITORIAL_THEMES, setTrackedThemes, trackedThemeIds } from '@/mocks/state/tracked-themes';
 import { uuid } from '@/mocks/uuid';
 
-
-
-
-
 const registeredUsers: MockUser[] = [];
-
 
 const tierOverrideByUser = new Map<string, Tier>();
 
-
 const passwordByUser = new Map<string, string>();
 
-
 const resetTokens = new Map<string, { userId: string; expiresAt: number }>();
-
 
 interface PersonalData {
   gender?: string | null;
@@ -48,15 +40,11 @@ const personalByUser = new Map<string, PersonalData>();
 
 export const MOCK_RESET_TOKEN = 'reset-token';
 
-
 const boardSettingsByUser = new Map<string, BoardSettingsDto>();
-
 
 function emptyInventory(): InventoryResponse {
   return { pieceSets: [], boardThemes: [], badges: [], titles: [] };
 }
-
-
 
 export const MOCK_TWO_FACTOR_CODE = '123456';
 
@@ -68,7 +56,6 @@ interface MfaChallenge {
 }
 
 const mfaChallenges = new Map<string, MfaChallenge>();
-
 
 function issueChallenge(userId: string): string {
   const challengeId = uuid();
@@ -94,11 +81,9 @@ function setActiveSession(userId: string | null): void {
   if (userId) ignoreCookieSession = false;
 }
 
-
 export function setActiveMockUser(userId: string | null): void {
   setActiveSession(userId);
 }
-
 
 let defaultSessionUserId: string | null = null;
 let defaultSessionMuted = false;
@@ -107,7 +92,6 @@ export function setDefaultMockSession(userId: string | null): void {
   defaultSessionUserId = userId;
   defaultSessionMuted = false;
 }
-
 
 export function resetAuthState(): void {
   registeredUsers.length = 0;
@@ -121,7 +105,7 @@ export function resetAuthState(): void {
   if (lite)
     resetTokens.set(MOCK_RESET_TOKEN, { userId: lite.id, expiresAt: Date.now() + 3600_000 });
   setActiveSession(null);
-  
+
   defaultSessionUserId = null;
   defaultSessionMuted = false;
   ignoreCookieSession = true;
@@ -153,7 +137,6 @@ function passwordOf(user: MockUser): string {
   return passwordByUser.get(user.id) ?? user.password;
 }
 
-
 function ageOf(birthDate: string): number | null {
   const born = new Date(`${birthDate}T00:00:00`);
   if (Number.isNaN(born.getTime())) return null;
@@ -170,26 +153,21 @@ function toView(user: MockUser) {
   return { id: user.id, email: user.email, displayName: user.displayName ?? null };
 }
 
-
 export function effectiveMockTier(userId: string, seedTier: Tier): Tier {
   return tierOverrideByUser.get(userId) ?? seedTier;
 }
-
 
 export function setMockTier(userId: string, tier: Tier): void {
   tierOverrideByUser.set(userId, tier);
 }
 
-
 export function clearMockTier(userId: string): void {
   tierOverrideByUser.delete(userId);
 }
 
-
 export function seedTierOf(userId: string): Tier | null {
   return findById(userId)?.tier ?? null;
 }
-
 
 export function boardSettingsOf(userId: string): BoardSettingsDto {
   return boardSettingsByUser.get(userId) ?? defaultBoardSettings();
@@ -199,30 +177,26 @@ export function setBoardSettings(userId: string, settings: BoardSettingsDto): vo
   boardSettingsByUser.set(userId, settings);
 }
 
-
 function userIdFromCookie(request: Request): string | null {
   const cookie = request.headers.get('cookie') ?? '';
   const match = /(?:^|;\s*)access_token=mock\.([0-9a-fA-F-]+)/.exec(cookie);
   return match ? match[1] : null;
 }
 
-
 export function userIdFromBearer(request: Request): string | null {
   const fromCookie = userIdFromCookie(request);
-  
-  
+
   if (!ignoreCookieSession && fromCookie && findById(fromCookie)) return fromCookie;
   if (activeUserId) return activeUserId;
   const auth = request.headers.get('authorization') ?? '';
   const match = /^Bearer access\.([0-9a-fA-F-]+)$/.exec(auth.trim());
   if (match) return match[1];
-  
+
   if (defaultSessionUserId && !defaultSessionMuted) return defaultSessionUserId;
   return null;
 }
 
 function sessionCookie(userId: string): string {
-  
   return `access_token=mock.${userId}; Path=/; SameSite=Lax; Max-Age=1800`;
 }
 
@@ -234,13 +208,11 @@ function jsonError(status: number, detail: string) {
   return HttpResponse.json({ detail }, { status });
 }
 
-
 const PALETTES: number[] = Object.values(BOARD_THEME_NUMBER);
 const PIECE_SETS: number[] = Object.values(BOARD_PIECE_SET_NUMBER);
 
 const DEFAULT_PALETTE = BOARD_THEME_NUMBER.slate;
 const DEFAULT_PIECE_SET = BOARD_PIECE_SET_NUMBER.default;
-
 
 function normalizeBoardSettings(body: Partial<BoardSettingsDto>): BoardSettingsDto {
   const boardTheme = Number(body.boardTheme);
@@ -251,8 +223,7 @@ function normalizeBoardSettings(body: Partial<BoardSettingsDto>): BoardSettingsD
     flipBoard: body.flipBoard === true,
     showCoordinates: body.showCoordinates === true,
   };
-  
-  
+
   if (body.pieceSetId !== undefined) {
     settings.pieceSetId = typeof body.pieceSetId === 'string' ? body.pieceSetId : null;
   }
@@ -262,13 +233,11 @@ function normalizeBoardSettings(body: Partial<BoardSettingsDto>): BoardSettingsD
   return settings;
 }
 
-
 const MIX_STRATEGIES: readonly PuzzleMixStrategy[] = ['WEAKEST', 'ROUND_ROBIN'];
 
 function isMixStrategy(value: unknown): value is PuzzleMixStrategy {
   return MIX_STRATEGIES.includes(value as PuzzleMixStrategy);
 }
-
 
 export function buildProfileResponse(userId: string): ProfileResponse {
   const user = findById(userId) as MockUser;
@@ -292,8 +261,7 @@ export function buildProfileResponse(userId: string): ProfileResponse {
     personalDataConsent: personal.personalDataConsent ?? null,
     advertisingConsent: personal.advertisingConsent ?? null,
     promotionConsent: personal.promotionConsent ?? null,
-    
-    
+
     ratedPositionsCount: user.ratedPositionsCount,
     ratingGroupId: null,
     groupCode: null,
@@ -303,7 +271,7 @@ export function buildProfileResponse(userId: string): ProfileResponse {
     categories: categoryRatingsOf(user.trainingRating),
     themes: [...EDITORIAL_THEMES],
     trackedThemeIds: trackedThemeIds(user.id),
-    
+
     drills: drillStats(user.id),
     ...puzzleProfile(user.id),
   };
@@ -319,7 +287,7 @@ export const authHandlers = [
     if (!user || passwordOf(user) !== body.password) {
       return jsonError(HTTP_STATUS.UNAUTHORIZED, 'Unauthorized');
     }
-    
+
     if (user.email === 'mfa@chess.local') {
       return HttpResponse.json({
         userId: user.id,
@@ -394,7 +362,7 @@ export const authHandlers = [
       ratedPositionsCount: 0,
     };
     registeredUsers.push(user);
-    
+
     return HttpResponse.json({
       userId: user.id,
       mfaRequired: true,
@@ -430,8 +398,7 @@ export const authHandlers = [
 
   http.post('/api/v1/auth/logout', () => {
     setActiveSession(null);
-    
-    
+
     defaultSessionMuted = true;
     return new HttpResponse(null, {
       status: 204,
@@ -443,12 +410,11 @@ export const authHandlers = [
     const userId = userIdFromBearer(request);
     if (!userId) return jsonError(HTTP_STATUS.UNAUTHORIZED, 'Unauthorized');
     const body = (await request.json().catch(() => ({}))) as { confirm?: boolean };
-    
+
     if (body.confirm !== true) {
       return jsonError(HTTP_STATUS.BAD_REQUEST, 'Confirm is required');
     }
-    
-    
+
     setActiveSession(null);
     defaultSessionMuted = true;
     return new HttpResponse(null, {
@@ -475,9 +441,6 @@ export const authHandlers = [
     return HttpResponse.json(buildProfileResponse(user.id));
   }),
 
-  
-  
-  
   http.put('/api/v1/profile', async ({ request }) => {
     const userId = userIdFromBearer(request);
     const user = userId ? findById(userId) : undefined;
@@ -517,7 +480,7 @@ export const authHandlers = [
         ? {}
         : { advertisingConsent: body.advertisingConsent }),
       ...(body.promotionConsent === undefined ? {} : { promotionConsent: body.promotionConsent }),
-      
+
       ...(body.personalDataConsent === false
         ? { advertisingConsent: false, promotionConsent: false }
         : {}),
@@ -525,8 +488,6 @@ export const authHandlers = [
     return HttpResponse.json(buildProfileResponse(user.id));
   }),
 
-  
-  
   http.put('/api/v1/profile/tracked-themes', async ({ request }) => {
     const userId = userIdFromBearer(request);
     const user = userId ? findById(userId) : undefined;

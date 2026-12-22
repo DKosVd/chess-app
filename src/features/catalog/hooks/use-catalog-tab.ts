@@ -7,10 +7,9 @@ import {
   type CatalogTabId,
 } from '@/features/catalog/constants';
 
-
 export function useCatalogTab(): {
   tab: CatalogTabId;
-  
+
   hasTab: boolean;
   setTab: (tab: CatalogTabId) => void;
 } {

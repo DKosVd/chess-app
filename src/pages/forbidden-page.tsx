@@ -3,7 +3,6 @@ import { BlockedPawnIllustration } from '@/components/illustrations/blocked-pawn
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 export function ForbiddenPage() {
   return (
     <ErrorPage

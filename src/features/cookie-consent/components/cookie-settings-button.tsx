@@ -1,7 +1,6 @@
 import { useCookieConsentStore } from '@/features/cookie-consent/hooks/cookie-consent-store';
 import { STR } from '@/ui/strings';
 
-
 export function CookieSettingsButton() {
   const requestChange = useCookieConsentStore((state) => state.requestChange);
 

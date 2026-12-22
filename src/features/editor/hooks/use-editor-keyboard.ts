@@ -18,16 +18,12 @@ import {
   type PieceLetter,
 } from '@/features/editor/constants';
 
-
-
-
 const STEPS: Record<string, readonly [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
   ArrowUp: [0, 1],
   ArrowDown: [0, -1],
 };
-
 
 const PIECE_KEYS: Record<string, PieceLetter> = {
   '1': 'r',
@@ -37,7 +33,6 @@ const PIECE_KEYS: Record<string, PieceLetter> = {
   '5': 'k',
   '6': 'p',
 };
-
 
 const PIECE_NAMES: Record<PieceCode, string> = {
   P: `${STR.editor.nomWhiteFem} ${STR.gameReview.pieceNom.p}`,
@@ -54,15 +49,13 @@ const PIECE_NAMES: Record<PieceCode, string> = {
   k: `${STR.editor.nomBlackMasc} ${STR.gameReview.pieceNom.k}`,
 };
 
-
 export interface EditorKeyboard {
-  
   cursor: Square;
-  
+
   cursorStyles: Record<string, CSSProperties>;
-  
+
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
-  
+
   status: string;
 }
 
@@ -74,27 +67,24 @@ export function useEditorKeyboard({
   onPlace,
   onRemove,
 }: {
-  
   setup: PositionSetup;
-  
+
   look: BoardLook;
-  
+
   orientation: 'white' | 'black';
-  
+
   onTool: (tool: EditorTool) => void;
-  
+
   onPlace: (square: Square) => void;
-  
+
   onRemove: (square: Square) => void;
 }): EditorKeyboard {
-  
   const [cursor, setCursor] = useState<Square>('e4');
-  
+
   const [side, setSide] = useState<SetupSide>('w');
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent<HTMLElement>) => {
-      
       if (event.target !== event.currentTarget && (event.key === ' ' || event.key === 'Enter')) {
         return;
       }
@@ -114,7 +104,6 @@ export function useEditorKeyboard({
       }
 
       if (event.key === 'Shift') {
-        
         if (event.repeat) return;
         setSide((current) => (current === 'w' ? 'b' : 'w'));
         return;
@@ -157,13 +146,12 @@ export function useEditorKeyboard({
   return { cursor, cursorStyles, onKeyDown, status };
 }
 
-
 function moved(
   cursor: Square,
   [file, rank]: readonly [number, number],
   orientation: 'white' | 'black',
 ): Square {
   const sign = orientation === 'white' ? 1 : -1;
-  
+
   return squareAt(fileIndex(cursor) + file * sign, rankIndex(cursor) + rank * sign) ?? cursor;
 }

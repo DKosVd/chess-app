@@ -6,11 +6,9 @@ import {
   type MobileTab,
 } from '@/features/shell/utils/mobile-tab-bar-mode';
 
-
 export interface MobileTabBarState {
-  
   active: MobileTab | null;
-  
+
   pending: boolean;
 }
 

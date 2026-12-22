@@ -9,36 +9,29 @@ import type {
   PuzzleNextResponse,
 } from '@/api/puzzles';
 
-
-
-
 export const PUZZLE_START_RATING = 1500;
 
-
 export const PUZZLE_RATING_STEP = 12;
-
 
 const PUZZLE_RATING_DEVIATION = 350;
 
 interface MockPuzzle {
-  
   id: string;
-  
+
   angle: PuzzleAngle;
-  
+
   rating: number;
-  
+
   theme: string;
-  
+
   opening: string;
-  
+
   fen: string;
-  
+
   setup: string;
-  
+
   line: string[];
 }
-
 
 const POOL: readonly MockPuzzle[] = [
   {
@@ -72,8 +65,6 @@ const POOL: readonly MockPuzzle[] = [
     line: ['g7g8q'],
   },
   {
-    
-    
     id: '80MNJ',
     angle: 'mix',
     rating: 1082,
@@ -85,14 +76,12 @@ const POOL: readonly MockPuzzle[] = [
   },
 ];
 
-
 export const TWO_MATE_CARD: LichessPuzzleCard = {
   puzzleId: 'twoM8',
   fen: '6k1/5ppp/8/8/8/8/1R6/R5K1 b - - 0 1',
   moves: 'g8h8 a1a8',
   rating: 1600,
 };
-
 
 export function puzzleCards(): LichessPuzzleCard[] {
   return POOL.map(({ id, fen, setup, line, rating }) => ({
@@ -102,7 +91,6 @@ export function puzzleCards(): LichessPuzzleCard[] {
     rating,
   }));
 }
-
 
 const CATALOG_THEMES: readonly PuzzleCatalogEntry[] = [
   { key: 'mateIn1', count: 412 },
@@ -140,7 +128,6 @@ const CATALOG_OPENINGS: readonly PuzzleCatalogEntry[] = [
   { key: 'Rook_Endgame', count: 27 },
 ];
 
-
 const PUZZLE_SEED_TAGS: readonly PuzzleTagRating[] = [
   { kind: 'theme', tag: 'endgame', rating: 2311, deviation: 58, volatility: 0.06, games: 48 },
   { kind: 'theme', tag: 'mateIn1', rating: 1470, deviation: 74, volatility: 0.06, games: 21 },
@@ -166,24 +153,19 @@ const PUZZLE_SEED_TAGS: readonly PuzzleTagRating[] = [
   },
 ];
 
-
 export const PUZZLE_SEED_GAMES = PUZZLE_SEED_TAGS.reduce((sum, row) => sum + row.games, 0);
-
 
 function tagKey(kind: string, tag: string): string {
   return `${kind}:${tag}`;
 }
 
-
 function seededRow(tag: string, kind: string): PuzzleTagRating | undefined {
   return PUZZLE_SEED_TAGS.find((row) => row.tag === tag && row.kind === kind);
 }
 
-
 export function puzzleCatalog(q = ''): PuzzleCatalogResponse {
   const term = q.trim().toLowerCase();
-  
-  
+
   const keep = (entries: readonly PuzzleCatalogEntry[]) =>
     entries.map((entry) => {
       const row = seededRow(entry.key, 'theme') ?? seededRow(entry.key, 'opening');
@@ -201,13 +183,11 @@ export function puzzleCatalog(q = ''): PuzzleCatalogResponse {
   return { themes: keep(byTerm(CATALOG_THEMES)), openings: keep(byTerm(CATALOG_OPENINGS)) };
 }
 
-
 const ratings = new Map<string, number>();
 
 const cursors = new Map<string, string>();
 
 const played = new Map<string, Map<string, boolean>>();
-
 
 function poolFor(angle: PuzzleAngle, filter: PuzzleFilter = {}): MockPuzzle[] {
   if (filter.theme) return POOL.filter((puzzle) => puzzle.theme === filter.theme);
@@ -215,22 +195,19 @@ function poolFor(angle: PuzzleAngle, filter: PuzzleFilter = {}): MockPuzzle[] {
   return POOL.filter((puzzle) => angle === 'mix' || puzzle.angle === 'endgame');
 }
 
-
 export function poolKeyOf(angle: PuzzleAngle, filter: PuzzleFilter = {}): string {
   if (filter.theme) return `t:${filter.theme}`;
   if (filter.opening) return `o:${filter.opening}`;
   return angle;
 }
 
-
 export function puzzleRating(userId: string): number {
   return ratings.get(userId) ?? PUZZLE_START_RATING;
 }
 
-
 export function puzzleProfile(userId: string): { puzzles: PuzzleRatings } {
   const games = played.get(userId) ?? new Map<string, boolean>();
-  
+
   const byTag = new Map<string, PuzzleTagRating>(
     PUZZLE_SEED_TAGS.map((row) => [tagKey(row.kind, row.tag), { ...row }]),
   );
@@ -258,7 +235,6 @@ export function puzzleProfile(userId: string): { puzzles: PuzzleRatings } {
     }
   }
 
-  
   const tags = [...byTag.values()].sort(
     (a, b) => b.games - a.games || a.tag.localeCompare(b.tag) || a.kind.localeCompare(b.kind),
   );
@@ -267,13 +243,12 @@ export function puzzleProfile(userId: string): { puzzles: PuzzleRatings } {
     puzzles: {
       rating: puzzleRating(userId),
       ratingDeviation: PUZZLE_RATING_DEVIATION,
-      
+
       games: PUZZLE_SEED_GAMES + games.size,
       tags,
     },
   };
 }
-
 
 export function nextPuzzle(
   userId: string,
@@ -298,7 +273,6 @@ export function nextPuzzle(
   return toResponse(fresh, poolKeyOf(angle, filter), userId);
 }
 
-
 function pathRating(userId: string, poolKeyValue: string): number {
   const tags = puzzleProfile(userId).puzzles.tags;
   const pick = (tag: string, kind: string) =>
@@ -318,11 +292,11 @@ function toResponse(puzzle: MockPuzzle, angle: string, userId: string): PuzzleNe
   return {
     puzzleId: puzzle.id,
     angle,
-    
+
     puzzleRating: pathRating(userId, angle),
     puzzleRatingDeviation: PUZZLE_RATING_DEVIATION,
     fen: puzzle.fen,
-    
+
     moves: [puzzle.setup, ...puzzle.line].join(' '),
     theme: puzzle.theme,
     opening: puzzle.opening,
@@ -330,7 +304,6 @@ function toResponse(puzzle: MockPuzzle, angle: string, userId: string): PuzzleNe
     ratingTag: puzzle.theme,
   };
 }
-
 
 export function completePuzzle(
   userId: string,
@@ -360,7 +333,7 @@ export function completePuzzle(
   const ratingDelta = win ? PUZZLE_RATING_STEP : -PUZZLE_RATING_STEP;
   const rating = puzzleRating(userId) + ratingDelta;
   ratings.set(userId, rating);
-  
+
   const puzzle = POOL.find((item) => item.id === puzzleId)!;
   const tagRating = puzzleProfile(userId).puzzles.tags.find(
     (row) => row.tag === puzzle.theme && row.kind === 'theme',
@@ -378,7 +351,6 @@ export function completePuzzle(
     tagRatingDelta: ratingDelta,
   };
 }
-
 
 export function resetPuzzleState(): void {
   ratings.clear();

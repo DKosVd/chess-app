@@ -23,14 +23,12 @@ export interface RegisterFormValues {
   promotionConsent: boolean;
 }
 
-
 function referralCodeOf(search: string): string | undefined {
   const code = new URLSearchParams(search).get('ref')?.trim();
   return code ? code : undefined;
 }
 
 type RootServerError = { serverError?: { message?: string } };
-
 
 export function useRegisterForm() {
   const { register: registerUser, verifyTwoFactor } = useAuth();
@@ -66,7 +64,7 @@ export function useRegisterForm() {
         personalDataConsent: values.personalDataConsent,
         advertisingConsent: values.advertisingConsent,
         promotionConsent: values.promotionConsent,
-        
+
         consentRevision: LEGAL.revision,
       });
       if (result.mfaRequired) {
@@ -75,10 +73,9 @@ export function useRegisterForm() {
         codeForm.reset({ code: '' });
         return;
       }
-      
+
       navigate(ROUTES.onboardingFree);
     } catch (err) {
-      
       credentials.setError(ROOT_SERVER_ERROR, {
         type: 'server',
         message:

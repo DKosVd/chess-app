@@ -1,17 +1,13 @@
 import { useEffect } from 'react';
 
-
-
-
 export interface HistoryKeyboardActions {
   toStart: () => void;
   toPrev: () => void;
   toNext: () => void;
   toEnd: () => void;
-  
+
   toVariation?: (direction: 1 | -1) => void;
 }
-
 
 function isTypingTarget(target: EventTarget | null): boolean {
   const element = target as HTMLElement | null;
@@ -22,14 +18,12 @@ function isTypingTarget(target: EventTarget | null): boolean {
 
 export function useHistoryKeyboard(
   { toStart, toPrev, toNext, toEnd, toVariation }: HistoryKeyboardActions,
-  
+
   active = true,
 ): void {
   useEffect(() => {
     if (!active) return;
     const onKeyDown = (event: KeyboardEvent): void => {
-      
-      
       const target = event.target;
       if (
         target instanceof Element &&
@@ -39,7 +33,7 @@ export function useHistoryKeyboard(
       ) {
         return;
       }
-      
+
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (isTypingTarget(event.target)) return;
 

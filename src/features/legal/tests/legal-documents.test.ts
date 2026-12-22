@@ -9,7 +9,6 @@ import {
 } from '@/features/legal/constants';
 import { LEGAL } from '@/ui/legal';
 
-
 describe('Правовые документы: комплект', () => {
   it('у каждого документа есть текст, название и адрес', () => {
     for (const id of LEGAL_DOC_IDS) {

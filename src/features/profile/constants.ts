@@ -1,8 +1,6 @@
 import type { ThemeRating } from '@/api/profile';
 
-
 export const TRACKED_THEMES_MAX = 12;
-
 
 export function toggleTrackedTheme(
   current: readonly string[],

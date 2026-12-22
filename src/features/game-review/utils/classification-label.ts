@@ -1,9 +1,6 @@
 import type { MoveLabel } from './classification';
 import { STR } from '@/ui/strings';
 
-
-
-
 export const CLASSIFICATION_COLOR_CLASS: Record<MoveLabel, string> = {
   brilliant: 'text-label-brilliant',
   great: 'text-label-great',
@@ -15,7 +12,6 @@ export const CLASSIFICATION_COLOR_CLASS: Record<MoveLabel, string> = {
   miss: 'text-label-miss',
   blunder: 'text-label-blunder',
 };
-
 
 export const CLASSIFICATION_BADGE_CLASS: Record<MoveLabel, string> = {
   brilliant: 'bg-label-brilliant',
@@ -29,7 +25,6 @@ export const CLASSIFICATION_BADGE_CLASS: Record<MoveLabel, string> = {
   blunder: 'bg-label-blunder',
 };
 
-
 export const CLASSIFICATION_BORDER_CLASS: Record<MoveLabel, string> = {
   brilliant: 'border-label-brilliant',
   great: 'border-label-great',
@@ -42,11 +37,9 @@ export const CLASSIFICATION_BORDER_CLASS: Record<MoveLabel, string> = {
   blunder: 'border-label-blunder',
 };
 
-
 export function classificationLabel(label: MoveLabel): string {
   return STR.classification[label];
 }
-
 
 export function classificationSymbol(label: MoveLabel): string {
   return STR.classificationShort[label];

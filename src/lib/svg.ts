@@ -1,10 +1,6 @@
-
-
-
 function looksLikeSvg(value: string): boolean {
   return /^<svg[\s>]/i.test(value.trimStart());
 }
-
 
 export function svgDataUrl(svg: string | null | undefined): string | null {
   if (!svg || !looksLikeSvg(svg)) return null;

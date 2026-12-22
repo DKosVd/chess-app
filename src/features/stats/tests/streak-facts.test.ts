@@ -41,7 +41,6 @@ describe('streakMonths', () => {
   it('ставит пустые клетки до первого дня недели', () => {
     const [month] = streakMonths([{ date: '2026-11-01', ratedPositions: 1 }]);
 
-    
     expect(month?.leading).toBe(6);
   });
 });

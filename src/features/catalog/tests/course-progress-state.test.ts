@@ -7,7 +7,6 @@ import {
 } from '@/mocks/state/course-review';
 import { PERSONAS } from '@/test/personas';
 
-
 describe('mocks/state/course-review: сброс прогресса курса', () => {
   afterEach(() => resetCourseReviewState());
 

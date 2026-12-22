@@ -5,13 +5,11 @@ import { HistoryPanel } from '@/features/board/components/history-panel';
 import { STR } from '@/ui/strings';
 import type { MoveListToken } from '@/lib/move-tree';
 
-
 const TOKENS: MoveListToken[] = [
   { kind: 'number', text: '1.' },
   { kind: 'move', nodeId: 'ply:1', san: 'e4', ply: 1, depth: 0 },
   { kind: 'move', nodeId: 'ply:2', san: 'e5', ply: 2, depth: 0 },
 ];
-
 
 function stubMobileViewport() {
   window.matchMedia = ((query: string) => ({
@@ -39,7 +37,7 @@ function renderMobilePanel({ onJump = vi.fn(), onPrev = vi.fn(), onNext = vi.fn(
         currentId: 'ply:2',
         onJump,
         title: STR.gameHistory.title,
-        
+
         header: <button type="button">Движок</button>,
       }}
       nav={{ canPrev: true, canNext: false, onPrev, onNext }}
@@ -50,10 +48,8 @@ function renderMobilePanel({ onJump = vi.fn(), onPrev = vi.fn(), onNext = vi.fn(
 
 describe('Панель ходов на телефоне: одна строка', () => {
   it('ходы и перемотка стоят в одной строке, высокой рамки списка нет', () => {
-    
     renderMobilePanel();
 
-    
     expect(screen.getByRole('group', { name: STR.gameHistory.title })).toBeInTheDocument();
     expect(screen.getByText('1. e4')).toBeInTheDocument();
     expect(screen.getByText('e5')).toBeInTheDocument();
@@ -61,11 +57,9 @@ describe('Панель ходов на телефоне: одна строка',
   });
 
   it('листает назад и вперёд кнопками по краям строки', async () => {
-    
     const { onPrev, onNext } = renderMobilePanel();
     const user = userEvent.setup();
 
-    
     await user.click(screen.getByRole('button', { name: STR.gameHistory.prevMove }));
     expect(onPrev).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('button', { name: STR.gameHistory.nextMove })).toBeDisabled();
@@ -73,24 +67,18 @@ describe('Панель ходов на телефоне: одна строка',
   });
 
   it('шапка списка (панель движка) стоит под строкой, а не в ней', () => {
-    
     renderMobilePanel();
 
-    
-    
     const strip = screen.getByRole('group', { name: STR.gameHistory.title });
     expect(within(strip).queryByRole('button', { name: 'Движок' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Движок' })).toBeInTheDocument();
   });
 
   it('клик по ходу ставит его позицию', async () => {
-    
     const { onJump } = renderMobilePanel();
 
-    
     await userEvent.setup().click(screen.getByText('1. e4'));
 
-    
     expect(onJump).toHaveBeenCalledWith('ply:1');
   });
 });

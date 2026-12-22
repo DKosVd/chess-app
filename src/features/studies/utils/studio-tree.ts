@@ -3,7 +3,6 @@ import type { SolutionNode, SolutionTree } from '@/api/session';
 import { viewTreeFromPgn } from '@/features/board/utils/solution';
 import { parsePgn, type PgnMove } from '@/lib/pgn';
 
-
 export function studioTreeToSolution(tree: StudyTree): SolutionTree {
   const level = (nodes: readonly StudyNode[], parentId: string): SolutionNode[] =>
     nodes.map((node, index) => {
@@ -20,7 +19,6 @@ export function studioTreeToSolution(tree: StudyTree): SolutionTree {
   return { rootChildren: level(tree.root.children, 's') };
 }
 
-
 export type PgnPreview =
   | { ok: true; tree: SolutionTree; startFen: string; moves: number }
   | { ok: false; error: 'empty' | 'invalid' | 'multiple' };
@@ -35,7 +33,6 @@ function countMoves(nodes: readonly PgnMove[]): number {
   }
   return total;
 }
-
 
 export function pgnPreview(pgn: string): PgnPreview {
   if (!pgn.trim()) return { ok: false, error: 'empty' };

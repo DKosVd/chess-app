@@ -4,7 +4,6 @@ import { REVIEW_HIDDEN_KINDS, REVIEW_KIND_OPTIONS } from '@/features/review/cons
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 
-
 describe('Ревью: выбор вида записи', () => {
   it('не предлагает челлендж, тренинг-рум и ход мастера', async () => {
     await renderApp('/review');

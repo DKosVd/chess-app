@@ -6,7 +6,6 @@ import { StudyLoadError, StudyNotFound } from '@/features/studies/components/stu
 import { useStudy } from '@/features/studies/hooks/use-studies';
 import { ROUTES } from '@/routes';
 
-
 function StudyBody({ id }: { id: string }) {
   const study = useStudy(id);
 
@@ -18,7 +17,6 @@ function StudyBody({ id }: { id: string }) {
   if (!study.data) return <StudyNotFound />;
   return <StudyView study={study.data} />;
 }
-
 
 export function StudyPage() {
   const [match, params] = useRoute(ROUTES.study);

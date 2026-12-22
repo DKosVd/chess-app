@@ -20,7 +20,6 @@ function mockError(error: unknown) {
   throw error;
 }
 
-
 function achievementsBody(response: AchievementsResponse) {
   return {
     items: response.items.map((item) => ({
@@ -57,7 +56,6 @@ function shopBody(response: ShopResponse) {
   };
 }
 
-
 export const gamificationHandlers = [
   http.get('/api/v1/me/gamification', ({ request }) => {
     const userId = userIdFromBearer(request);
@@ -80,7 +78,7 @@ export const gamificationHandlers = [
   http.post('/api/v1/shop/purchase', async ({ request }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
-    
+
     const key = request.headers.get('Idempotency-Key') ?? '';
     if (key.length < 8 || key.length > 64) {
       return jsonError(HTTP_STATUS.BAD_REQUEST, 'Idempotency-Key is required', 'BAD_REQUEST');

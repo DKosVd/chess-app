@@ -8,7 +8,6 @@ interface ForgotPasswordValues {
   email: string;
 }
 
-
 export function useForgotPasswordForm() {
   const {
     register,

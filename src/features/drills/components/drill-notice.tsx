@@ -5,7 +5,6 @@ import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 export function DrillNotice({
   text,
   onRetry,
@@ -13,7 +12,7 @@ export function DrillNotice({
 }: {
   text: string;
   onRetry?: () => void;
-  
+
   action?: { href: string; label: string };
 }) {
   return (

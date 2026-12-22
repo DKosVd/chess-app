@@ -15,24 +15,22 @@ import type { ReviewGame } from '@/features/game-review/utils/review-game';
 import { useGameReviewRun, type GameReviewRun } from './use-game-review-run';
 import { useGameReviewViewer, type GameReviewViewer } from './use-game-review-viewer';
 
-
-
 export interface GameReviewScreen {
   view: GameReviewViewer;
   run: GameReviewRun;
-  
+
   score: EngineScore | null;
-  
+
   scoreText: string | null;
-  
+
   annotationOf: (nodeId: string) => MoveListAnnotation | null;
-  
+
   hint: string;
-  
+
   label: MoveLabel | null;
-  
+
   partial: boolean;
-  
+
   depth: AnalysisDepth;
   selectDepth: (depth: AnalysisDepth) => void;
   modalOpen: boolean;
@@ -43,17 +41,15 @@ export interface GameReviewScreen {
 export function useGameReviewScreen(
   game: ReviewGame,
   autoStartDepth: AnalysisDepth | null = null,
-  
+
   restored: { analysis: ReviewAnalysis; depth: AnalysisDepth | null } | null = null,
 ): GameReviewScreen {
   const view = useGameReviewViewer(game);
   const run = useGameReviewRun(game, restored);
   const [depth, setDepth] = useState<AnalysisDepth>(DEFAULT_DEPTH);
-  
-  
+
   const [modalOpen, setModalOpen] = useState(false);
 
-  
   const [autoStart] = useState(autoStartDepth);
   const startedRef = useRef(false);
   useEffect(() => {
@@ -68,13 +64,12 @@ export function useGameReviewScreen(
 
   const moves = run.analysis?.moves ?? null;
 
-  
   const annotationOf = useCallback(
     (nodeId: string): MoveListAnnotation | null => {
       const label = moves?.[Number(nodeId.slice(1)) - 1]?.label ?? null;
       if (!label) return null;
       const text = classificationSymbol(label);
-      
+
       if (!text) return null;
       return {
         text,
@@ -86,22 +81,15 @@ export function useGameReviewScreen(
   );
 
   const score = run.analysis?.evaluations[view.ply]?.score ?? null;
-  
-  
-  
+
   const scoreText = run.analysis ? formatLineScore(score, view.turn) : null;
-  
-  
+
   const move = view.ply > 0 && moves ? moves[view.ply - 1] : null;
   const hint = move ? move.hint || STR.gameReview.hintMissing : '';
-  
+
   const label = move?.label ?? null;
   const partial = moves !== null && moves.some((result) => result.label === null);
 
-  
-  
-  
-  
   return {
     view,
     run,

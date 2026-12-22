@@ -2,7 +2,6 @@ import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { fill } from '@/features/gamification/utils/format';
 
-
 export function LevelRing({
   level,
   current,
@@ -53,7 +52,6 @@ export function LevelRing({
   );
 }
 
-
 export function XpBar({
   current,
   target,
@@ -98,7 +96,6 @@ export function XpBar({
     </div>
   );
 }
-
 
 export function PebbleCounter({ amount, className }: { amount: number; className?: string }) {
   return (

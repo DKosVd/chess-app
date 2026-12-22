@@ -11,23 +11,17 @@ import { STR } from '@/ui/strings';
 import { NEUTRAL_TONE_CLASS, QUIET_TONE_CLASS, TONE, VERDICT_TONE_CLASS } from '@/ui/tone';
 import type { ReviewBadge, ReviewChipKey } from '@/features/review/utils/review-badge';
 
-
 export const REVIEW_FILTERS: ReviewFilter[] = ['ALL', 'READY', 'FAVORITES'];
-
 
 export const REVIEW_DEFAULT_FILTER: ReviewFilter = 'ALL';
 
-
 export const REVIEW_HIDDEN_KINDS: readonly ReviewKind[] = ['GUESS', 'CHALLENGE', 'TRAINING_ROOM'];
-
 
 export const REVIEW_KIND_OPTIONS: ReviewKind[] = REVIEW_KINDS.filter(
   (kind) => !REVIEW_HIDDEN_KINDS.includes(kind),
 );
 
-
 export { supportsReviewKind };
-
 
 export const REVIEW_BADGE_TONE: Record<ReviewBadge, string> = {
   READY: TONE.warning,
@@ -35,7 +29,6 @@ export const REVIEW_BADGE_TONE: Record<ReviewBadge, string> = {
   MASTERED: VERDICT_TONE_CLASS.success,
   NONE: QUIET_TONE_CLASS,
 };
-
 
 export const REVIEW_CHIP_LABEL: Record<ReviewChipKey, string> = {
   READY: STR.review.badge.READY,
@@ -46,37 +39,30 @@ export const REVIEW_CHIP_LABEL: Record<ReviewChipKey, string> = {
   WITH_HELP: STR.review.filters.WITH_HELP,
 };
 
-
 export const REVIEW_CHIP_TONE: Record<ReviewChipKey, string> = {
   ...REVIEW_BADGE_TONE,
   MISTAKES: TONE.neutral,
   WITH_HELP: TONE.neutral,
 };
 
-
 export function reviewPositionHref(positionId: string): string {
   return ROUTES.reviewPosition.replace(':positionId', positionId);
 }
-
 
 export function reviewDrillHref(drillItemId: string): string {
   return ROUTES.reviewDrill.replace(':drillItemId', drillItemId);
 }
 
-
 export const REVIEW_SESSION_PARAM = 'session';
-
 
 export function reviewProgressHref(sessionId: string): string {
   return `${ROUTES.reviewProgress}?${REVIEW_SESSION_PARAM}=${encodeURIComponent(sessionId)}`;
 }
 
-
 export function reviewSessionOf(search: string): string | null {
   const value = new URLSearchParams(search).get(REVIEW_SESSION_PARAM);
   return value ? value : null;
 }
-
 
 export function reviewRowTarget(item: ReviewItem): { href: string; label: string } | null {
   if (item.positionId) {

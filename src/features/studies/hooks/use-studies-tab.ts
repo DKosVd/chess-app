@@ -2,7 +2,6 @@ import { useCallback } from 'react';
 import { useLocation, useSearch } from 'wouter';
 import { studyTabFromSearch, studyTabHref, type StudyTabId } from '@/features/studies/constants';
 
-
 export function useStudiesTab(): { tab: StudyTabId; setTab: (tab: StudyTabId) => void } {
   const search = useSearch();
   const [, navigate] = useLocation();

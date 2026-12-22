@@ -26,11 +26,7 @@ import { useThemeStore } from '@/features/theme/hooks/theme-store';
 import { handlers } from '@/mocks/handlers';
 import { resetMockState } from '@/mocks/reset';
 
-
-
-
 configure({ asyncUtilTimeout: 5000 });
-
 
 class ResizeObserverStub {
   observe(): void {}
@@ -38,7 +34,6 @@ class ResizeObserverStub {
   disconnect(): void {}
 }
 globalThis.ResizeObserver ??= ResizeObserverStub as unknown as typeof ResizeObserver;
-
 
 const TEST_SQUARE_SIZE_PX = 80;
 Element.prototype.getBoundingClientRect = function getBoundingClientRect(): DOMRect {
@@ -55,85 +50,59 @@ Element.prototype.getBoundingClientRect = function getBoundingClientRect(): DOMR
   } as DOMRect;
 };
 
-
 HTMLMediaElement.prototype.play = () => Promise.resolve();
 HTMLMediaElement.prototype.pause = () => {};
 
-
 Element.prototype.scrollIntoView ??= () => {};
-
 
 export const server = setupServer(...handlers);
 
 beforeAll(() => {
-  
   server.listen({ onUnhandledRequest: 'error' });
 });
 
 afterEach(() => {
   cleanup();
   server.resetHandlers();
-  
+
   resetMockState();
   resetGamificationToastStore();
-  
-  
-  
-  
+
   useBoardAppearanceStore.setState({ appearance: {} });
   localStorage.clear();
-  
-  
-  
+
   useBoardSoundStore.setState({ enabled: readStoredBoardSound() });
-  
-  
-  
+
   resetBoardSounds();
-  
-  
-  
+
   for (const cookie of document.cookie.split(';')) {
     const name = cookie.split('=')[0]?.trim();
     if (name) document.cookie = `${name}=; Path=/; Max-Age=0`;
   }
   useAuthStore.setState({ status: 'loading', user: null });
   useProfileStore.setState({ profile: null });
-  
-  
-  
+
   usePaidGateStore.setState({ feature: null });
-  
+
   useSubscriptionStore.setState({ userId: null, subscription: null });
   useOnboardingStatusStore.setState({ completedUserIds: [] });
   useEvalCacheStore.setState({ evals: new Map() });
-  
-  
+
   useFightStore.setState({ fight: null });
-  
-  
+
   useBoardSizeStore.setState({ size: null });
-  
-  
-  
+
   usePuzzleAutoNextStore.setState({ autoNext: readStoredPuzzleAutoNext() });
-  
-  
+
   useCookieConsentStore.setState({ record: null, open: false });
-  
-  
-  
+
   document.head
     .querySelectorAll('meta[name="robots"], meta[name="description"], link[rel="canonical"]')
     .forEach((node) => node.remove());
-  
-  
+
   useThemeStore.setState({ choice: 'system' });
   document.documentElement.removeAttribute(THEME_ATTR);
-  
-  
-  
-  
+
   useSidebarStore.setState({ open: SIDEBAR_DEFAULT_OPEN });
 });
 

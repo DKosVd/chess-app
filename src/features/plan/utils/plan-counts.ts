@@ -1,17 +1,12 @@
 import type { DailyPlan, DailyPlanBlock } from '@/api/daily-plan';
 
-
 export interface PlanCounts {
-  
   planned: number;
-  
+
   done: number;
 }
 
-
 export function blockCounts(block: DailyPlanBlock): PlanCounts {
-  
-  
   const positions = block.positions ?? [];
   const closed = new Set(block.completedPositionIds ?? []);
   return {
@@ -19,7 +14,6 @@ export function blockCounts(block: DailyPlanBlock): PlanCounts {
     done: positions.filter((position) => closed.has(position.id)).length,
   };
 }
-
 
 export function planCounts(plan: Pick<DailyPlan, 'blocks'>): PlanCounts {
   return (plan.blocks ?? []).reduce<PlanCounts>(
@@ -30,7 +24,6 @@ export function planCounts(plan: Pick<DailyPlan, 'blocks'>): PlanCounts {
     { planned: 0, done: 0 },
   );
 }
-
 
 export function planPercent(plan: Pick<DailyPlan, 'blocks'>): number {
   const { planned, done } = planCounts(plan);

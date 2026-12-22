@@ -4,7 +4,6 @@ import { Textarea } from '@/components/ui/textarea';
 import type { CustomGameError } from '@/features/drills/utils/custom-game';
 import { STR } from '@/ui/strings';
 
-
 const CUSTOM_GAME_ERRORS: Record<CustomGameError, string> = {
   empty: STR.drills.customGame.errors.empty,
   invalid: STR.drills.customGame.errors.invalid,
@@ -13,9 +12,7 @@ const CUSTOM_GAME_ERRORS: Record<CustomGameError, string> = {
   noMoves: STR.drills.customGame.errors.noMoves,
 };
 
-
 const LABEL_CLASS = 'text-sm font-medium text-ink';
-
 
 export function CustomGameField({
   value,
@@ -24,9 +21,9 @@ export function CustomGameField({
   onChange,
 }: {
   value: string;
-  
+
   error: CustomGameError | null;
-  
+
   active: boolean;
   onChange: (value: string) => void;
 }) {

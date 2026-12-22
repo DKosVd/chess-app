@@ -4,18 +4,16 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { STR } from '@/ui/strings';
 import { BOARD_SIZE_MAX_PX, BOARD_SIZE_MIN_PX } from '@/features/board/utils/board-size';
 
-
 export function BoardResizeHandle({
   size,
   onPointerDown,
   onKeyDown,
   onDoubleClick,
 }: {
-  
   size: number | null;
   onPointerDown: (event: PointerEvent<HTMLElement>) => void;
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
-  
+
   onDoubleClick: () => void;
 }) {
   return (
@@ -30,10 +28,9 @@ export function BoardResizeHandle({
         onPointerDown={onPointerDown}
         onKeyDown={onKeyDown}
         onDoubleClick={onDoubleClick}
-        
+
         className="hit-target absolute -right-2.5 -bottom-2.5 z-10 flex size-6 cursor-nwse-resize touch-none items-end justify-end text-ink-2 transition-colors hover:text-ink max-lg:[--hit-min:100%] lg:-right-4 lg:-bottom-4 lg:size-7"
       >
-        
         <span className="flex size-3.5 items-center justify-center rounded-[3px] border border-border-strong bg-surface shadow-[var(--shadow-1)]">
           <ArrowsOutSimple aria-hidden="true" className="size-2.5" />
         </span>

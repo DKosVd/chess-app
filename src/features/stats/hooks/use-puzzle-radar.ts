@@ -3,7 +3,6 @@ import { useProfileStore } from '@/features/profile/hooks/profile-store';
 import { categoryNameOf } from '@/features/puzzles/utils/puzzle-ratings';
 import { radarAxesOf, radarGeometry } from '@/features/stats/utils/radar-geometry';
 
-
 export function usePuzzleRadar() {
   const status = useProfileStore((state) => state.status);
   const loadProfile = useProfileStore((state) => state.loadProfile);

@@ -1,7 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import { gamificationApi } from '@/api/gamification';
 
-
 export const gamificationKeys = {
   all: ['gamification'] as const,
   detail: (userId: string | undefined) => ['gamification', userId] as const,

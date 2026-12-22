@@ -1,9 +1,7 @@
-
 import { setupWorker } from 'msw/browser';
 import { SEED_USERS } from './data/users';
 import { setDefaultMockSession } from './handlers/auth';
 import { handlers } from './handlers';
-
 
 const DEFAULT_DESIGN_EMAIL = 'lite@chess.local';
 

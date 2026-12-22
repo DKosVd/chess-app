@@ -1,29 +1,21 @@
 import type { PuzzleCatalogEntry } from '@/api/puzzles';
 import type { PuzzleTagRating } from '@/api/profile';
 
-
-
-
 export const WEAK_THEMES_LIMIT = 3;
-
 
 export const WEAK_THEME_MIN_GAMES = 5;
 
-
 export const FREQUENT_THEMES_LIMIT = 8;
 
-
 export interface WeakTheme {
-  
   tag: string;
-  
+
   rating: number;
-  
+
   games: number;
-  
+
   deficit: number;
 }
-
 
 export function weakThemes(
   tags: readonly PuzzleTagRating[] | undefined,
@@ -46,7 +38,6 @@ export function weakThemes(
     .slice(0, limit);
 }
 
-
 export function frequentThemes(
   entries: readonly PuzzleCatalogEntry[],
   limit: number = FREQUENT_THEMES_LIMIT,
@@ -58,7 +49,6 @@ export function frequentThemes(
     .sort((a, b) => b.count - a.count || a.key.localeCompare(b.key))
     .slice(0, limit);
 }
-
 
 export function catalogSize(
   catalog: { themes: readonly unknown[]; openings: readonly unknown[] } | undefined,

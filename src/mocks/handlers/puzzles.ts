@@ -5,9 +5,6 @@ import { completePuzzle, nextPuzzle, puzzleCatalog } from '@/mocks/state/puzzles
 import { UNAUTHORIZED, jsonError } from './helpers';
 import { userIdFromBearer } from './auth';
 
-
-
-
 const ANGLES: readonly PuzzleAngle[] = ['mix', 'endgame'];
 
 function parseAngle(value: string | null): PuzzleAngle | null {
@@ -31,7 +28,6 @@ export const puzzleHandlers = [
     const angle = parseAngle(params.get('angle'));
     if (!angle) return jsonError(HTTP_STATUS.BAD_REQUEST, 'Unknown angle');
 
-    
     const theme = params.get('theme') ?? undefined;
     const opening = params.get('opening') ?? undefined;
     const data = nextPuzzle(userId, angle, { theme, opening });

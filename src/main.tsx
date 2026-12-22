@@ -12,7 +12,6 @@ if (!rootElement) {
   throw new Error('Не найден #root для монтирования приложения');
 }
 
-
 async function enableMocking(): Promise<void> {
   if (!import.meta.env.DEV) return;
   console.log('import.meta.env.VITE_USE_MOCKS', import.meta.env.VITE_USE_MOCKS);
@@ -21,19 +20,17 @@ async function enableMocking(): Promise<void> {
     const { worker } = await import('./mocks/browser');
     await worker.start({ onUnhandledRequest: 'bypass' });
   } catch (err) {
-    
     console.warn('MSW не запущен:', err);
   }
 }
 
 async function startApp(): Promise<void> {
   await enableMocking();
-  
+
   await bootstrapAuth();
   createRoot(rootElement!).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
-        
         <ErrorBoundary>
           <App />
         </ErrorBoundary>

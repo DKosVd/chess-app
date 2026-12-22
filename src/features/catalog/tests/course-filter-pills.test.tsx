@@ -5,15 +5,12 @@ import type { CourseFilters } from '@/api/catalog';
 import { CourseFilterPills } from '@/features/catalog/components/course-filter-pills';
 import { STR } from '@/ui/strings';
 
-
 describe('Фильтры курсов: пилюли у заголовка', () => {
   const noFilters: CourseFilters = {};
 
   it('«Все» нажата, пока ни одна ось не сужена', () => {
-    
     render(<CourseFilterPills filters={noFilters} onChange={vi.fn()} />);
 
-    
     expect(screen.getByRole('button', { name: STR.catalog.filtersAll })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -26,24 +23,18 @@ describe('Фильтры курсов: пилюли у заголовка', () =
   });
 
   it('выбор «Платные» сужает тариф и показывает выбранное значение на пилюле', async () => {
-    
     const user = userEvent.setup();
     const onChange = vi.fn();
     const { rerender } = render(<CourseFilterPills filters={noFilters} onChange={onChange} />);
 
-    
     await user.click(screen.getByRole('button', { name: STR.catalog.filterPremiumFree }));
     const menu = screen.getByRole('menu', { name: STR.catalog.filterPremiumFree });
     await user.click(
       within(menu).getByRole('menuitemradio', { name: STR.catalog.filterPremiumPaid }),
     );
 
-    
     expect(onChange).toHaveBeenCalledWith({ premium: true });
 
-    
-    
-    
     rerender(<CourseFilterPills filters={{ premium: true }} onChange={onChange} />);
     expect(screen.getByRole('button', { name: STR.catalog.filterPremiumPaid })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: STR.catalog.filtersAll })).toHaveAttribute(
@@ -53,7 +44,6 @@ describe('Фильтры курсов: пилюли у заголовка', () =
   });
 
   it('«Все» снимает все фильтры разом', async () => {
-    
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(
@@ -63,7 +53,6 @@ describe('Фильтры курсов: пилюли у заголовка', () =
       />,
     );
 
-    
     expect(screen.getByRole('button', { name: STR.catalog.filterPremiumFree })).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: STR.catalog.filterProgressStarted }),
@@ -73,31 +62,24 @@ describe('Фильтры курсов: пилюли у заголовка', () =
       'false',
     );
 
-    
     await user.click(screen.getByRole('button', { name: STR.catalog.filtersAll }));
 
-    
     expect(onChange).toHaveBeenCalledWith({});
   });
 
   it('у бесплатного тира пилюли «Бесплатные» нет — платных курсов он не видит', () => {
-    
     render(<CourseFilterPills filters={noFilters} onChange={vi.fn()} showPremium={false} />);
 
-    
     expect(screen.queryByRole('button', { name: STR.catalog.filterPremiumFree })).toBeNull();
     expect(screen.getByRole('button', { name: STR.catalog.filtersKinds })).toBeInTheDocument();
   });
 
   it('«Фильтр» открывает тот же набор фильтров полями', async () => {
-    
     const user = userEvent.setup();
     render(<CourseFilterPills filters={noFilters} onChange={vi.fn()} />);
 
-    
     await user.click(screen.getByRole('button', { name: STR.catalog.filtersButton }));
 
-    
     expect(
       await screen.findByRole('tablist', { name: STR.catalog.filterPremium }),
     ).toBeInTheDocument();

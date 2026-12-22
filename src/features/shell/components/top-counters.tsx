@@ -11,14 +11,12 @@ import {
   TopFireIcon,
 } from '@/features/shell/components/top-bar-icons';
 
-
 type CounterSize = 'bar' | 'compact';
 
 const SIZE: Record<CounterSize, { text: string; icon: string; gap: string; chip: string }> = {
   bar: { text: 'text-[18px]', icon: 'size-6', gap: 'gap-[15px]', chip: 'gap-0.5' },
   compact: { text: 'text-[15px]', icon: 'size-5', gap: 'gap-2', chip: 'gap-0.5' },
 };
-
 
 function Counter({
   icon: Icon,
@@ -48,7 +46,6 @@ function Counter({
   );
 }
 
-
 export function TopCounters({ size = 'bar' }: { size?: CounterSize }) {
   const { level, levelXp, levelXpToNext, streak, rating, questsDone, questsTotal, pebbles } =
     useTopCounters();
@@ -61,7 +58,6 @@ export function TopCounters({ size = 'bar' }: { size?: CounterSize }) {
       data-top-counters
       className={cn('flex min-w-0 items-center overflow-hidden', SIZE[size].gap)}
     >
-      
       {level === null ? null : (
         <TopLevelCounter
           level={level}

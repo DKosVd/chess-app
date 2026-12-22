@@ -3,7 +3,6 @@ import { analysisTargetHref } from '@/features/analysis/constants';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 export function AnalyzeAction({
   fen,
   allowed,
@@ -12,11 +11,11 @@ export function AnalyzeAction({
   className,
 }: {
   fen: string;
-  
+
   allowed: boolean;
-  
+
   orientation: 'white' | 'black';
-  
+
   describedBy?: string;
   className?: string;
 }) {

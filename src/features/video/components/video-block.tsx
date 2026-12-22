@@ -4,13 +4,9 @@ import { STR } from '@/ui/strings';
 import type { VideoSource } from '@/features/video/utils/video-source';
 import { VideoPlayer } from './video-player';
 
-
-
-
 function VideoBlockHeader({ title }: { title: string }) {
   return (
     <>
-      
       <CaretDown
         aria-hidden="true"
         className="size-4 shrink-0 transition-transform group-open:rotate-180"
@@ -20,11 +16,9 @@ function VideoBlockHeader({ title }: { title: string }) {
   );
 }
 
-
 function VideoBlockLabel({ title }: { title: string }) {
   return <span className="text-[15px] font-medium text-ink-2">{title}</span>;
 }
-
 
 function VideoBlockPreview({ onPlay }: { onPlay: () => void }) {
   return (
@@ -40,7 +34,6 @@ function VideoBlockPreview({ onPlay }: { onPlay: () => void }) {
     </button>
   );
 }
-
 
 function VideoBlockBody({
   source,
@@ -58,7 +51,6 @@ function VideoBlockBody({
   return <VideoBlockPreview onPlay={() => setPlaying(true)} />;
 }
 
-
 export function VideoBlock({
   source,
   title,
@@ -68,19 +60,17 @@ export function VideoBlock({
 }: {
   source: VideoSource | null | undefined;
   title: string;
-  
+
   defaultOpen?: boolean;
-  
+
   alwaysPlaying?: boolean;
   onRefresh?: (() => void) | undefined;
 }) {
-  
   if (!source) return null;
 
   if (alwaysPlaying) {
     return (
       <div className="flex flex-col gap-2">
-        
         <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>
         <VideoPlayer source={source} title={title} onRefresh={onRefresh} />
       </div>
@@ -92,7 +82,6 @@ export function VideoBlock({
       open={defaultOpen}
       className="group flex flex-col gap-2 rounded-md border border-border bg-surface-2 p-2"
     >
-      
       <summary className="flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
         <VideoBlockHeader title={title} />
       </summary>

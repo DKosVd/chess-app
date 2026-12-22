@@ -11,11 +11,9 @@ import { STR } from '@/ui/strings';
 
 const banner = () => screen.queryByRole('region', { name: STR.cookieConsent.title });
 
-
 function storedChoice() {
   return parseCookieConsent(localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY));
 }
-
 
 async function openLegalAsGuest() {
   await renderApp(ROUTES.legalPrivacy, { as: null });
@@ -29,8 +27,7 @@ describe('Cookie-баннер', () => {
 
     const region = banner();
     expect(region).toBeInTheDocument();
-    
-    
+
     expect(
       within(region as HTMLElement).getByRole('link', { name: STR.legal.docs.cookies }),
     ).toBeInTheDocument();
@@ -79,8 +76,7 @@ describe('Cookie-баннер', () => {
         name: STR.cookieConsent.settingsSectionTitle,
       }),
     ).toBeInTheDocument();
-    
-    
+
     const row = document.querySelector('[data-setting="cookie-consent"]') as HTMLElement;
     expect(within(row).getByText(STR.cookieConsent.state.undecided)).toBeInTheDocument();
 

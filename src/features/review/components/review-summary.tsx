@@ -15,7 +15,6 @@ import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 function ReviewSummaryHeader() {
   return (
     <CardHeader>
@@ -24,7 +23,6 @@ function ReviewSummaryHeader() {
     </CardHeader>
   );
 }
-
 
 function ReviewSummaryRowItem({
   row,
@@ -38,11 +36,10 @@ function ReviewSummaryRowItem({
   return (
     <li className={INNER_ROW}>
       <div className="flex min-w-0 flex-col gap-0.5">
-        
         <p className="truncate text-sm font-medium text-ink" title={row.position.topic}>
           {row.position.topic}
         </p>
-        
+
         {row.position.subtopic ? (
           <p className="truncate text-xs text-ink-3" title={row.position.subtopic}>
             {row.position.subtopic}
@@ -50,14 +47,12 @@ function ReviewSummaryRowItem({
         ) : null}
       </div>
       <div className="flex shrink-0 items-center gap-1">
-        
         <AnalyzeButton fen={row.position.fen} />
         <FavouriteButton active={row.saved} pending={pending} onToggle={onToggleFavourite} />
       </div>
     </li>
   );
 }
-
 
 export function ReviewSummaryPanel({
   userId,

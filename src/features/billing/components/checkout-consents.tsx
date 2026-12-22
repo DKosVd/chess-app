@@ -2,7 +2,6 @@ import type { CheckoutConsentsView } from '@/features/billing/hooks/use-checkout
 import { ConsentSentence } from '@/features/legal/components/consent-sentence';
 import { STR } from '@/ui/strings';
 
-
 export function CheckoutConsents({ consents }: { consents: CheckoutConsentsView }) {
   return (
     <div className="flex flex-col gap-2">

@@ -1,14 +1,12 @@
 import { cn } from '@/lib/cn';
 
-
-
 export function UserAvatar({
   name,
   size = 'md',
   className,
 }: {
   name: string;
-  
+
   size?: 'md' | 'lg';
   className?: string;
 }) {

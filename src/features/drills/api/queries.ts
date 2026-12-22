@@ -8,10 +8,9 @@ import {
 } from '@/api/drills';
 import { openingsApi } from '@/api/openings';
 
-
 export const drillKeys = {
   all: ['drills'] as const,
-  
+
   next: (userId: string | undefined, kind: DrillKind, mode: DrillMode, filter: DrillFilter = {}) =>
     [
       'drills',
@@ -26,13 +25,12 @@ export const drillKeys = {
       filter.result ?? '',
       filter.fen ?? '',
     ] as const,
-  
+
   players: (query: string) => ['drills', 'players', query] as const,
-  
+
   byId: (id: string) => ['drills', 'item', id] as const,
   stormLeaderboard: (kind: DrillKind) => ['drills', 'storm-leaderboard', kind] as const,
 };
-
 
 export function drillNextQueryOptions(
   userId: string | undefined,
@@ -50,7 +48,6 @@ export function drillNextQueryOptions(
   });
 }
 
-
 export function drillItemQueryOptions(id: string) {
   return queryOptions({
     queryKey: drillKeys.byId(id),
@@ -60,7 +57,6 @@ export function drillItemQueryOptions(id: string) {
     refetchOnWindowFocus: false,
   });
 }
-
 
 export function drillPlayersQueryOptions(query: string, enabled = true) {
   return queryOptions({
@@ -73,7 +69,6 @@ export function drillPlayersQueryOptions(query: string, enabled = true) {
   });
 }
 
-
 export function drillStormLeaderboardQueryOptions(kind: DrillKind) {
   return queryOptions({
     queryKey: drillKeys.stormLeaderboard(kind),
@@ -82,7 +77,6 @@ export function drillStormLeaderboardQueryOptions(kind: DrillKind) {
     retry: false,
   });
 }
-
 
 export function openingsQueryOptions() {
   return queryOptions({

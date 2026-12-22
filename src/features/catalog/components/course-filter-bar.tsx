@@ -4,7 +4,6 @@ import { Select } from '@/components/ui/select';
 import { courseKindLabel } from '@/features/catalog/constants';
 import { STR } from '@/ui/strings';
 
-
 const PREMIUM_KEYS = { all: undefined, free: false, paid: true } as const;
 const PROGRESS_KEYS = { all: undefined, started: true, fresh: false } as const;
 
@@ -23,7 +22,6 @@ function progressKey(inProgress: boolean | undefined): ProgressKey {
   return 'all';
 }
 
-
 export function CourseFilterBar({
   filters,
   onChange,
@@ -31,7 +29,7 @@ export function CourseFilterBar({
 }: {
   filters: CourseFilters;
   onChange: (next: CourseFilters) => void;
-  
+
   showPremium?: boolean;
 }) {
   return (
@@ -56,7 +54,7 @@ export function CourseFilterBar({
 
       <Select
         label={STR.catalog.filterKind}
-        
+
         labelHidden
         value={filters.kind ?? ''}
         onValueChange={(value) =>
@@ -64,8 +62,7 @@ export function CourseFilterBar({
         }
         options={[
           { value: '', label: STR.catalog.filterKindAll },
-          
-          
+
           ...COURSE_KINDS.map((kind) => ({ value: kind, label: courseKindLabel(kind) })),
         ]}
       />

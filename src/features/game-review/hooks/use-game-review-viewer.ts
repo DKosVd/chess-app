@@ -8,17 +8,15 @@ import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
 import type { MoveListToken } from '@/lib/move-tree';
 import type { ReviewGame } from '@/features/game-review/utils/review-game';
 
-
-
 export interface GameReviewViewer {
   fen: string;
   turn: Side;
   lastMove: LastMove | null;
-  
+
   tokens: MoveListToken[];
-  
+
   currentNodeId: string | null;
-  
+
   ply: number;
   canPrev: boolean;
   canNext: boolean;
@@ -37,10 +35,9 @@ export function useGameReviewViewer(game: ReviewGame): GameReviewViewer {
   const viewer = useTreeViewer(game.tree, game.startFen);
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
-  
+
   const flip = useBoardFlip();
 
-  
   const ply = useMemo(() => {
     if (!viewer.currentNodeId) return 0;
     const token = viewer.tokens.find(

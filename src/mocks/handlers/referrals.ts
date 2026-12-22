@@ -24,7 +24,6 @@ interface MockReferral {
 
 const referrals = new Map<string, MockReferral>();
 
-
 export function resetReferralState(): void {
   referrals.clear();
 }
@@ -56,7 +55,6 @@ function summaryOf(userId: string, origin: string): MockReferral {
 function urlOf(code: string, origin: string): string {
   return `${origin}/register?ref=${code}`;
 }
-
 
 export const referralsHandlers = [
   http.get('/api/v1/referrals/me', ({ request }) => {

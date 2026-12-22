@@ -3,13 +3,12 @@ import { MOVE_QUALITY_TONE_CLASS } from '@/ui/move-quality-label';
 import { STR } from '@/ui/strings';
 import type { GuessMoveRecord } from '@/features/drills/utils/guess-moves';
 
-
 export function GuessLastMove({
   record,
   phase = null,
 }: {
   record: GuessMoveRecord;
-  
+
   phase?: 'analyzing' | 'showing' | null;
 }) {
   return (
@@ -20,7 +19,7 @@ export function GuessLastMove({
       )}
     >
       {phase ? <span className="text-xs text-ink-3">{STR.drills.guessPreviousMove}</span> : null}
-      
+
       {record.same ? (
         <p className="text-sm font-medium">{STR.drills.guessMatch}</p>
       ) : (

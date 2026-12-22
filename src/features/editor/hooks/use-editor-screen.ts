@@ -35,78 +35,72 @@ import { useEditorShortcuts } from './use-editor-shortcuts';
 import { useFenField, type FenField } from './use-fen-field';
 import { usePaletteDrag, type PaletteDrag } from './use-palette-drag';
 
-
 const ANY_PIECE = () => true;
 
-
 const COPIED_FEEDBACK_MS = 2000;
-
 
 export interface EditorBoardView {
   fen: string;
   orientation: 'white' | 'black';
-  
+
   look: BoardLook;
   showNotation: boolean;
-  
+
   onSquareClick: (square: string) => void;
-  
+
   onPieceDrop: (from: string, to: string) => boolean;
-  
+
   onPieceDropOutside: (from: string) => boolean;
-  
+
   onSquareRightClick: (square: string) => void;
-  
+
   squareStyles: Record<string, CSSProperties>;
-  
+
   canDragPiece: (pieceType: string, square: string) => boolean;
 }
 
-
 export interface EditorAnalysis {
   ok: boolean;
-  
+
   reason: string | null;
 }
-
 
 export interface EditorScreen {
   board: EditorBoardView;
   setup: BoardSetup;
-  
+
   fen: string;
-  
+
   shareUrl: string;
-  
+
   flip: BoardFlipState;
-  
+
   topSide: SetupSide;
-  
+
   bottomSide: SetupSide;
-  
+
   analysis: EditorAnalysis;
-  
+
   keyboard: EditorKeyboard;
-  
+
   boardRef: RefObject<HTMLDivElement | null>;
-  
+
   paletteDrag: PaletteDrag;
-  
+
   copiedNotice: string | null;
-  
+
   enPassantChoices: SelectOption[];
-  
+
   fenField: FenField;
-  
+
   error: string | null;
   copyFen: () => void;
   copyLink: () => void;
-  
+
   toStart: () => void;
-  
+
   toClear: () => void;
 }
-
 
 export function useEditorScreen(): EditorScreen {
   const search = useSearch();
@@ -115,30 +109,27 @@ export function useEditorScreen(): EditorScreen {
   const look = useBoardLook();
   const flip = useBoardFlip();
 
-  
   const [initial] = useState(() => readSetupParam(search));
   const setup = useBoardSetup(initial.kind === 'setup' ? initial.setup : START_SETUP);
   const [error, setError] = useState<string | null>(
     initial.kind === 'broken' ? STR.editor.linkBroken : null,
   );
-  
+
   const openedFen = useRef(setup.fen);
   const { fen } = setup;
 
-  
   useEffect(() => {
     if (readFenParam(search) === fen) return;
     navigate(editorHref(fen), { replace: true });
   }, [search, fen, navigate]);
 
-  
   useEffect(() => {
     if (fen !== openedFen.current) setError(null);
   }, [fen]);
 
   const [copiedNotice, setCopiedNotice] = useState<string | null>(null);
   const copiedTimer = useRef(0);
-  
+
   useEffect(
     () => () => {
       window.clearTimeout(copiedTimer.current);
@@ -149,8 +140,6 @@ export function useEditorScreen(): EditorScreen {
   const copy = useCallback((notice: string, value: string) => {
     void (async () => {
       try {
-        
-        
         await copyToClipboard(value);
         setCopiedNotice(notice);
         window.clearTimeout(copiedTimer.current);
@@ -171,10 +160,9 @@ export function useEditorScreen(): EditorScreen {
   const { loadSetup } = setup;
   const toStart = useCallback(() => loadSetup(START_SETUP), [loadSetup]);
   const toClear = useCallback(() => loadSetup(EMPTY_SETUP), [loadSetup]);
-  
+
   const fenField = useFenField({ fen, onLoad: loadSetup });
 
-  
   useEditorShortcuts({
     undo: setup.undo,
     redo: setup.redo,
@@ -182,14 +170,12 @@ export function useEditorScreen(): EditorScreen {
     canRedo: setup.canRedo,
   });
 
-  
   const check = useMemo(() => checkPosition(setup.setup), [setup.setup]);
   const analysis = useMemo<EditorAnalysis>(
     () => (check.ok ? { ok: true, reason: null } : { ok: false, reason: flawText(check.flaw) }),
     [check],
   );
 
-  
   const enPassantChoices = useMemo<SelectOption[]>(() => {
     const squares = enPassantOptions(setup.setup.turn);
     return [
@@ -198,7 +184,6 @@ export function useEditorScreen(): EditorScreen {
     ];
   }, [setup.setup.turn]);
 
-  
   const orientation = orientationForSide('w', flip.flipped);
   const bottomSide: SetupSide = orientation === 'white' ? 'w' : 'b';
   const topSide: SetupSide = orientation === 'white' ? 'b' : 'w';
@@ -207,14 +192,12 @@ export function useEditorScreen(): EditorScreen {
   const onPieceDrop = useMemo(
     () => (from: string, to: string) => {
       movePiece(from, to);
-      
-      
+
       return true;
     },
     [movePiece],
   );
 
-  
   const onPieceDropOutside = useCallback(
     (from: string) => {
       removePiece(from);
@@ -233,10 +216,9 @@ export function useEditorScreen(): EditorScreen {
     onRemove: removePiece,
   });
 
-  
   const boardRef = useRef<HTMLDivElement | null>(null);
   const { placePiece, selectTool } = setup;
-  
+
   const dropPiece = useCallback(
     (square: Square, piece: PieceCode) => {
       placePiece(square, piece);
@@ -250,7 +232,6 @@ export function useEditorScreen(): EditorScreen {
     onDrop: dropPiece,
   });
 
-  
   const dragSquare = paletteDrag.drag?.square ?? null;
   const squareStyles = useMemo(
     () =>

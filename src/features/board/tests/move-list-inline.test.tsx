@@ -4,15 +4,12 @@ import type { MoveListToken } from '@/lib/move-tree';
 import { MoveList } from '@/features/board/components/move-list';
 import { useBoardExtrasStore } from '@/features/board/hooks/board-extras-store';
 
-
-
 const TOKENS: MoveListToken[] = [
   { kind: 'number', text: '1.' },
   { kind: 'move', nodeId: 'ply:1', san: 'e4', ply: 1, depth: 0 },
   { kind: 'move', nodeId: 'ply:2', san: 'e5', ply: 2, depth: 0 },
   { kind: 'comment', nodeId: 'ply:2', text: 'Захват центра.', placement: 'after', depth: 0 },
 ];
-
 
 function renderInline(tokens: MoveListToken[] = TOKENS) {
   useBoardExtrasStore.getState().setListView('inline');
@@ -23,26 +20,20 @@ function renderInline(tokens: MoveListToken[] = TOKENS) {
 
 describe('Список ходов: комментарий в строчной нотации', () => {
   it('комментарий виден как комментарий: курсив, вторичный тон, фигурные скобки', () => {
-    
     renderInline();
 
-    
     const note = screen.getByText('Захват центра.').closest('[data-move-note]');
     expect(note).not.toBeNull();
     expect(note).toHaveClass('italic');
     expect(note).toHaveClass('text-ink-2');
-    
-    
+
     expect(note).not.toHaveClass('font-mono');
     expect(screen.getByText('e4').closest('[data-move-note]')).toBeNull();
   });
 
   it('скобки рисуют границу, но не читаются вслух', () => {
-    
     renderInline();
 
-    
-    
     const note = screen.getByText('Захват центра.').closest('[data-move-note]');
     expect(note).not.toBeNull();
     expect(note?.textContent).toBe('{Захват центра.}');
@@ -51,7 +42,6 @@ describe('Список ходов: комментарий в строчной н
   });
 
   it('комментарий ветки тише комментария главной линии', () => {
-    
     const branch: MoveListToken[] = [
       { kind: 'number', text: '1.' },
       { kind: 'move', nodeId: 'ply:1', san: 'e4', ply: 1, depth: 0 },
@@ -61,10 +51,8 @@ describe('Список ходов: комментарий в строчной н
       { kind: 'close' },
     ];
 
-    
     renderInline(branch);
 
-    
     const note = screen.getByText('Своя игра.').closest('[data-move-note]');
     expect(note).toHaveClass('text-ink-3');
   });

@@ -16,19 +16,16 @@ export interface TrainerResult {
   mistakes: number;
 }
 
-
 export type LineMoveState = 'played' | 'current' | 'upcoming';
-
 
 export function useMoveTrainer(
   line: CourseLine,
   onComplete: (result: TrainerResult) => void,
   {
-    
     firstPass = false,
-    
+
     depthMoves = null,
-    
+
     kind = 'repeat',
   }: {
     firstPass?: boolean;
@@ -37,7 +34,7 @@ export function useMoveTrainer(
   } = {},
 ) {
   const allMoves = line.plies;
-  
+
   const moves = useMemo(() => {
     if (!depthMoves || depthMoves <= 0) return allMoves;
     const keyed = allMoves
@@ -53,13 +50,11 @@ export function useMoveTrainer(
   );
   const firstKeyIdx = keyIndices[0] ?? moves.length;
 
-  
   const prelude = useMemo(
     () => moves.slice(0, firstKeyIdx).map((move) => move.uci),
     [moves, firstKeyIdx],
   );
 
-  
   const afterPreludeFen = useMemo(() => {
     let fen = line.fen;
     for (const uci of prelude) {
@@ -70,9 +65,8 @@ export function useMoveTrainer(
     return fen;
   }, [line.fen, prelude]);
 
-  
   const hasKeys = kind !== 'theoretic' && keyIndices.length > 0;
-  
+
   const exercise = kind === 'exercise';
   const userColor: Side = turnOf(afterPreludeFen);
 
@@ -82,12 +76,12 @@ export function useMoveTrainer(
   const [result, setResult] = useState<TrainerResult | null>(null);
   const [expectedIdx, setExpectedIdx] = useState(firstKeyIdx);
   const [feedback, setFeedback] = useState<'idle' | 'wrong' | 'alternative'>('idle');
-  
+
   const [revealed, setRevealed] = useState(false);
   const [mistakes, setMistakes] = useState(0);
-  
+
   const [lastMoveMark, setLastMoveMark] = useState<LastMoveMark | null>(null);
-  
+
   const [hinted, setHinted] = useState(false);
 
   const phaseRef = useRef<TrainerPhase>(phase);
@@ -96,23 +90,23 @@ export function useMoveTrainer(
   expectedIdxRef.current = expectedIdx;
   const mistakesRef = useRef(0);
   const doneRef = useRef(!hasKeys);
-  
+
   const firstPassRef = useRef(firstPass);
   firstPassRef.current = firstPass;
-  
+
   const exerciseRef = useRef(exercise);
   exerciseRef.current = exercise;
-  
+
   const hintedRef = useRef(false);
-  
+
   const hintTimerRef = useRef<number | null>(null);
-  
+
   const demoTimerRef = useRef<number | null>(null);
-  
+
   const markTimerRef = useRef<number | null>(null);
-  
+
   const demoOnBoardRef = useRef(false);
-  
+
   const demoSquaresRef = useRef<{ from: string; to: string } | null>(null);
 
   const cancelHint = useCallback(() => {
@@ -131,13 +125,8 @@ export function useMoveTrainer(
 
   useEffect(() => cancelHint, [cancelHint]);
 
-  
-  
-  
-  
   const { play: playMove, revert: revertMove, playSequence } = game;
 
-  
   const showExpected = useCallback(
     (gapMs: number, auto: boolean) => {
       if (!firstPassRef.current) return;
@@ -149,14 +138,14 @@ export function useMoveTrainer(
       demoTimerRef.current = window.setTimeout(() => {
         demoTimerRef.current = null;
         playMove(move.uci);
-        
+
         demoOnBoardRef.current = true;
         demoSquaresRef.current = { from: move.uci.slice(0, 2), to: move.uci.slice(2, 4) };
         hintTimerRef.current = window.setTimeout(() => {
           hintTimerRef.current = null;
           demoOnBoardRef.current = false;
           demoSquaresRef.current = null;
-          
+
           revertMove();
         }, HINT_SHOW_MS);
       }, gapMs);
@@ -164,7 +153,6 @@ export function useMoveTrainer(
     [cancelHint, moves, playMove, revertMove],
   );
 
-  
   const abortDemo = useCallback(() => {
     const onBoard = demoOnBoardRef.current;
     cancelHint();
@@ -175,17 +163,12 @@ export function useMoveTrainer(
     return true;
   }, [cancelHint, revertMove]);
 
-  
   const realSquare = useCallback((square: string): string => {
     const demo = demoSquaresRef.current;
     return demo && square === demo.to ? demo.from : square;
   }, []);
 
-  
-  
   const playPrelude = useCallback(() => {
-    
-    
     playSequence(prelude, LINE_STEP_MS, () => showExpected(DEMO_GAP_MS, true));
   }, [playSequence, prelude, showExpected]);
 
@@ -202,7 +185,6 @@ export function useMoveTrainer(
     [onComplete],
   );
 
-  
   const trainerResult = useCallback((): TrainerResult => {
     return {
       perfect: mistakesRef.current === 0 && !hintedRef.current,
@@ -210,7 +192,6 @@ export function useMoveTrainer(
     };
   }, []);
 
-  
   const advanceAfter = useCallback(
     (playedIdx: number) => {
       const tail: string[] = [];
@@ -227,7 +208,7 @@ export function useMoveTrainer(
           expectedIdxRef.current = nextIdx;
           setExpectedIdx(nextIdx);
           setFeedback('idle');
-          
+
           showExpected(DEMO_GAP_MS, true);
         }
       });
@@ -235,13 +216,11 @@ export function useMoveTrainer(
     [moves, game, finish, showExpected, trainerResult],
   );
 
-  
   const applyCorrect = useCallback(
     (idx: number) => {
       const move = moves[idx];
       game.play(move.uci);
-      
-      
+
       if (move) {
         setLastMoveMark({ square: move.uci.slice(2, 4), verdict: 'correct' });
         if (markTimerRef.current !== null) window.clearTimeout(markTimerRef.current);
@@ -255,7 +234,6 @@ export function useMoveTrainer(
     [moves, game, advanceAfter],
   );
 
-  
   const showRejected = useCallback(
     (uci: string, verdict: 'wrong' | 'neutral', holdMs: number) => {
       cancelHint();
@@ -267,8 +245,7 @@ export function useMoveTrainer(
         hintTimerRef.current = null;
         demoOnBoardRef.current = false;
         demoSquaresRef.current = null;
-        
-        
+
         setLastMoveMark(null);
         revertMove();
       }, holdMs);
@@ -276,15 +253,12 @@ export function useMoveTrainer(
     [cancelHint, playMove, revertMove],
   );
 
-  
   const makeMove = useCallback(
     (from: string, to: string, promotion?: string): boolean => {
       if (phaseRef.current !== 'running') return false;
-      
-      
+
       const start = realSquare(from);
-      
-      
+
       abortDemo();
       const piece = game.pieceAt(start);
       if (!piece || piece.color !== userColor) return false;
@@ -299,17 +273,12 @@ export function useMoveTrainer(
         return true;
       }
 
-      
-      
       if (exerciseRef.current && expected.alternatives?.includes(uci)) {
         setFeedback('alternative');
         showRejected(uci, 'neutral', HINT_SHOW_MS);
         return true;
       }
 
-      
-      
-      
       setFeedback('wrong');
       showRejected(uci, 'wrong', WRONG_REVERT_MS);
       if (firstPassRef.current) return true;
@@ -320,19 +289,16 @@ export function useMoveTrainer(
     [abortDemo, game, moves, realSquare, userColor, applyCorrect, showRejected],
   );
 
-  
   const revealMove = useCallback(() => {
     if (phaseRef.current !== 'running') return;
     if (!firstPassRef.current) return;
     if (!moves[expectedIdxRef.current]) return;
     hintedRef.current = true;
     setHinted(true);
-    
-    
+
     showExpected(0, false);
   }, [moves, showExpected]);
 
-  
   const revealSolution = useCallback(() => {
     if (phaseRef.current !== 'running' || !exerciseRef.current) return;
     abortDemo();
@@ -341,7 +307,6 @@ export function useMoveTrainer(
     finish({ perfect: false, mistakes: mistakesRef.current });
   }, [abortDemo, finish]);
 
-  
   const reset = useCallback(() => {
     abortDemo();
     doneRef.current = false;
@@ -357,18 +322,17 @@ export function useMoveTrainer(
     expectedIdxRef.current = firstKeyIdx;
     setExpectedIdx(firstKeyIdx);
     setPhase(hasKeys ? 'running' : 'done');
-    
+
     playPrelude();
   }, [abortDemo, game, line.fen, firstKeyIdx, hasKeys, playPrelude]);
 
   const input = useBoardInput({
     fen: game.fen,
-    
+
     liveFen: game.currentFen,
     onMove: makeMove,
   });
 
-  
   const makeDrop = useCallback(
     (from: string, to: string, pieceType: string) => {
       const real = realSquare(from);
@@ -378,7 +342,6 @@ export function useMoveTrainer(
     [abortDemo, input.makeDrop, realSquare],
   );
 
-  
   const selectSquare = useCallback(
     (square: string) => {
       const demo = demoSquaresRef.current;
@@ -394,28 +357,28 @@ export function useMoveTrainer(
     fen: game.fen,
     userColor,
     phase,
-    
+
     result,
     feedback,
     mistakes,
-    
+
     revealed,
-    
+
     firstPass,
-    
+
     canHint: hasKeys && firstPass,
-    
+
     hinted,
-    
+
     lastMoveMark,
     currentId: historyStepId(phase === 'done' ? moves.length : expectedIdx + 1),
-    
+
     shownPly: phase === 'done' ? moves.length : expectedIdx,
     hasKeys,
     squareStyles: input.squareStyles,
     makeDrop,
     selectSquare,
-    
+
     onInputStart: abortDemo,
     promotion: input.pendingPromotion,
     pickPromotion: input.promote,

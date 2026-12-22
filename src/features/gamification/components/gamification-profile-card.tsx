@@ -20,7 +20,6 @@ function Fact({ value, label }: { value: string | number; label: string }) {
   );
 }
 
-
 export function GamificationProfileCard({ rating }: { rating: number | null }) {
   const query = useGamification();
 

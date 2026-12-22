@@ -30,7 +30,6 @@ const DAY_TONE: Record<StreakDayState, string> = {
   future: 'border border-border bg-transparent',
 };
 
-
 export function StreakPeek({
   history,
   streak,
@@ -43,16 +42,16 @@ export function StreakPeek({
   streak: number;
   today?: string;
   profile?: StreakPeekProfile;
-  
+
   rating?: number | null;
-  
+
   radar?: ReactNode;
 }) {
   const peek = useStreakPeek();
   const ratingPeek = useHoverPeek();
   const hasStreak = streak > 0;
   const aria = fill(STR.home.streakPeekAria, { streak: String(streak) });
-  
+
   const ratingValue = rating === null ? null : Math.round(rating);
   const ratingAria = fill(STR.home.ratingPeekAria, { rating: String(ratingValue ?? '—') });
   const week = streakWeek(history, streak, today ?? todayIsoDate());
@@ -61,10 +60,8 @@ export function StreakPeek({
     <>
       <Card data-level-card>
         <CardContent className="flex flex-col gap-4 p-4">
-          
           {profile ? (
             <div className="flex items-center gap-4">
-              
               <span className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-accent to-accent-hover">
                 <img
                   src="/otter.png"
@@ -180,7 +177,6 @@ export function StreakPeek({
             ) : null}
           </div>
 
-          
           <ol className="grid grid-cols-7 gap-1.5" aria-label={STR.home.weekStripAria}>
             {week.map((day) => (
               <li

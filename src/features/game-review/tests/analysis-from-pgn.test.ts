@@ -6,8 +6,6 @@ import type { ReviewAnalysis } from '@/features/game-review/utils/classify-game'
 import { emptyLabelCounts } from '@/features/game-review/utils/label-counts';
 import { importReviewGame } from '@/features/game-review/utils/review-game';
 
-
-
 const PGN = `[Event "Проверка"]
 [White "Белый"]
 [Black "Чёрный"]
@@ -44,7 +42,6 @@ function analysis(
 
 describe('Восстановление разбора из PGN', () => {
   it('возвращает метки, точность и счётчики из комментариев', () => {
-    
     const saved = annotatedPgn(
       game(),
       analysis(
@@ -54,10 +51,8 @@ describe('Восстановление разбора из PGN', () => {
       16,
     );
 
-    
     const restored = analysisFromAnnotatedPgn(game(saved));
 
-    
     expect(restored?.moves.map((move) => move.label)).toEqual(['best', 'blunder', 'good']);
     expect(restored?.accuracy.white).toBe(92.5);
     expect(restored?.accuracy.black).toBe(0);
@@ -65,7 +60,6 @@ describe('Восстановление разбора из PGN', () => {
   });
 
   it('сохраняет глубину заголовком и знак оценки к стороне хода', () => {
-    
     const saved = annotatedPgn(
       game(),
       analysis(
@@ -75,17 +69,14 @@ describe('Восстановление разбора из PGN', () => {
       18,
     );
 
-    
     const restoredGame = game(saved);
     const restored = analysisFromAnnotatedPgn(restoredGame);
 
-    
     expect(restoredGame.headers.Depth).toBe('18');
     expect(restored?.evaluations[1]?.score).toEqual({ kind: 'cp', value: -30 });
   });
 
   it('мат возвращается матом, а не числом пешек', () => {
-    
     const saved = annotatedPgn(
       game(),
       analysis(
@@ -95,17 +86,12 @@ describe('Восстановление разбора из PGN', () => {
       14,
     );
 
-    
     const restored = analysisFromAnnotatedPgn(game(saved));
 
-    
     expect(restored?.evaluations[2]?.score).toEqual({ kind: 'mate', value: 3 });
   });
 
   it('партия без меток разбором не считается', () => {
-    
-
-    
     expect(analysisFromAnnotatedPgn(game())).toBeNull();
   });
 });

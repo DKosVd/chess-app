@@ -4,7 +4,6 @@ import { useAuthStore } from '@/features/auth/hooks/auth-store';
 import { CHAPTER_PAGE_SIZE } from '@/features/catalog/constants';
 import { catalogChapterQueryOptions } from '@/features/catalog/api/queries';
 
-
 export function useCourseChapters(courseId: string | undefined, chapterId: string | null) {
   const userId = useAuthStore((s) => s.user?.id);
   const [paging, setPaging] = useState<{ chapterId: string | null; page: number }>({
@@ -36,6 +35,5 @@ export function useCourseChapters(courseId: string | undefined, chapterId: strin
     isError: query.isError,
   };
 }
-
 
 export type CourseLines = ReturnType<typeof useCourseChapters>;

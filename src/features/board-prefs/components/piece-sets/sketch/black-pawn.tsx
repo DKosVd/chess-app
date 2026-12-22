@@ -1,4 +1,3 @@
-
 export function BlackPawnSketch() {
   return (
     <g transform="translate(180.02 133.15) scale(0.9566)">

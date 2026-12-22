@@ -23,7 +23,6 @@ import { formatStudyDate } from '@/features/studies/utils/format';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 export function StudyView({ study }: { study: StudyDetail }) {
   const solution = useMemo(() => studioTreeToSolution(study.tree), [study.tree]);
   const pgn = useStudyPgnActions(study.id);

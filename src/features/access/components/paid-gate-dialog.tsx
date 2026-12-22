@@ -8,7 +8,6 @@ import { STR } from '@/ui/strings';
 import { PAID_BENEFITS } from '@/features/access/utils/paid-benefits';
 import { usePaidGateStore } from '@/features/access/hooks/paid-gate-store';
 
-
 function PaidGateHeader() {
   return (
     <div className="flex flex-col items-center gap-1.5">
@@ -18,7 +17,7 @@ function PaidGateHeader() {
       >
         <Lock className="size-5" />
       </span>
-      
+
       <DialogTitle className="text-[19px] leading-tight font-semibold tracking-[-0.01em] text-ink">
         {STR.access.paidGateTitle}
       </DialogTitle>
@@ -26,11 +25,9 @@ function PaidGateHeader() {
   );
 }
 
-
 function PaidGateActions({ onClose }: { onClose: () => void }) {
   return (
     <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:justify-center">
-      
       <Link
         href={ROUTES.billing}
         onClick={onClose}
@@ -50,14 +47,12 @@ function PaidGateActions({ onClose }: { onClose: () => void }) {
   );
 }
 
-
 function PaidGateBody() {
   const feature = usePaidGateStore((state) => state.feature);
   const close = usePaidGateStore((state) => state.close);
 
   return (
     <Dialog open={feature !== null} onOpenChange={(next) => (next ? undefined : close())}>
-      
       <DialogContent
         overlay="soft"
         layer="viewport"
@@ -78,7 +73,6 @@ function PaidGateBody() {
     </Dialog>
   );
 }
-
 
 export function PaidGateDialog() {
   return <PaidGateBody />;

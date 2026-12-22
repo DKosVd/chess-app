@@ -16,19 +16,14 @@ import { TaskBack } from '@/features/task-actions/components/task-back';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
-
-
 function AnalysisBody() {
   const { board, game, position, engine, quality, pgn, linkError } = useAnalysisScreen();
   const [, navigate] = useLocation();
 
-  
   const comment = useMoveComment({ tree: game.tree, onSave: game.setCommentAt });
-  
+
   const evaluation = useMoveEval({ tree: game.tree, onSave: game.setEvaluationAt });
 
-  
   const menu: MoveListMenu = useMemo(
     () => ({
       canPromote: game.canPromote,
@@ -52,26 +47,24 @@ function AnalysisBody() {
 
   return (
     <BoardLayout
-      
       back={<TaskBack exit={{ label: STR.common.backHome, onExit: () => navigate(ROUTES.home) }} />}
-      
+
       header={<h1 className="sr-only">{STR.analysisBoard.title}</h1>}
-      
+
       turn={null}
-      
+
       flip={board.flip}
-      
+
       listView
       actionsExtra={<ExportPgnButton pgn={pgn} />}
       board={
-        
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-[auto_minmax(0,1fr)]">
           <div className="hidden w-2.5 lg:col-start-1 lg:row-start-1 lg:block">
             {engine.settings.enabled ? (
               <EvalBarVertical
                 score={engine.score}
                 turn={game.turn}
-                
+
                 orientation={board.orientation}
                 className="h-full"
               />
@@ -86,11 +79,9 @@ function AnalysisBody() {
               look={board.look}
               showNotation={board.showNotation}
               arrows={board.arrows}
-              
-              
+
               surfaceMarkup={board.surfaceMarkup}
-              
-              
+
               squareStyles={board.squareStyles}
               onPieceDrop={game.input.makeDrop}
               onSquareClick={game.input.selectSquare}
@@ -103,13 +94,12 @@ function AnalysisBody() {
       }
       panel={
         <>
-          
           {linkError === null ? null : (
             <p role="alert" className="text-xs text-miss-text">
               {linkError}
             </p>
           )}
-          
+
           <div className="flex flex-col gap-2">
             <HistoryPanel
               list={{
@@ -143,19 +133,18 @@ function AnalysisBody() {
                 ply: game.ply,
               }}
             />
-            
+
             <p className="min-h-5 text-xs text-hint-text">
               {game.canNext ? STR.analysisBoard.viewPast : null}
             </p>
-            
+
             {pgn ? <GameReviewLink pgn={pgn} /> : null}
-            
+
             {engine.settings.enabled && game.nodes.length > 0 ? (
               <p className="text-xs text-ink-3">{STR.analysisBoard.qualityHint}</p>
             ) : null}
           </div>
 
-          
           <PositionInput position={position} fen={game.fen} />
         </>
       }

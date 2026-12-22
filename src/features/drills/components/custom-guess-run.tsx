@@ -10,29 +10,26 @@ import { customDrillItem, DEFAULT_CUSTOM_COLOR } from '@/features/drills/utils/c
 import { DrillGuess } from './drill-guess';
 import { DrillNotice } from './drill-notice';
 
-
 export function CustomGuessRun({
   pgn,
   filter,
   header,
 }: {
-  
   pgn: string;
-  
+
   filter: DrillFilter;
-  
+
   header?: ReactNode;
 }) {
   const [, navigate] = useLocation();
-  
+
   const { round, nextRound } = useDrillRound();
   const hub = drillHub('GUESS');
-  
+
   const side: DrillColor = filter.color ?? DEFAULT_CUSTOM_COLOR;
-  
+
   const custom = useMemo(() => customDrillItem(pgn, side), [pgn, side]);
 
-  
   const exit: TaskExit = useMemo(
     () => ({ label: STR.drills.back, onExit: () => navigate(ROUTES.trainingRoom) }),
     [navigate],
@@ -52,7 +49,6 @@ export function CustomGuessRun({
 
   return (
     <DrillGuess
-      
       key={`${custom.item.id}:${side}:${round}`}
       item={custom.item}
       source="custom"

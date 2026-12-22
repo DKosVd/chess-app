@@ -31,11 +31,9 @@ interface UseStudyFormOptions {
   initialPgn?: string;
 }
 
-
 function pgnBytes(value: string): number {
   return new TextEncoder().encode(value).length;
 }
-
 
 export function useStudyForm({ mode, study, initialPgn = '' }: UseStudyFormOptions) {
   const [, navigate] = useLocation();
@@ -164,7 +162,7 @@ export function useStudyForm({ mode, study, initialPgn = '' }: UseStudyFormOptio
     values,
     preview,
     setEmoji: (emoji: string) => setValue('emoji', emoji, { shouldDirty: true }),
-    
+
     setPgn: (pgn: string) => setValue('pgn', pgn, { shouldDirty: true, shouldValidate: false }),
     loadFile,
   };

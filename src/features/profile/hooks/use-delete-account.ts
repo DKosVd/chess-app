@@ -3,7 +3,6 @@ import { useMutation } from '@tanstack/react-query';
 import { authApi } from '@/api/auth';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 
-
 export function useDeleteAccount() {
   const { logout } = useAuth();
   const [asking, setAsking] = useState(false);
@@ -12,13 +11,12 @@ export function useDeleteAccount() {
     mutationFn: () => authApi.deleteAccount(),
     onSuccess: () => {
       setAsking(false);
-      
+
       void logout();
     },
   });
 
   return {
-    
     asking,
     ask: useCallback(() => setAsking(true), []),
     cancel: useCallback(() => setAsking(false), []),
@@ -26,9 +24,9 @@ export function useDeleteAccount() {
       setAsking(false);
       mutation.mutate();
     }, [mutation]),
-    
+
     isDeleting: mutation.isPending,
-    
+
     failed: mutation.isError,
   };
 }

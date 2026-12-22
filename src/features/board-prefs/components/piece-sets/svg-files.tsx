@@ -25,32 +25,21 @@ import { WhitePawnSketch } from './sketch/white-pawn';
 import { WhiteQueenSketch } from './sketch/white-queen';
 import { WhiteRookSketch } from './sketch/white-rook';
 
-
-
-
 export const SVG_SET_IDS = ['default', 'sketch'] as const;
-
 
 export const SKETCH_PIECE_SCALE = 0.8;
 
-
 export const SKETCH_PIECE_LIFT = 120;
-
 
 const SET_SCALE: Record<PieceSetId, number> = { default: 1, sketch: SKETCH_PIECE_SCALE };
 
-
 const SET_LIFT: Record<PieceSetId, number> = { default: 0, sketch: SKETCH_PIECE_LIFT };
-
 
 export type SvgSetId = (typeof SVG_SET_IDS)[number];
 
-
 type PieceKind = 'P' | 'R' | 'N' | 'B' | 'Q' | 'K';
 
-
 type PieceColor = 'w' | 'b';
-
 
 function PieceSvg({
   setId,
@@ -59,7 +48,7 @@ function PieceSvg({
   children,
 }: {
   setId: PieceSetId;
-  
+
   piece: string;
   svgStyle?: CSSProperties;
   children: ReactNode;
@@ -80,7 +69,6 @@ function PieceSvg({
     </svg>
   );
 }
-
 
 const PIECE_FIGURES: Record<PieceSetId, Record<`${PieceColor}${PieceKind}`, () => JSX.Element>> = {
   default: {
@@ -113,7 +101,6 @@ const PIECE_FIGURES: Record<PieceSetId, Record<`${PieceColor}${PieceKind}`, () =
   },
 };
 
-
 export function svgPieces(setId: SvgSetId): Record<string, () => JSX.Element> {
   const figures = PIECE_FIGURES[setId];
   const shrink = SET_SCALE[setId];
@@ -122,7 +109,6 @@ export function svgPieces(setId: SvgSetId): Record<string, () => JSX.Element> {
   for (const [key, Figure] of Object.entries(figures)) {
     pieces[key] = () => (
       <PieceSvg setId={setId} piece={key}>
-        
         {shrink === 1 && lift === 0 ? (
           <Figure />
         ) : (
@@ -135,7 +121,6 @@ export function svgPieces(setId: SvgSetId): Record<string, () => JSX.Element> {
   }
   return pieces;
 }
-
 
 export const SVG_PIECES: Record<SvgSetId, Record<string, () => JSX.Element>> = {
   default: svgPieces('default'),

@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-
 const CSS = readFileSync(fileURLToPath(new URL('./global.css', import.meta.url)), 'utf8');
 const HTML = readFileSync(fileURLToPath(new URL('../../index.html', import.meta.url)), 'utf8');
 
@@ -13,7 +12,7 @@ describe('поля на телефоне', () => {
     expect(rule).toContain('input');
     expect(rule).toContain('select');
     expect(rule).toContain('textarea');
-    
+
     expect(rule).toContain('font-size: 1rem');
     expect(CSS).toMatch(/html\s*\{[^}]*font-size:\s*106\.25%/);
   });

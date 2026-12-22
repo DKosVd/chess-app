@@ -1,15 +1,10 @@
-
-
-
 const PANEL_SHADOW = 'shadow-[var(--shadow-1)]';
-
 
 const INTERACTIVE = 'button, a, label, summary, input, select, textarea';
 
 function classesOf(el: Element): string {
   return typeof el.className === 'string' ? el.className : '';
 }
-
 
 export function isPanel(el: Element): boolean {
   if (el.closest(INTERACTIVE)) return false;
@@ -19,7 +14,6 @@ export function isPanel(el: Element): boolean {
   if (/border-(transparent|0)(\s|$)/.test(cls)) return false;
   return /(^|\s)border(\s|$)/.test(cls) || cls.includes(PANEL_SHADOW);
 }
-
 
 export function nestedCards(root: ParentNode = document.body): string[] {
   const panels = [...root.querySelectorAll('*')].filter(isPanel);

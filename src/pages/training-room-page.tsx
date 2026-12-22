@@ -1,7 +1,6 @@
 import { Redirect, useSearch } from 'wouter';
 import { ROUTES } from '@/routes';
 
-
 export function TrainingRoomPage() {
   const search = useSearch();
   const params = new URLSearchParams(search);

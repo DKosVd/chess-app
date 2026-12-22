@@ -2,14 +2,9 @@ import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 import type { EngineNet } from '@/features/engine/constants';
 
-
-
-
 export const ENGINE_CHOICE_KEY = 'ctp.engineChoice.v1';
 
-
 export const DEFAULT_ENGINE_NET: EngineNet = 'lite';
-
 
 export function sanitizeEngineNet(raw: unknown): EngineNet {
   return raw === 'full' || raw === 'lite' ? raw : DEFAULT_ENGINE_NET;
@@ -39,11 +34,9 @@ export const useEngineChoiceStore = create<EngineChoiceState>()(
   ),
 );
 
-
 export function engineNetChoice(): EngineNet {
   return useEngineChoiceStore.getState().net;
 }
-
 
 export function rememberEngineNet(net: EngineNet): void {
   useEngineChoiceStore.getState().setNet(sanitizeEngineNet(net));

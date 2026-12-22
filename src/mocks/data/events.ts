@@ -6,7 +6,6 @@ import type {
   EventStatus,
 } from '@/api/events';
 
-
 export interface EventRecord {
   id: string;
   slug: string;
@@ -38,7 +37,6 @@ export interface EventProgressSeed {
   startedAt: string;
   completedAt: string | null;
 }
-
 
 export const EVENT_BOTS = [
   {
@@ -235,7 +233,6 @@ export const EVENT_RECORDS: EventRecord[] = [
     levels: levels('summer-quest', 24),
   },
 ];
-
 
 export const EVENT_PROGRESS_SEEDS: Record<string, EventProgressSeed> = {
   'lost-city': {

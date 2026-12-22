@@ -23,9 +23,6 @@ import {
 
 describe('Расстановка: сборка FEN', () => {
   it('начальная расстановка совпадает с позицией chess.js', () => {
-    
-
-    
     expect(fenOfSetup(START_SETUP)).toBe(DEFAULT_POSITION);
     expect(START_FEN).toBe(DEFAULT_POSITION);
     expect(Object.keys(START_SETUP.pieces)).toHaveLength(32);
@@ -36,10 +33,8 @@ describe('Расстановка: сборка FEN', () => {
   });
 
   it('пустые клетки сжимаются в цифры, фигуры по краям остаются буквами', () => {
-    
     const setup = withPiece(withPiece(EMPTY_SETUP, 'a1', 'K'), 'h8', 'k');
 
-    
     expect(fenOfSetup(setup)).toBe('7k/8/8/8/8/8/8/K7 w - - 0 1');
   });
 
@@ -53,7 +48,6 @@ describe('Расстановка: сборка FEN', () => {
 
 describe('Расстановка: разбор FEN', () => {
   it('читает полный FEN и возвращает его же обратно', () => {
-    
     const fens = [
       DEFAULT_POSITION,
       '8/8/8/8/8/8/8/8 w - - 0 1',
@@ -61,7 +55,6 @@ describe('Расстановка: разбор FEN', () => {
       '4k3/8/8/8/8/8/8/4K3 b Kq e3 0 1',
     ];
 
-    
     for (const fen of fens) {
       const setup = setupFromFen(fen);
       if (!setup) throw new Error(`не разобран: ${fen}`);
@@ -70,69 +63,58 @@ describe('Расстановка: разбор FEN', () => {
   });
 
   it('читает короткую запись: только фигуры или фигуры со стороной хода', () => {
-    
     const piecesOnly = setupFromFen('8/8/8/8/8/8/8/8');
     const withSide = setupFromFen('8/8/8/8/8/8/8/8 b');
 
-    
     expect(piecesOnly).toEqual(EMPTY_SETUP);
     expect(withSide?.turn).toBe('b');
     expect(withSide?.enPassant).toBeNull();
   });
 
   it('читает и позиции, которых не бывает в партии: их и держит редактор', () => {
-    
     const setup = setupFromFen('8/8/8/8/8/8/8/8 w Kq e3 0 1');
 
-    
     expect(setup).not.toBeNull();
     expect(setup?.castling).toEqual({ K: true, Q: false, k: false, q: true });
     expect(setup?.enPassant).toBe('e3');
   });
 
   it('битую структуру не читает', () => {
-    
     const broken = [
       '',
       'не фен',
-      '8/8/8/8/8/8/8', 
-      '8/8/8/8/8/8/8/8/8', 
-      '8/8/8/8/8/8/8/7', 
-      '8/8/8/8/8/8/8/9', 
-      '8/8/8/8/8/8/8/0', 
-      '8/8/8/8/8/8/8/x', 
-      '8/8/8/8/8/8/8/PPPPPPPPP', 
-      '8/8/8/8/8/8/8/8 g - - 0 1', 
-      '8/8/8/8/8/8/8/8 w Kx - 0 1', 
-      '8/8/8/8/8/8/8/8 w - e4 0 1', 
-      '8/8/8/8/8/8/8/8 w - zz 0 1', 
+      '8/8/8/8/8/8/8',
+      '8/8/8/8/8/8/8/8/8',
+      '8/8/8/8/8/8/8/7',
+      '8/8/8/8/8/8/8/9',
+      '8/8/8/8/8/8/8/0',
+      '8/8/8/8/8/8/8/x',
+      '8/8/8/8/8/8/8/PPPPPPPPP',
+      '8/8/8/8/8/8/8/8 g - - 0 1',
+      '8/8/8/8/8/8/8/8 w Kx - 0 1',
+      '8/8/8/8/8/8/8/8 w - e4 0 1',
+      '8/8/8/8/8/8/8/8 w - zz 0 1',
     ];
 
-    
     for (const fen of broken) expect(setupFromFen(fen)).toBeNull();
   });
 });
 
 describe('Расстановка: правки и помощники', () => {
   it('правки не меняют исходную расстановку', () => {
-    
     const placed = withPiece(EMPTY_SETUP, 'e4', 'P');
     const removed = withoutPiece(placed, 'e4');
 
-    
     expect(EMPTY_SETUP.pieces).toEqual({});
     expect(placed.pieces).toEqual({ e4: 'P' });
     expect(removed.pieces).toEqual({});
   });
 
   it('смена стороны хода снимает взятие на проходе', () => {
-    
     const setup = withEnPassant(START_SETUP, 'e3');
 
-    
     const next = withTurn(setup, 'b');
 
-    
     expect(next.turn).toBe('b');
     expect(next.enPassant).toBeNull();
     expect(setup.enPassant).toBe('e3');
@@ -147,14 +129,11 @@ describe('Расстановка: правки и помощники', () => {
   });
 
   it('право рокировки уходит вместе со своей фигурой', () => {
-    
     const start = START_SETUP;
 
-    
     const withoutRook = withoutCastlingOf(start, 'h1', 'R');
     expect(withoutRook.castling).toEqual({ K: false, Q: true, k: true, q: true });
 
-    
     expect(withoutCastlingOf(start, 'e1', 'K').castling).toEqual({
       K: false,
       Q: false,
@@ -168,16 +147,12 @@ describe('Расстановка: правки и помощники', () => {
       q: false,
     });
 
-    
     expect(withoutCastlingOf(start, 'e1', 'Q')).toBe(start);
 
-    
     expect(withoutCastlingOf(start, 'd4', 'R')).toBe(start);
 
-    
     expect(withoutCastlingOf(start, 'h1', undefined)).toBe(start);
 
-    
     expect(start.castling.K).toBe(true);
   });
 

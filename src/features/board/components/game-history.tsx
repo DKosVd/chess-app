@@ -11,18 +11,12 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
-
-
 export const NAV_BUTTON = 'h-11 w-11 shrink-0';
-
 
 export const NAV_TRACK =
   'flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-surface-2 p-1.5';
 
-
 export const NAV_TRACK_EMBEDDED = 'flex flex-wrap items-center gap-1.5';
-
 
 function NavButton({
   label,
@@ -51,27 +45,25 @@ function NavButton({
 }
 
 export interface GameHistoryNavProps {
-  
   canPrev?: boolean;
-  
+
   canNext?: boolean;
-  
+
   onStart?: () => void;
   onPrev?: () => void;
   onNext?: () => void;
   onEnd?: () => void;
-  
+
   onVariation?: (direction: 1 | -1) => void;
   canVariation?: boolean;
-  
+
   ply?: number;
-  
+
   counter?: ReactNode;
-  
+
   embedded?: boolean;
   className?: string;
 }
-
 
 export const GameHistoryNav = memo(function GameHistoryNav({
   canPrev = false,
@@ -88,7 +80,6 @@ export const GameHistoryNav = memo(function GameHistoryNav({
   className,
 }: GameHistoryNavProps) {
   return (
-    
     <div className={cn(embedded ? NAV_TRACK_EMBEDDED : NAV_TRACK, className)}>
       {onStart ? (
         <NavButton label={STR.gameHistory.toStart} disabled={!canPrev} onClick={onStart}>
@@ -111,7 +102,6 @@ export const GameHistoryNav = memo(function GameHistoryNav({
         </NavButton>
       ) : null}
       {onVariation ? (
-        
         <div className="flex items-center gap-1.5">
           <NavButton
             label={STR.gameHistory.variationPrev}

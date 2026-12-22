@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
-
 export function PageHeader({
   title,
   description,
@@ -14,15 +13,15 @@ export function PageHeader({
 }: {
   title: string;
   description?: string;
-  
+
   meta?: string;
-  
+
   metaClassName?: string;
-  
+
   badge?: ReactNode;
-  
+
   actions?: ReactNode;
-  
+
   compact?: boolean;
   className?: string;
 }) {

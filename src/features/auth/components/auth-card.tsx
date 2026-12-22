@@ -1,14 +1,13 @@
 import type { ReactNode } from 'react';
 import { AUTH_CARD, AUTH_CARD_HINT, AUTH_CARD_TITLE } from '@/features/auth/constants';
 
-
 export function AuthCard({
   title,
   hint,
   children,
 }: {
   title: string;
-  
+
   hint?: string;
   children: ReactNode;
 }) {

@@ -1,4 +1,3 @@
-
 export function WhiteRookSketch() {
   return (
     <g transform="translate(147.01 134.1) scale(0.9566)">

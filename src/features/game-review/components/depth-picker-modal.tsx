@@ -5,7 +5,6 @@ import { DepthChoice } from '@/features/game-review/components/depth-choice';
 import { fill } from '@/lib/fill';
 import type { AnalysisDepth } from '@/features/game-review/utils/depth';
 
-
 export function DepthPickerModal({
   open,
   depth,
@@ -21,10 +20,9 @@ export function DepthPickerModal({
 }) {
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
-      
       <DialogContent
         layer="viewport"
-        
+
         outsideClick="keep"
         className="w-full max-w-md items-stretch"
       >

@@ -1,14 +1,9 @@
 import type { CSSProperties } from 'react';
 import { ARROW_COLORS, HIGHLIGHT } from '@/features/board/constants';
 
-
-
-
 export type BoardMarkRole = Exclude<keyof typeof ARROW_COLORS, 'ink'>;
 
-
 export type BoardMarks = Readonly<Record<string, BoardMarkRole>>;
-
 
 export interface MarkModifiers {
   shiftKey?: boolean;
@@ -17,14 +12,12 @@ export interface MarkModifiers {
   metaKey?: boolean;
 }
 
-
 export function markRoleOf(modifiers: MarkModifiers): BoardMarkRole {
   if (modifiers.altKey) return 'info';
   if (modifiers.ctrlKey) return 'danger';
   if (modifiers.shiftKey) return 'primary';
   return 'success';
 }
-
 
 export function withMark(marks: BoardMarks, square: string, role: BoardMarkRole): BoardMarks {
   if (marks[square] === role) {
@@ -34,7 +27,6 @@ export function withMark(marks: BoardMarks, square: string, role: BoardMarkRole)
   }
   return { ...marks, [square]: role };
 }
-
 
 export function markSquareStyles(marks: BoardMarks): Record<string, CSSProperties> {
   const styles: Record<string, CSSProperties> = {};
@@ -47,9 +39,7 @@ export function markSquareStyles(marks: BoardMarks): Record<string, CSSPropertie
   return styles;
 }
 
-
 export const EMPTY_SQUARE_STYLES: Record<string, CSSProperties> = {};
-
 
 export function mergeSquareStyles(
   ...layers: readonly (Record<string, CSSProperties> | undefined)[]
@@ -76,7 +66,6 @@ export function mergeSquareStyles(
   }
   return merged ?? EMPTY_SQUARE_STYLES;
 }
-
 
 export function checkSquareStyle(): CSSProperties {
   return { backgroundColor: HIGHLIGHT.check };

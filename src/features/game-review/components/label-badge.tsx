@@ -5,7 +5,6 @@ import {
 } from '@/features/game-review/utils/classification-label';
 import type { MoveLabel } from '@/features/game-review/utils/classification';
 
-
 export function LabelBadge({ label }: { label: MoveLabel }) {
   return (
     <span

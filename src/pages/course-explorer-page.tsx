@@ -19,9 +19,6 @@ import { useCourseExplorer } from '@/features/catalog/hooks/use-course-explorer'
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
-
-
 function CourseExplorerHeader({ courseTitle }: { courseTitle: string | null }) {
   return (
     <div className="flex flex-col gap-1">
@@ -32,7 +29,6 @@ function CourseExplorerHeader({ courseTitle }: { courseTitle: string | null }) {
     </div>
   );
 }
-
 
 function CourseExplorerBoard({
   courseId,
@@ -47,22 +43,20 @@ function CourseExplorerBoard({
     <BoardLayout
       header={<CourseExplorerHeader courseTitle={courseTitle} />}
       turn={view.turn}
-      
+
       turnSpace
       flip={view.flip}
-      
+
       listView
       actionsExtra={<BookToggle open={view.bookOpen} onToggle={view.toggleBook} />}
       board={
         <InteractiveBoard
           fen={view.fen}
           lastMove={view.lastMove}
-          
-          
-          
+
           orientation={orientationForSide('w', view.flip.flipped)}
           squareStyles={view.input.squareStyles}
-          
+
           arrows={view.arrows}
           look={view.look}
           showNotation={view.showNotation}
@@ -92,7 +86,7 @@ function CourseExplorerBoard({
           onPlay={view.playBookMove}
           onHover={view.hoverMove}
           onHoverEnd={view.clearHover}
-          
+
           engineHeader={
             <EnginePanel
               engine={view.engine}
@@ -108,7 +102,6 @@ function CourseExplorerBoard({
   );
 }
 
-
 function CourseExplorerBody({ courseId }: { courseId: string }) {
   const course = useCourse(courseId);
 
@@ -120,13 +113,10 @@ function CourseExplorerBody({ courseId }: { courseId: string }) {
   return <CourseExplorerBoard courseId={courseId} courseTitle={course.course?.title ?? null} />;
 }
 
-
 export function CourseExplorerPage() {
   const [match, params] = useRoute(ROUTES.courseExplorer);
   const courseId = match ? params?.id : undefined;
 
-  
-  
   if (!courseId) {
     return (
       <div className="flex flex-col gap-4">

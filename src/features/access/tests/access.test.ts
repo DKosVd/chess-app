@@ -10,11 +10,8 @@ import {
   type Subs,
 } from '@/features/access/utils/access';
 
-
-
 const TIERS: readonly Tier[] = ['FREE', 'LITE', 'PRO'];
 const ACTIVE: Subs = { active: true, plan: null };
-
 
 const PAID_ONLY = ['review', 'challenge', 'plan', 'premiumCourse'] as const;
 
@@ -29,12 +26,10 @@ describe('Доступ: карта прав', () => {
   });
 
   it('PRO сейчас равен LITE: ни одной фичи, доступной только PRO', () => {
-    
     const onlyPro = (Object.keys(ACCESS) as (keyof typeof ACCESS)[]).filter(
       (feature) => canAccess('PRO', feature) && !canAccess('LITE', feature),
     );
 
-    
     expect(onlyPro).toEqual([]);
   });
 
@@ -59,7 +54,7 @@ describe('Доступ: лимиты и премиум-контент', () => {
     expect(limitOf('FREE', 'catalogGames')).toBe(LIMITS.catalogGames);
     expect(limitOf('LITE', 'catalogIdeas')).toBe(Number.POSITIVE_INFINITY);
     expect(limitOf('PRO', 'catalogGames')).toBe(Number.POSITIVE_INFINITY);
-    
+
     expect(limitOf(null, 'catalogIdeas')).toBe(LIMITS.catalogIdeas);
   });
 
@@ -73,10 +68,8 @@ describe('Доступ: лимиты и премиум-контент', () => {
 
 describe('Доступ: подписка', () => {
   it('без живой подписки доступ считается как FREE', () => {
-    
     const expired: Subs = { active: false, plan: null };
 
-    
     expect(effectiveTier('LITE', expired)).toBe('FREE');
     expect(effectiveTier('LITE', ACTIVE)).toBe('LITE');
     expect(effectiveTier(null, ACTIVE)).toBeNull();
@@ -99,7 +92,7 @@ describe('Доступ: подписка', () => {
       isPro: true,
       subscriptionStatus: 'TRIALING',
     });
-    
+
     expect(planOf('LITE', { active: false, plan: null }, null)).toMatchObject({
       tier: 'LITE',
       paidActive: false,

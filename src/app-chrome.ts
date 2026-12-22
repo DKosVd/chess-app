@@ -4,9 +4,6 @@ import { APP_ROUTES } from '@/app-routes';
 import { chromeOf, type ChromeKind } from '@/features/shell/utils/chrome';
 import { sidebarNavOf, type SidebarNavKind } from '@/features/shell/utils/sidebar-nav';
 
-
-
-
 export function useAppChrome(): ChromeKind {
   const [location] = useLocation();
   const { parser } = useRouter();
@@ -16,7 +13,6 @@ export function useAppChrome(): ChromeKind {
     [location, parser],
   );
 }
-
 
 export function useAppSidebarNav(): SidebarNavKind | null {
   const [location] = useLocation();

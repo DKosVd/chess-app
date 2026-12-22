@@ -2,12 +2,9 @@ import * as React from 'react';
 import * as ContextMenuPrimitive from '@radix-ui/react-context-menu';
 import { cn } from '@/lib/cn';
 
-
-
 const ContextMenu = ContextMenuPrimitive.Root;
 const ContextMenuTrigger = ContextMenuPrimitive.Trigger;
 const ContextMenuGroup = ContextMenuPrimitive.Group;
-
 
 function ContextMenuContent({
   className,
@@ -17,8 +14,6 @@ function ContextMenuContent({
     <ContextMenuPrimitive.Portal>
       <ContextMenuPrimitive.Content
         className={cn(
-          
-          
           'z-50 min-w-44 overflow-hidden rounded-md border border-border-strong bg-surface-2 p-1 text-ink shadow-[var(--shadow-2)]',
           'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
           'data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95',
@@ -33,9 +28,8 @@ function ContextMenuContent({
 export interface ContextMenuItemProps extends React.ComponentProps<
   typeof ContextMenuPrimitive.Item
 > {
-  
   variant?: 'default' | 'destructive';
-  
+
   inset?: boolean;
 }
 
@@ -60,7 +54,6 @@ function ContextMenuItem({
     />
   );
 }
-
 
 function ContextMenuLabel({
   className,

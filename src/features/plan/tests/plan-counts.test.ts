@@ -3,11 +3,7 @@ import type { DailyPlanBlock } from '@/api/daily-plan';
 import type { Position } from '@/api/session';
 import { blockCounts, planCounts, planPercent } from '@/features/plan/utils/plan-counts';
 
-
-
-
 const card = (id: string): Position => ({ id }) as Position;
-
 
 function block(over: Partial<DailyPlanBlock> = {}): DailyPlanBlock {
   return {
@@ -25,7 +21,6 @@ function block(over: Partial<DailyPlanBlock> = {}): DailyPlanBlock {
 
 describe('Цифры блока плана', () => {
   it('счёт идёт по выданным карточкам, а не по квоте темы', () => {
-    
     const counts = blockCounts(
       block({
         coreCount: 7,
@@ -44,11 +39,8 @@ describe('Цифры блока плана', () => {
   });
 
   it('стенд отдал `null` вместо списков — это «задач нет», а не падение', () => {
-    
-    
     const broken = block({ coreCount: 7, positions: null, completedPositionIds: null });
 
-    
     expect(blockCounts(broken)).toEqual({ planned: 0, done: 0 });
   });
 

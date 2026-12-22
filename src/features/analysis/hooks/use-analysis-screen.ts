@@ -31,41 +31,37 @@ import { useAnalysisGame, type AnalysisGame } from './use-analysis-game';
 import { useAnalysisMoveQuality } from './use-move-quality';
 import { useAnalysisPosition, type AnalysisPosition } from './use-analysis-position';
 
-
 const NO_ARROWS: BoardArrow[] = [];
-
 
 export interface AnalysisBoardView {
   orientation: 'white' | 'black';
-  
+
   look: ReturnType<typeof useBoardLook>;
   showNotation: boolean;
-  
+
   arrows: BoardArrow[];
-  
+
   squareStyles: Record<string, CSSProperties>;
-  
+
   surfaceMarkup: BoardSurfaceMarkup;
-  
+
   arrowsOn: boolean;
-  
+
   flip: BoardFlipState;
 }
-
 
 export interface AnalysisScreen {
   board: AnalysisBoardView;
   game: AnalysisGame;
   position: AnalysisPosition;
   engine: AnalysisEngine;
-  
+
   quality: Map<string, MoveQualityBand | null>;
-  
+
   pgn: string;
-  
+
   linkError: string | null;
 }
-
 
 export function useAnalysisScreen(): AnalysisScreen {
   const search = useSearch();
@@ -73,24 +69,15 @@ export function useAnalysisScreen(): AnalysisScreen {
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
 
-  
-  
   const [initial] = useState<AnalysisInitial>(() => readInitialPosition(search));
   const game = useAnalysisGame(initial.tree, initial.currentId);
   const { loadPosition, loadTree, rootFen, nodes, tree } = game;
 
-  
-  
-  
-  
   const flip = useBoardFlip(
     readOrientationParam(search) !== null &&
       readOrientationParam(search) !== prefs.boardOrientation,
   );
 
-  
-  
-  
   const cleanedOnce = useRef(false);
   useEffect(() => {
     if (cleanedOnce.current) return;
@@ -107,24 +94,19 @@ export function useAnalysisScreen(): AnalysisScreen {
 
   const loadPgn = useCallback(
     (line: ParsedPgn) => {
-      
       loadTree(treeFromPgnNodes(line.startFen, line.nodes));
     },
     [loadTree],
   );
 
-  
   const pgn = useMemo(() => treeToPgn(tree), [tree]);
 
-  
   const buildShareUrl = useCallback((): string => {
     const href = nodes.length > 0 ? pgnHref(pgn) : fenHref(rootFen);
     return new URL(href, window.location.origin).toString();
   }, [nodes.length, pgn, rootFen]);
 
   const position = useAnalysisPosition({
-    
-    
     fen: game.fen,
     pgn,
     onLoadFen: loadFen,
@@ -133,21 +115,18 @@ export function useAnalysisScreen(): AnalysisScreen {
   });
   const engine = useAnalysisEngine(game.fen);
   const lineArrows = useAnalysisArrows(engine.evaluation);
-  
-  
-  
+
   const arrows = engine.settings.showArrows ? lineArrows : NO_ARROWS;
-  
+
   const markup = game.tree.nodes.get(game.currentId)?.markup;
   const boardArrows = arrows;
-  
-  
+
   const boardSquareStyles = game.input.squareStyles;
   const surfaceMarkup = useMemo<BoardSurfaceMarkup>(
     () => ({
       arrows: markupDrawnArrows(markup),
       squares: markupMarks(markup),
-      
+
       key: game.currentId,
       onChangeArrows: (next) => {
         game.updateMarkupAt(game.currentId, (current) => markupOfDrawn(next, markupMarks(current)));
@@ -181,7 +160,7 @@ export function useAnalysisScreen(): AnalysisScreen {
     engine,
     quality,
     pgn,
-    
+
     linkError: initial.broken ? STR.analysisBoard.linkBroken : null,
   };
 }

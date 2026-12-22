@@ -1,12 +1,8 @@
 import { todayIsoDate } from '@/lib/today-iso';
 
-
-
-
 export function pgnFileName(date: string = todayIsoDate()): string {
   return `strong-moves-${date}.pgn`;
 }
-
 
 export function downloadPgn(pgn: string, fileName: string = pgnFileName()): void {
   const url = URL.createObjectURL(new Blob([pgn], { type: 'application/x-chess-pgn' }));

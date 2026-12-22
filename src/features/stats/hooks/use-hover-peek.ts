@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { STREAK_PEEK_CLOSE_MS } from '@/features/stats/constants';
 
-
 export function useHoverPeek() {
   const [open, setOpen] = useState(false);
   const closeTimer = useRef<number | null>(null);

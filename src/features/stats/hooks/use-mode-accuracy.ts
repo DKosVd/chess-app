@@ -12,14 +12,12 @@ export interface ModeAccuracy {
 }
 
 export interface ModeAccuracyAndPuzzle {
-  
   retry: () => void;
-  
+
   modes: ModeAccuracy[];
-  
+
   puzzle: { rating: number; games: number } | null;
 }
-
 
 export function useModeAccuracy(): ModeAccuracyAndPuzzle {
   const { profile } = useProfile();

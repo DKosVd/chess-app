@@ -4,7 +4,6 @@ import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { catalogTabHref, type CatalogTabId } from '@/features/catalog/constants';
 
-
 export function CatalogBackLink({ tab }: { tab: CatalogTabId }) {
   return (
     <Link

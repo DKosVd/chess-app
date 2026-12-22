@@ -18,7 +18,6 @@ import {
 
 export type SolveFeedback = 'idle' | 'wrong' | 'alternative';
 
-
 export interface SolvedAttempt {
   result: PositionResult;
   hadError: boolean;
@@ -30,33 +29,26 @@ export interface SolvedAttempt {
   timeSpentSeconds: number;
 }
 
-
 export interface MoveRecord {
   san: string;
   color: 'w' | 'b';
-  
+
   uci: string;
 }
 
-
 const NO_HINT_SQUARES: readonly string[] = [];
-
 
 function mainNode(nodes: SolutionNode[], uci: string): SolutionNode | undefined {
   return nodes.find((n) => n.uciMove === uci);
 }
 
-
 function alternativeNode(nodes: SolutionNode[], uci: string): SolutionNode | undefined {
   return nodes.find((n) => (n.acceptedAlternatives ?? []).includes(uci));
 }
 
-
-
 export interface SolverPolicy {
-  
   mateWins?: boolean;
-  
+
   warnAlternatives?: boolean;
 }
 
@@ -68,17 +60,17 @@ export function usePositionSolver(
   const { mateWins = false, warnAlternatives = false } = policy;
   const game = useChessGame(line.fen);
   const [feedback, setFeedback] = useState<SolveFeedback>('idle');
-  
+
   const [lastMoveMark, setLastMoveMark] = useState<LastMoveMark | null>(null);
   const [pieceHint, setPieceHint] = useState<readonly string[]>(NO_HINT_SQUARES);
   const [moveHint, setMoveHint] = useState<string | null>(null);
-  
+
   const [hintUsed, setHintUsed] = useState(false);
-  
+
   const [wordsShown, setWordsShown] = useState(false);
 
   const childrenRef = useRef<SolutionNode[]>(line.tree.rootChildren);
-  
+
   const solveAfter = solveLimitOf(line.movesToSolve);
   const pathRef = useRef<string[]>([]);
   const wrongRef = useRef<string[]>([]);
@@ -87,11 +79,11 @@ export function usePositionSolver(
   const moveHintRef = useRef(false);
   const attemptsRef = useRef(0);
   const startedAtRef = useRef(Date.now());
-  
+
   const reportedRef = useRef(false);
-  
+
   const closedRef = useRef(false);
-  
+
   const revertRef = useRef<number | null>(null);
 
   const clearRevert = useCallback(() => {
@@ -100,23 +92,20 @@ export function usePositionSolver(
       revertRef.current = null;
     }
   }, []);
-  
+
   useEffect(() => clearRevert, [clearRevert]);
 
   const candidates = (): SolutionNode[] => childrenRef.current;
   const hintCandidateUci = (): string | undefined => candidates()[0]?.uciMove;
 
-  
   const acceptUcis = (): string[] =>
     warnAlternatives
       ? candidates().map((node) => node.uciMove)
       : candidates().flatMap((node) => [node.uciMove, ...(node.acceptedAlternatives ?? [])]);
 
-  
   const hintPieceSquares = (): string[] =>
     [...new Set(acceptUcis().map((uci) => parseUci(uci).from))].sort();
 
-  
   const snapshot = useCallback(
     (): Omit<SolvedAttempt, 'result'> => ({
       hadError: errorRef.current,
@@ -134,24 +123,22 @@ export function usePositionSolver(
     (result: PositionResult, keepPlaying = false) => {
       if (reportedRef.current) return;
       reportedRef.current = true;
-      
+
       if (!keepPlaying) closedRef.current = true;
       clearRevert();
-      
+
       game.cancelSequence();
       onFinish({ result, ...snapshot() });
     },
     [clearRevert, onFinish, snapshot],
   );
 
-  
   const solvedResult = useCallback((): PositionResult => {
     if (errorRef.current) return 'SOLVED_AFTER_ERROR';
     if (pieceHintRef.current || moveHintRef.current) return 'SOLVED_WITH_HELP';
     return 'SOLVED';
   }, []);
 
-  
   const playAndRevert = useCallback(
     (uci: string): boolean => {
       const pliesBefore = game.moveHistory.length;
@@ -159,12 +146,9 @@ export function usePositionSolver(
       revertRef.current = window.setTimeout(() => {
         revertRef.current = null;
         if (played) game.truncateTo(pliesBefore);
-        
+
         setFeedback('idle');
-        
-        
-        
-        
+
         setLastMoveMark(null);
       }, WRONG_REVERT_MS);
       return played !== null;
@@ -172,22 +156,17 @@ export function usePositionSolver(
     [game],
   );
 
-  
   const makeMove = useCallback(
     (source: string, target: string, promotion?: string): boolean => {
       if (closedRef.current || revertRef.current !== null) return false;
       const uci = `${source}${target}${promotion ?? ''}`;
       const fenBefore = game.fen;
       const main = mainNode(candidates(), uci);
-      
-      
+
       const alternative = main ? undefined : alternativeNode(candidates(), uci);
       const node = warnAlternatives ? main : (main ?? alternative);
       attemptsRef.current += 1;
 
-      
-      
-      
       if (!node && mateWins && isMateMove(fenBefore, uci)) {
         if (game.play(uci) === null) return false;
         setLastMoveMark({ square: target, verdict: 'correct' });
@@ -196,9 +175,6 @@ export function usePositionSolver(
       }
 
       if (!node) {
-        
-        
-        
         if (warnAlternatives && alternative) {
           setFeedback('alternative');
           setLastMoveMark({ square: target, verdict: 'neutral' });
@@ -211,24 +187,17 @@ export function usePositionSolver(
         return playAndRevert(uci);
       }
 
-      
       const played = game.play(uci);
       if (!played) return false;
       setLastMoveMark({ square: target, verdict: 'correct' });
       pathRef.current = [...pathRef.current, node.id];
-      
-      
-      
-      
+
       setPieceHint(NO_HINT_SQUARES);
       setMoveHint(null);
 
       const children = node.children ?? [];
       const replyUci = node.replyUci ?? null;
 
-      
-      
-      
       if (solveAfter !== null && pathRef.current.length >= solveAfter) {
         finish(solvedResult(), true);
       }
@@ -238,9 +207,6 @@ export function usePositionSolver(
         return true;
       }
 
-      
-      
-      
       if (replyUci) game.playSequence([replyUci], BOARD_ANIMATION_MS);
       childrenRef.current = children;
       return true;
@@ -253,7 +219,6 @@ export function usePositionSolver(
     onMove: makeMove,
   });
 
-  
   const lineFenRef = useRef(line.fen);
   useEffect(() => {
     if (lineFenRef.current === line.fen) return;
@@ -278,14 +243,12 @@ export function usePositionSolver(
     closedRef.current = false;
   }, [clearRevert, input.clearSelection, line.fen, line.tree.rootChildren]);
 
-  
   useEffect(() => {
     if (lastMoveMark === null) return;
     const timer = window.setTimeout(() => setLastMoveMark(null), MOVE_MARK_MS);
     return () => window.clearTimeout(timer);
   }, [lastMoveMark]);
 
-  
   const hintPiece = useCallback(() => {
     if (reportedRef.current) return;
     pieceHintRef.current = true;
@@ -297,7 +260,6 @@ export function usePositionSolver(
     }
   }, []);
 
-  
   const hintMove = useCallback(() => {
     if (reportedRef.current) return;
     moveHintRef.current = true;
@@ -306,7 +268,6 @@ export function usePositionSolver(
     if (uci) setMoveHint(uci);
   }, []);
 
-  
   const hintWords = useCallback(() => {
     if (reportedRef.current) return;
     pieceHintRef.current = true;
@@ -319,7 +280,6 @@ export function usePositionSolver(
     finish('SKIPPED');
   }, [input, finish]);
 
-  
   const moveHistory = useMemo<MoveRecord[]>(
     () =>
       game.moveHistory.map((m) => ({
@@ -327,13 +287,10 @@ export function usePositionSolver(
         color: m.color,
         uci: `${m.from}${m.to}${m.promotion ?? ''}`,
       })),
-    
+
     [game.fen],
   );
 
-  
-  
-  
   const squareStyles = useMemo<Record<string, CSSProperties>>(() => {
     const styles: Record<string, CSSProperties> = {};
     for (const square of pieceHint) {
@@ -352,9 +309,9 @@ export function usePositionSolver(
     lastMoveMark,
     pieceHint,
     moveHint,
-    
+
     hintUsed,
-    
+
     wordsShown,
     moveHistory,
     selectedFrom: input.selectedFrom,

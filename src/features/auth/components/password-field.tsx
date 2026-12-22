@@ -4,7 +4,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { PasswordReveal } from '@/features/auth/hooks/use-password-reveal';
 
-
 export function PasswordField({
   id,
   label,
@@ -16,10 +15,10 @@ export function PasswordField({
 }: {
   id: string;
   label: string;
-  
+
   hint?: string;
   error?: string;
-  
+
   autoComplete: 'current-password' | 'new-password';
   registration: UseFormRegisterReturn;
   reveal: PasswordReveal;

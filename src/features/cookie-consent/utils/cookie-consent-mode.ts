@@ -1,14 +1,12 @@
 import { COOKIE_CHOICES, type CookieChoice } from '@/features/cookie-consent/constants';
 
-
 export interface CookieConsentRecord {
   choice: CookieChoice;
-  
+
   at: string;
-  
+
   revision: string;
 }
-
 
 export function parseCookieConsent(raw: string | null): CookieConsentRecord | null {
   if (!raw) return null;

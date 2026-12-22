@@ -1,6 +1,5 @@
 import type { SVGProps } from 'react';
 
-
 export function PlanPawnArt(props: SVGProps<SVGSVGElement>) {
   return (
     <svg aria-hidden="true" viewBox="0 0 30 57" fill="none" {...props}>

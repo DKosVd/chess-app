@@ -17,7 +17,6 @@ import {
   type EditorTool,
 } from '@/features/editor/constants';
 
-
 export function PiecePalette({
   topSide,
   bottomSide,
@@ -26,30 +25,28 @@ export function PiecePalette({
   onPick,
   onPieceDragStart,
 }: {
-  
   topSide: SetupSide;
-  
+
   bottomSide: SetupSide;
-  
+
   tool: EditorTool;
-  
+
   look: BoardLook;
-  
+
   onPick: (tool: EditorTool) => void;
-  
+
   onPieceDragStart?: (piece: PieceCode) => (event: ReactPointerEvent<HTMLElement>) => void;
 }) {
   return (
     <div
       role="group"
       aria-label={STR.editor.paletteAria}
-      
-      
+
       className="flex flex-wrap items-center gap-1 rounded-md border border-border-strong bg-surface-2 p-1 lg:flex-col"
     >
       <ToolButton
         label={STR.editor.hand}
-        
+
         text={STR.editor.handShort}
         active={sameTool(tool, HAND_TOOL)}
         onPick={() => onPick(HAND_TOOL)}
@@ -84,7 +81,6 @@ export function PiecePalette({
   );
 }
 
-
 function PaletteGroup({
   side,
   tool,
@@ -98,7 +94,6 @@ function PaletteGroup({
   onPick: (tool: EditorTool) => void;
   onPieceDragStart?: (piece: PieceCode) => (event: ReactPointerEvent<HTMLElement>) => void;
 }) {
-  
   const renderers = look.pieces ?? defaultPieces;
 
   return (
@@ -116,10 +111,9 @@ function PaletteGroup({
             label={palettePieceAria(letter, side)}
             active={active}
             onPick={() => onPick({ kind: 'piece', piece })}
-            
+
             onPointerDown={onPieceDragStart?.(piece)}
           >
-            
             <span
               aria-hidden="true"
               className="flex size-8 items-center justify-center overflow-hidden rounded-[4px]"
@@ -134,7 +128,6 @@ function PaletteGroup({
   );
 }
 
-
 function ToolButton({
   label,
   text,
@@ -144,11 +137,11 @@ function ToolButton({
   children,
 }: {
   label: string;
-  
+
   text?: string;
   active: boolean;
   onPick: () => void;
-  
+
   onPointerDown?: (event: ReactPointerEvent<HTMLElement>) => void;
   children: React.ReactNode;
 }) {
@@ -156,19 +149,14 @@ function ToolButton({
     <button
       type="button"
       aria-pressed={active}
-      
-      
-      
+
       aria-label={label}
       onClick={onPick}
       onPointerDown={onPointerDown}
       className={cn(
         'flex items-center rounded-md border transition-colors',
         text
-          ? 
-            
-            
-            'h-9 gap-1.5 px-2 lg:h-auto lg:flex-col lg:gap-0.5 lg:px-1.5 lg:py-1'
+          ? 'h-9 gap-1.5 px-2 lg:h-auto lg:flex-col lg:gap-0.5 lg:px-1.5 lg:py-1'
           : 'size-9 justify-center',
         active
           ? 'border-accent bg-accent-soft'
@@ -176,7 +164,7 @@ function ToolButton({
       )}
     >
       {children}
-      
+
       {text ? <span className="text-xs">{text}</span> : null}
     </button>
   );

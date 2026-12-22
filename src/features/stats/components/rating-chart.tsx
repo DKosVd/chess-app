@@ -15,9 +15,7 @@ import {
 import { shortDate } from '@/features/stats/utils/stats-utils';
 import { useChartTooltip } from '@/features/stats/hooks/use-chart-tooltip';
 
-
 export type { RatingPoint };
-
 
 const DELTA_TONE_CLASS: Record<ReturnType<typeof ratingDeltaSign>, string> = {
   good: 'text-good-text',
@@ -25,9 +23,7 @@ const DELTA_TONE_CLASS: Record<ReturnType<typeof ratingDeltaSign>, string> = {
   flat: 'text-ink-3',
 };
 
-
 export function chartPointLabel(point: RatingPoint): string {
-  
   const delta =
     point.delta === null
       ? STR.stats.pointDeltaUnknown
@@ -37,11 +33,9 @@ export function chartPointLabel(point: RatingPoint): string {
   return `${shortDate(point.at)}: ${STR.stats.pointRating} ${Math.round(point.rating)}, ${delta}`;
 }
 
-
 const ChartCanvas = memo(function ChartCanvas({ geom }: { geom: ChartGeometry }) {
   return (
     <>
-      
       {geom.grid.map((line) => (
         <line
           key={line.label + line.y}
@@ -66,7 +60,6 @@ const ChartCanvas = memo(function ChartCanvas({ geom }: { geom: ChartGeometry })
         className="text-accent-text"
       />
 
-      
       {geom.grid.map((line) => (
         <text
           key={`label-${line.label}-${line.y}`}
@@ -78,8 +71,7 @@ const ChartCanvas = memo(function ChartCanvas({ geom }: { geom: ChartGeometry })
           stroke="var(--surface)"
           strokeWidth={2.5}
           paintOrder="stroke"
-          
-          
+
           className="font-mono text-ink-3"
         >
           {line.label}
@@ -133,10 +125,9 @@ const ChartCanvas = memo(function ChartCanvas({ geom }: { geom: ChartGeometry })
   );
 });
 
-
 export const RatingChart = memo(function RatingChart({
   points,
-  
+
   hint = true,
 }: {
   points: RatingPoint[];
@@ -146,7 +137,6 @@ export const RatingChart = memo(function RatingChart({
   const geom = useMemo(() => chartGeometry(points), [points]);
   if (!geom) return null;
 
-  
   const active = tooltip.activeIndex === null ? null : geom.coords[tooltip.activeIndex]!;
   const show = (index: number) =>
     tooltip.show(Math.min(geom.coords.length - 1, Math.max(0, index)));
@@ -163,7 +153,6 @@ export const RatingChart = memo(function RatingChart({
           tabIndex={0}
           className="h-auto w-full focus-visible:outline-offset-2"
           onMouseMove={(event) => {
-            
             const rect = event.currentTarget.getBoundingClientRect();
             show(nearestPointIndex(geom, ((event.clientX - rect.left) / rect.width) * CHART_W));
           }}
@@ -183,7 +172,6 @@ export const RatingChart = memo(function RatingChart({
           <title>{STR.stats.chartAria}</title>
           <ChartCanvas geom={geom} />
 
-          
           {active &&
           tooltip.activeIndex !== null &&
           tooltip.activeIndex < geom.coords.length - 1 ? (
@@ -197,12 +185,10 @@ export const RatingChart = memo(function RatingChart({
           ) : null}
         </svg>
 
-        
         <p className="sr-only" aria-live="polite">
           {active ? chartPointLabel(active.point) : ''}
         </p>
 
-        
         {active ? (
           <span
             data-chart-tooltip
@@ -228,7 +214,6 @@ export const RatingChart = memo(function RatingChart({
     </div>
   );
 });
-
 
 export function ratingPointsFrom(history: readonly DailyRatingChange[]): RatingPoint[] {
   return history

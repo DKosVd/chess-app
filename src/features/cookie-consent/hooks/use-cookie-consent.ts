@@ -2,14 +2,12 @@ import { type CookieChoice } from '@/features/cookie-consent/constants';
 import { useCookieConsentStore } from '@/features/cookie-consent/hooks/cookie-consent-store';
 
 export interface CookieConsentView {
-  
   choice: CookieChoice | null;
-  
+
   visible: boolean;
   decide: (choice: CookieChoice) => void;
   close: () => void;
 }
-
 
 export function useCookieConsent(): CookieConsentView {
   const record = useCookieConsentStore((state) => state.record);

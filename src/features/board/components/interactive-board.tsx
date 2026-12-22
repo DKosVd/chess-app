@@ -52,76 +52,70 @@ import {
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 export type BoardArrow = Arrow;
-
 
 export interface InteractiveBoardProps {
   fen: string;
   orientation?: 'white' | 'black';
   squareStyles?: Record<string, CSSProperties>;
-  
+
   lastMove?: LastMove | null;
-  
+
   look?: BoardLook;
-  
+
   showNotation?: boolean;
-  
+
   canDragPiece?: (pieceType: string, square: string) => boolean;
-  
+
   onSquareRightClick?: (square: string) => void;
-  
+
   allowDrawing?: boolean;
-  
+
   arrows?: BoardArrow[];
-  
+
   pieceBadge?: PieceBadge | null;
-  
+
   onPieceDrop?: (from: string, to: string, pieceType: string) => boolean;
-  
+
   onPieceDropOutside?: (from: string, pieceType: string) => boolean;
-  
+
   onInputStart?: () => void;
-  
+
   onSquareClick?: (square: string, pieceType: string | null) => void;
-  
+
   promotion?: { color: Side } | null;
-  
+
   busy?: boolean;
-  
+
   onPromotionPick?: (piece: PromotionPiece) => void;
-  
+
   onPromotionCancel?: () => void;
-  
+
   surfaceMarkup?: BoardSurfaceMarkup;
-  
+
   className?: string;
 }
-
 
 export interface BoardSurfaceMarkup {
   arrows: readonly DrawnArrow[];
   squares: BoardMarks;
-  
+
   key: string;
   onChangeArrows: (next: readonly DrawnArrow[]) => void;
   onChangeSquares: (next: BoardMarks) => void;
 }
 
-
 export interface PieceBadge {
-  
   square: string;
-  
+
   marker: React.ReactNode;
-  
+
   title?: string;
-  
+
   className?: string;
-  
+
   squareStyle?: CSSProperties;
 }
-
 
 const BoardSurface = memo(function BoardSurface({ options }: { options: ChessboardOptions }) {
   return (
@@ -130,8 +124,6 @@ const BoardSurface = memo(function BoardSurface({ options }: { options: Chessboa
     </ChessboardProvider>
   );
 });
-
-
 
 const PieceBadgeLayer = memo(function PieceBadgeLayer({
   badge,
@@ -181,11 +173,10 @@ const ArrowLayer = memo(function ArrowLayer({
   return (
     <svg
       className="pointer-events-none absolute inset-0 z-10 h-full w-full"
-      
+
       viewBox="0 0 8 8"
       aria-hidden="true"
     >
-      
       {shapes.map((shape, index) => (
         <g key={`arrow-${shape.id}-${index}`} data-arrow={shape.id} opacity={ARROW_OPACITY}>
           <path
@@ -225,10 +216,8 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   busy,
   className,
 }: InteractiveBoardProps) {
-  
   const drawing = useBoardDrawing();
-  
-  
+
   const canDraw = allowDrawing ?? drawing;
   const marksSurface = useMemo(
     () =>
@@ -249,11 +238,9 @@ export const InteractiveBoard = memo(function InteractiveBoard({
     [surfaceMarkup],
   );
   const marks = useBoardMarks(fen, canDraw, marksSurface);
-  
-  
-  
+
   const drawn = useBoardArrows(fen, canDraw, arrowsSurface);
-  
+
   const boardArrows = useMemo(() => {
     const policy = new Set(
       (arrows ?? []).map((arrow) => `${arrow.startSquare}-${arrow.endSquare}`),
@@ -268,61 +255,48 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       }));
     return extra.length === 0 ? arrows : [...(arrows ?? []), ...extra];
   }, [arrows, drawn.dragging, drawn.drawn]);
-  
-  
+
   useBoardSound(fen);
-  
+
   const turn = turnOf(fen);
-  
+
   const rootRef = useRef<HTMLDivElement>(null);
-  
-  
+
   const dragHintId = useId();
 
   useBoardA11y(rootRef, dragHintId, fen);
 
-  
-  
   const describeId = useId();
   const animation = useBoardAnimation(fen);
-  
+
   const reducedMotion = useReducedMotion();
-  
+
   const [dragFrom, setDragFrom] = useState<string | null>(null);
-  
-  
+
   const dragTargets = useMemo(
     () => (dragFrom ? targetSquareStyles(fen, dragFrom) : undefined),
     [dragFrom, fen],
   );
-  
-  
+
   useEffect(() => {
     setDragFrom(null);
   }, [fen]);
 
-  
-  
-  
   const mergedSquareStyles = useMemo(() => {
     const checked = kingInCheckSquare(fen);
     return mergeSquareStyles(
-      
       lastMoveSquareStyles(lastMove),
       squareStyles,
       dragTargets,
-      
+
       pieceBadge?.squareStyle ? { [pieceBadge.square]: pieceBadge.squareStyle } : undefined,
       marks.styles,
-      
-      
+
       animation.captureFade,
       checked ? { [checked]: checkSquareStyle() } : undefined,
     );
   }, [animation.captureFade, dragTargets, fen, lastMove, marks.styles, pieceBadge, squareStyles]);
 
-  
-  
   const squareColors = useMemo(
     () => ({
       darkSquareStyle: { backgroundColor: look.dark },
@@ -331,11 +305,8 @@ export const InteractiveBoard = memo(function InteractiveBoard({
     [look.dark, look.light],
   );
 
-  
   const lookVars = useMemo(() => boardLookVars(look) as CSSProperties, [look]);
 
-  
-  
   const notationStyles = useMemo(
     () => ({
       darkSquareNotationStyle: notationStylesOf(look).onDark,
@@ -345,13 +316,12 @@ export const InteractiveBoard = memo(function InteractiveBoard({
     }),
     [look],
   );
-  
+
   const drewArrow = useRef(false);
-  
+
   const rightClick = useMemo(() => {
     if (!onSquareRightClick && !canDraw) return undefined;
     return ({ square }: SquareHandlerArgs) => {
-      
       if (drewArrow.current) {
         drewArrow.current = false;
         return;
@@ -360,104 +330,74 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       else marks.toggleMark(square);
     };
   }, [onSquareRightClick, canDraw, marks.toggleMark]);
-  
+
   const options = useMemo<ChessboardOptions>(
     () => ({
       position: fen,
       boardOrientation: orientation,
       showNotation,
-      
-      
-      
-      
+
       showAnimations: !reducedMotion,
-      
-      
+
       animationDurationInMs: reducedMotion ? 0 : BOARD_ANIMATION_MS,
-      
-      
+
       allowDragging: onPieceDrop !== undefined || onPieceDropOutside !== undefined,
-      
-      
-      
-      
+
       canDragPiece: ({ piece, square }) => {
         if (canDragPieceRule && square) return canDragPieceRule(piece.pieceType, square);
         return piece.pieceType[0] === turn;
       },
       squareStyles: mergedSquareStyles,
-      
+
       boardStyle: BOARD_STYLE,
-      
-      
+
       pieces: look.pieces,
-      
-      
-      
+
       arrows: [],
-      
-      
-      
+
       allowDrawingArrows: false,
-      
+
       dropSquareStyle: DROP_SQUARE_STYLE,
-      
+
       draggingPieceStyle: DRAGGING_PIECE_STYLE,
-      
+
       onPieceDrag: ({ square }) => {
-        
         onInputStart?.();
         setDragFrom(square);
       },
       onPieceDragCancel: () => setDragFrom(null),
       ...squareColors,
-      
-      
+
       ...notationStyles,
       onPieceDrop: ({ piece, sourceSquare, targetSquare }) => {
-        
-        
         if (!targetSquare)
           return (setDragFrom(null), onPieceDropOutside?.(sourceSquare, piece.pieceType)) ?? false;
         return onPieceDrop
-          ? 
-            
-            ((animation.viaDrag.current = true),
+          ? ((animation.viaDrag.current = true),
             setDragFrom(null),
             onPieceDrop(sourceSquare, targetSquare, piece.pieceType))
           : (setDragFrom(null), false);
       },
       onSquareClick: ({ square, piece }) => {
-        
-        
-        
-        
         marks.clearMarks();
         drawn.clear();
         onSquareClick?.(square, piece?.pieceType ?? null);
       },
-      
-      
-      
+
       onSquareMouseDown: ({ square }, event) => {
-        
-        
         onInputStart?.();
         if (event.button !== 2) return;
         marks.rememberModifiers(event);
         drawn.begin(square, event);
       },
-      
-      
+
       onMouseOverSquare: ({ square }) => drawn.over(square),
-      
-      
+
       onSquareMouseUp: ({ square }, event) => {
         if (event.button !== 2) return;
         drewArrow.current = drawn.finish(square, event);
       },
-      
-      
+
       ...(rightClick ? { onSquareRightClick: rightClick } : {}),
     }),
     [
@@ -468,8 +408,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       reducedMotion,
       mergedSquareStyles,
       squareColors,
-      
-      
+
       look.pieces,
       drawn.begin,
       drawn.over,
@@ -492,34 +431,23 @@ export const InteractiveBoard = memo(function InteractiveBoard({
     <div
       ref={rootRef}
       data-board=""
-      
+
       data-orientation={orientation}
-      
+
       role="group"
       aria-label={STR.board.boardAria}
       aria-describedby={describeId}
-      
+
       aria-busy={busy || undefined}
       style={lookVars}
       className={cn(
-        
-        
-        
-        
-        
-        
-        
-        
-        
         'relative w-full rounded-sm ring-1 ring-border-strong shadow-[var(--shadow-1)]',
         className,
       )}
     >
       <div
-        
-        
         key={animation.positionKey}
-        
+
         className="relative"
       >
         <BoardSurface options={options} />
@@ -527,21 +455,18 @@ export const InteractiveBoard = memo(function InteractiveBoard({
         <PieceBadgeLayer badge={pieceBadge} orientation={orientation} />
       </div>
 
-      
       <p id={describeId} className="sr-only">
         {turn === 'b' ? STR.board.turnBlack : STR.board.turnWhite} · {fen}
       </p>
 
-      
       <p id={dragHintId} className="sr-only">
         {STR.board.dragHint}
       </p>
 
-      
       {promotion && onPromotionPick ? (
         <PromotionPicker
           color={promotion.color}
-          
+
           pieces={look.pieces}
           onPick={onPromotionPick}
           onCancel={onPromotionCancel ?? (() => undefined)}

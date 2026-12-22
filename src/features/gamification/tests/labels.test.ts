@@ -8,8 +8,6 @@ import {
   shopItemTitle,
 } from '@/features/gamification/utils/labels';
 
-
-
 const ACHIEVEMENT: Achievement = {
   code: 'TASKS_50',
   category: 'TASKS',

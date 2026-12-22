@@ -43,7 +43,6 @@ function AchievementCard({ item }: { item: Achievement }) {
       )}
     >
       <div className="flex items-start gap-3">
-        
         <span
           aria-hidden="true"
           className="grid size-10 shrink-0 place-items-center rounded-lg"
@@ -90,7 +89,6 @@ function AchievementCard({ item }: { item: Achievement }) {
     </article>
   );
 }
-
 
 export function AchievementsSection() {
   const query = useAchievements();

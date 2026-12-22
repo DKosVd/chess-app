@@ -2,9 +2,6 @@ import { describe, expect, it } from 'vitest';
 import type { EvalCategoryId } from '@/features/drills/constants';
 import { evalCategoryOf, evalScore } from '@/features/drills/utils/eval';
 
-
-
-
 const CATEGORY_BOUNDARIES: ReadonlyArray<[number, EvalCategoryId]> = [
   [Number.NEGATIVE_INFINITY, 'losing'],
   [-201, 'losing'],
@@ -25,25 +22,18 @@ const CATEGORY_BOUNDARIES: ReadonlyArray<[number, EvalCategoryId]> = [
 
 describe('EVAL: категория оценки', () => {
   it.each(CATEGORY_BOUNDARIES)('оценка %i cp — категория %s', (centipawns, expected) => {
-    
-    
     const category = evalCategoryOf(centipawns);
 
-    
     expect(category.id).toBe(expected);
   });
 
   it('не падает на нечисловой оценке: отдаёт первую категорию шкалы', () => {
-    
-    
     expect(evalCategoryOf(Number.NaN).id).toBe('losing');
   });
 });
 
 describe('EVAL: балл за ответ', () => {
   it('даёт полный балл за попадание, половинный — за соседнюю категорию, 0.1 — через одну', () => {
-    
-    
     expect(evalScore('equal', 'equal')).toBe(1);
     expect(evalScore('slight', 'equal')).toBe(0.5);
     expect(evalScore('bigOpp', 'equal')).toBe(0.1);
@@ -51,7 +41,6 @@ describe('EVAL: балл за ответ', () => {
   });
 
   it('считает расстояние симметрично', () => {
-    
     expect(evalScore('winning', 'bigEdge')).toBe(evalScore('bigEdge', 'winning'));
     expect(evalScore('losing', 'winning')).toBe(0);
   });

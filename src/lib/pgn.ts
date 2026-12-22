@@ -17,59 +17,51 @@ import {
   type PgnEvaluation,
 } from './pgn-eval.ts';
 
-
-
-
 export type PgnErrorId = 'empty' | 'invalid' | 'invalidFen' | 'illegalMove';
 
-
 export const MAX_VARIATION_DEPTH = 32;
-
 
 export interface PgnMove {
   san: string;
   uci: string;
-  
+
   before: string;
-  
+
   after: string;
-  
+
   variations: PgnMove[][];
-  
+
   comment?: string;
-  
+
   beforeComment?: string;
-  
+
   markup?: PgnMarkup;
-  
+
   beforeMarkup?: PgnMarkup;
-  
+
   evaluation?: PgnEvaluation;
-  
+
   evalCp?: PgnEvalScore;
-  
+
   evalTag?: string;
-  
+
   glyph?: string;
 }
 
-
 export interface ParsedPgn {
-  
   startFen: string;
-  
+
   nodes: PgnMove[];
   headers: Record<string, string>;
-  
+
   games: number;
-  
+
   hasVariations: boolean;
-  
+
   droppedVariations: number;
 }
 
 export type PgnParseResult = { ok: true; value: ParsedPgn } | { ok: false; error: PgnErrorId };
-
 
 const LINE_BREAK_RE = /\r?\n/;
 const LINE_COMMENT_RE = /;[^\n]*/g;
@@ -93,16 +85,13 @@ const CLOSE_PAREN_RE = /\)/g;
 const EARLY_SPACES_AFTER_PAREN_RE = /\([ \t]+/g;
 const SPACES_BEFORE_PAREN_RE = /[ \t]+\)/g;
 
-
 const ESCAPED_QUOTE_RE = /\\"/g;
 
 const ESCAPED_NEWLINE_RE = /\\r\\n|\\n|\\r/g;
 
-
 export function unescapePgnText(text: string): string {
   return text.replace(ESCAPED_QUOTE_RE, '"').replace(ESCAPED_NEWLINE_RE, '\n');
 }
-
 
 function moveMarkOf(before: string): { label: string; ply: number; isWhite: boolean } {
   const fields = before.split(SPACES_SPLIT_RE);
@@ -114,7 +103,6 @@ function moveMarkOf(before: string): { label: string; ply: number; isWhite: bool
     isWhite,
   };
 }
-
 
 export function variationTokens(
   lines: readonly (readonly PgnMove[])[],
@@ -129,7 +117,7 @@ export function variationTokens(
       seq += 1;
       const nodeId = `${idPrefix}:${seq}`;
       const mark = moveMarkOf(move.before);
-      
+
       if (move.beforeComment) {
         tokens.push({
           kind: 'comment',
@@ -139,8 +127,7 @@ export function variationTokens(
           depth,
         });
       }
-      
-      
+
       if (index === 0 || mark.isWhite) tokens.push({ kind: 'number', text: mark.label });
       tokens.push({
         kind: 'move',
@@ -166,7 +153,6 @@ export function variationTokens(
   return tokens;
 }
 
-
 function splitHead(pgn: string): { head: string; movetext: string } {
   const lines = pgn.split(LINE_BREAK_RE);
   let index = 0;
@@ -175,17 +161,14 @@ function splitHead(pgn: string): { head: string; movetext: string } {
   }
   return {
     head: lines.slice(0, index).join('\n'),
-    
-    
+
     movetext: lines.slice(index).join('\n'),
   };
 }
 
-
 function bareMovetext(movetext: string): string {
   return movetext.replace(LINE_COMMENT_RE, ' ').replace(BLOCK_COMMENT_RE, ' ').replace(NAG_RE, ' ');
 }
-
 
 export function stripPgnAnnotations(pgn: string): string {
   const { head, movetext } = splitHead(pgn);
@@ -193,11 +176,9 @@ export function stripPgnAnnotations(pgn: string): string {
   return head ? `${head}\n\n${clean}` : clean;
 }
 
-
 export function hasVariations(pgn: string): boolean {
   return /\(/.test(bareMovetext(splitHead(pgn).movetext));
 }
-
 
 export function splitPgnGames(text: string): string[] {
   const blocks: string[] = [];
@@ -220,7 +201,6 @@ export function splitPgnGames(text: string): string[] {
   return blocks.map((block) => block.trim()).filter((block) => block.length > 0);
 }
 
-
 function parseHeaders(head: string): Record<string, string> {
   const headers: Record<string, string> = {};
   for (const line of head.split(LINE_BREAK_RE)) {
@@ -230,23 +210,21 @@ function parseHeaders(head: string): Record<string, string> {
   return headers;
 }
 
-
 type PgnToken =
   | {
       kind: 'move';
       san: string;
       glyph?: string;
       evaluation?: PgnEvaluation;
-      
+
       evalCp?: PgnEvalScore;
-      
+
       evalTag?: string;
     }
   | { kind: 'comment'; text: string; markup?: PgnMarkup }
   | { kind: 'open' }
   | { kind: 'close' }
   | { kind: 'end' };
-
 
 const NAG_GLYPHS: Record<number, string> = {
   1: '!',
@@ -257,11 +235,9 @@ const NAG_GLYPHS: Record<number, string> = {
   6: '?!',
 };
 
-
 export function cleanPgnComment(text: string): string {
   return text.replace(PERCENT_ANNOTATION_RE, ' ').split(SPACES_SPLIT_RE).filter(Boolean).join(' ');
 }
-
 
 function evalCpOfComment(text: string): PgnEvalScore | undefined {
   for (const annotation of text.match(PERCENT_ANNOTATION_RE) ?? []) {
@@ -272,7 +248,6 @@ function evalCpOfComment(text: string): PgnEvalScore | undefined {
   return undefined;
 }
 
-
 function evalTagOfComment(text: string): string | undefined {
   for (const annotation of text.match(PERCENT_ANNOTATION_RE) ?? []) {
     const value = /\[%eval\s+([^\]]*)\]/.exec(annotation)?.[1];
@@ -280,7 +255,6 @@ function evalTagOfComment(text: string): string | undefined {
   }
   return undefined;
 }
-
 
 function lastMoveToken(tokens: PgnToken[]): Extract<PgnToken, { kind: 'move' }> | undefined {
   for (let index = tokens.length - 1; index >= 0; index -= 1) {
@@ -291,13 +265,11 @@ function lastMoveToken(tokens: PgnToken[]): Extract<PgnToken, { kind: 'move' }> 
   return undefined;
 }
 
-
 function attachGlyph(tokens: PgnToken[], glyph: string | undefined): void {
   if (!glyph) return;
   const last = lastMoveToken(tokens);
   if (last && !last.glyph) last.glyph = glyph;
 }
-
 
 function attachEvaluation(tokens: PgnToken[], evaluation: PgnEvaluation | undefined): void {
   if (!evaluation) return;
@@ -305,13 +277,11 @@ function attachEvaluation(tokens: PgnToken[], evaluation: PgnEvaluation | undefi
   if (last && !last.evaluation) last.evaluation = evaluation;
 }
 
-
 function attachEvalCp(tokens: PgnToken[], evalCp: PgnEvalScore | undefined): void {
   if (evalCp === undefined) return;
   const last = lastMoveToken(tokens);
   if (last && last.evalCp === undefined) last.evalCp = evalCp;
 }
-
 
 function attachEvalTag(tokens: PgnToken[], evalTag: string | undefined): void {
   if (evalTag === undefined) return;
@@ -319,10 +289,7 @@ function attachEvalTag(tokens: PgnToken[], evalTag: string | undefined): void {
   if (last && last.evalTag === undefined) last.evalTag = evalTag;
 }
 
-
 function pushCodeTokens(code: string, tokens: PgnToken[]): void {
-  
-  
   const spaced = code.replace(OPEN_PAREN_RE, ' ( ').replace(CLOSE_PAREN_RE, ' ) ');
   for (const raw of spaced.split(SPACES_SPLIT_RE)) {
     const token = raw.trim();
@@ -339,26 +306,22 @@ function pushCodeTokens(code: string, tokens: PgnToken[]): void {
       tokens.push({ kind: 'end' });
       continue;
     }
-    
-    
+
     const nags = token.match(NAG_RE);
     const named = token.replace(NAG_RE, '').replace(MOVE_NUMBER_RE, '').trim();
     const nagId = nags ? Number(nags[0].slice(1)) : undefined;
     const nagGlyph = nagId === undefined ? undefined : NAG_GLYPHS[nagId];
     const nagEval = nagId === undefined ? undefined : nagToEvaluation(nagId);
-    
-    
+
     if (!named) {
       attachGlyph(tokens, nagGlyph);
       attachEvaluation(tokens, nagEval);
       continue;
     }
-    
-    
+
     const suffix = named.match(ANNOTATION_RE)?.[0];
     const san = named.replace(ANNOTATION_RE, '').trim();
-    
-    
+
     if (!san) {
       attachGlyph(tokens, suffix);
       continue;
@@ -373,7 +336,6 @@ function pushCodeTokens(code: string, tokens: PgnToken[]): void {
   }
 }
 
-
 function tokenizeMovetext(movetext: string): PgnToken[] {
   const tokens: PgnToken[] = [];
   let cursor = 0;
@@ -381,16 +343,13 @@ function tokenizeMovetext(movetext: string): PgnToken[] {
   for (const match of movetext.matchAll(COMMENT_RE)) {
     pushCodeTokens(movetext.slice(cursor, match.index), tokens);
     const raw = match[0].replace(COMMENT_MARK_RE, '');
-    
+
     const markup = parsePgnMarkup(raw);
-    
-    
-    
+
     attachEvalCp(tokens, evalCpOfComment(raw));
     attachEvalTag(tokens, evalTagOfComment(raw));
     const text = cleanPgnComment(raw);
-    
-    
+
     if (text || markup) tokens.push({ kind: 'comment', text, ...(markup ? { markup } : {}) });
     cursor = match.index + match[0].length;
   }
@@ -399,12 +358,8 @@ function tokenizeMovetext(movetext: string): PgnToken[] {
   return tokens;
 }
 
-
 function playSan(fen: string, san: string): { san: string; uci: string; after: string } | null {
   try {
-    
-    
-    
     const chess = new Chess(fen);
     const move = chess.move(san);
     if (move.from === move.to) return null;
@@ -418,16 +373,13 @@ function playSan(fen: string, san: string): { san: string; uci: string; after: s
   }
 }
 
-
 interface ParseCounters {
   dropped: number;
 }
 
-
 function joinComment(existing: string | undefined, text: string): string {
   return existing ? `${existing} ${text}` : text;
 }
-
 
 function parseSequence(
   tokens: readonly PgnToken[],
@@ -437,24 +389,20 @@ function parseSequence(
   counters: ParseCounters,
   depth = 0,
 ): { moves: PgnMove[]; next: number; failed: boolean } {
-  
   if (depth > MAX_VARIATION_DEPTH) throw new Error('variation nesting is too deep');
   const moves: PgnMove[] = [];
   let fen = beforeFen;
   let index = start;
-  
+
   let failed = false;
-  
+
   let pendingBefore = '';
-  
+
   let pendingMarkup: PgnMarkup | undefined;
 
   while (index < tokens.length) {
     const token = tokens[index];
     if (token.kind === 'end') {
-      
-      
-      
       if (!isMainline) {
         index += 1;
         continue;
@@ -464,11 +412,10 @@ function parseSequence(
     if (token.kind === 'close') return { moves, next: index + 1, failed };
     if (token.kind === 'comment') {
       index += 1;
-      
+
       if (failed) continue;
       const last = moves[moves.length - 1];
-      
-      
+
       if (last) {
         if (token.text) last.comment = joinComment(last.comment, token.text);
         const merged = mergePgnMarkup(last.markup, token.markup);
@@ -482,7 +429,6 @@ function parseSequence(
     if (token.kind === 'open') {
       const parent = moves[moves.length - 1];
       if (!parent) {
-        
         const skipped = parseSequence(tokens, index + 1, fen, false, counters, depth + 1);
         counters.dropped += 1;
         index = skipped.next;
@@ -490,8 +436,7 @@ function parseSequence(
       }
       const inner = parseSequence(tokens, index + 1, parent.before, false, counters, depth + 1);
       index = inner.next;
-      
-      
+
       if (!inner.failed && inner.moves.length > 0) parent.variations.push(inner.moves);
       continue;
     }
@@ -503,7 +448,6 @@ function parseSequence(
     const played = playSan(fen, token.san);
     if (!played) {
       if (isMainline) {
-        
         return { moves, next: index + 1, failed: true };
       }
       counters.dropped += 1;
@@ -533,10 +477,7 @@ function parseSequence(
   return { moves, next: index, failed };
 }
 
-
 export function parsePgn(text: string): PgnParseResult {
-  
-  
   const source = unescapePgnText(text).trim();
   if (!source) return { ok: false, error: 'empty' };
 
@@ -557,9 +498,6 @@ export function parsePgn(text: string): PgnParseResult {
   try {
     parsed = parseSequence(tokenizeMovetext(movetext), 0, startFen, true, counters);
   } catch {
-    
-    
-    
     return { ok: false, error: 'invalid' };
   }
   if (parsed.failed) return { ok: false, error: 'illegalMove' };
@@ -578,31 +516,24 @@ export function parsePgn(text: string): PgnParseResult {
   };
 }
 
-
 export function treeFromPgnNodes(startFen: string, nodes: readonly PgnMove[]): MoveTree {
   let tree = createMoveTree(startFen);
 
-  
   const appendSequence = (parentId: string, sequence: readonly PgnMove[]): void => {
     let currentParent = parentId;
     for (const move of sequence) {
-      
       const added = appendMoveStrict(tree, currentParent, {
         san: move.san,
         uci: move.uci,
         before: move.before,
         after: move.after,
-        
-        
+
         ...(move.comment ? { comment: move.comment } : {}),
         ...(move.beforeComment ? { beforeComment: move.beforeComment } : {}),
-        
-        
+
         ...(move.markup ? { markup: move.markup } : {}),
         ...(move.beforeMarkup ? { beforeMarkup: move.beforeMarkup } : {}),
-        
-        
-        
+
         ...(move.glyph ? { glyph: move.glyph } : {}),
         ...(move.evaluation ? { evaluation: move.evaluation } : {}),
         ...(move.evalCp !== undefined ? { evalCp: move.evalCp } : {}),
@@ -617,11 +548,9 @@ export function treeFromPgnNodes(startFen: string, nodes: readonly PgnMove[]): M
   return tree;
 }
 
-
 function headerFor(startFen: string): string {
   return startFen === DEFAULT_POSITION ? '' : `[SetUp "1"]\n[FEN "${startFen}"]\n\n`;
 }
-
 
 function joinParts(parts: readonly string[]): string {
   const lines: string[] = [];
@@ -635,20 +564,18 @@ function joinParts(parts: readonly string[]): string {
     }
   }
   if (line) lines.push(line);
-  
+
   return lines
     .join('\n')
     .replace(EARLY_SPACES_AFTER_PAREN_RE, '(')
     .replace(SPACES_BEFORE_PAREN_RE, ')');
 }
 
-
 export function pgnFromSans(startFen: string, sans: readonly string[]): string {
   let chess: Chess;
   try {
     chess = new Chess(startFen);
   } catch {
-    
     return '';
   }
 
@@ -662,7 +589,7 @@ export function pgnFromSans(startFen: string, sans: readonly string[]): string {
       move = null;
     }
     if (!move) break;
-    
+
     const added = appendMoveStrict(tree, nodeId, {
       san: move.san,
       uci: `${move.from}${move.to}${move.promotion ?? ''}`,
@@ -675,24 +602,19 @@ export function pgnFromSans(startFen: string, sans: readonly string[]): string {
   return treeToPgn(tree);
 }
 
-
 export function treeToPgn(tree: MoveTree): string {
   const tokens = moveListTokens(tree);
   const parts = tokens.flatMap((token) => {
     if (token.kind === 'number') return [token.text];
     if (token.kind === 'move') {
-      
-      
       const glyph = `${token.san}${token.glyph ?? ''}`;
-      
+
       const move = token.evaluation ? `${glyph} $${evaluationToNag(token.evaluation)}` : glyph;
-      
-      
+
       const markup = tree.nodes.get(token.nodeId)?.markup;
       return markup ? [move, `{ ${formatPgnMarkup(markup)} }`] : [move];
     }
-    
-    
+
     if (token.kind === 'comment') return [`{ ${token.text} }`];
     return [token.kind === 'open' ? '(' : ')'];
   });

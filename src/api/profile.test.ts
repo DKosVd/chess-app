@@ -11,9 +11,6 @@ import {
   presetOfAppearance,
 } from './profile';
 
-
-
-
 const CUSTOM = {
   themeId: 'brown',
   active: 'rose',
@@ -24,13 +21,10 @@ const CUSTOM = {
 
 describe('Настройки доски: контракт', () => {
   it('в DTO уходит только пресет и поведение доски: без полей вида', () => {
-    
     const prefs = { ...DEFAULT_BOARD_PREFS, themeId: CUSTOM.themeId, appearance: CUSTOM };
 
-    
     const dto = boardPrefsToDto(prefs);
 
-    
     expect(Object.keys(dto).sort()).toEqual([
       'boardTheme',
       'flipBoard',
@@ -41,20 +35,16 @@ describe('Настройки доски: контракт', () => {
   });
 
   it('вид доски переживает круг «префы → DTO + локальный вид → префы»', () => {
-    
     const prefs = { ...DEFAULT_BOARD_PREFS, themeId: CUSTOM.themeId, appearance: CUSTOM };
     const { active, dots, shadow, size } = CUSTOM;
 
-    
     const back = boardSettingsToPrefs(boardPrefsToDto(prefs), { active, dots, shadow, size });
 
-    
     expect(back.appearance).toEqual(CUSTOM);
     expect(back.themeId).toBe(CUSTOM.themeId);
   });
 
   it('локальная настройка перебивает пресет только в своих шкалах', () => {
-    
     const dto = {
       boardTheme: BOARD_THEME_NUMBER.green,
       pieceSet: 1,
@@ -62,20 +52,16 @@ describe('Настройки доски: контракт', () => {
       showCoordinates: true,
     };
 
-    
     const prefs = boardSettingsToPrefs(dto, { shadow: 'strong' });
 
-    
     expect(prefs.appearance).toEqual({ ...presetOfAppearance('green'), shadow: 'strong' });
   });
 
   it('дефолт гостя сходится с дефолтом настроек доски', () => {
-    
     expect(boardSettingsToPrefs(DEFAULT_BOARD_SETTINGS)).toEqual(DEFAULT_BOARD_PREFS);
   });
 
   it('без локальной настройки вид берётся из пресета, а не из дефолта', () => {
-    
     const dto = {
       boardTheme: BOARD_THEME_NUMBER.green,
       pieceSet: 1,
@@ -83,17 +69,13 @@ describe('Настройки доски: контракт', () => {
       showCoordinates: true,
     };
 
-    
     const prefs = boardSettingsToPrefs(dto, {});
 
-    
     expect(prefs.appearance).toEqual(presetOfAppearance('green'));
     expect(prefs.showNotation).toBe(true);
   });
 
   it('мусор в полях откатывается к пресету (профиль — недоверенный вход)', () => {
-    
-    
     const dto = {
       boardTheme: 999,
       pieceSet: 1,
@@ -106,21 +88,16 @@ describe('Настройки доски: контракт', () => {
       pieceScale: 101,
     } as never;
 
-    
     const prefs = boardSettingsToPrefs(dto);
 
-    
     expect(prefs.appearance).toEqual(DEFAULT_BOARD_APPEARANCE);
   });
 
   it('направление на сервере читается и возвращается, хотя доска его не использует', () => {
-    
     const dto = { boardTheme: 1, pieceSet: 1, flipBoard: true, showCoordinates: false };
 
-    
     const prefs = boardSettingsToPrefs(dto);
 
-    
     expect(prefs.boardOrientation).toBe('black');
     expect(boardPrefsToDto(prefs).flipBoard).toBe(true);
   });
@@ -128,18 +105,14 @@ describe('Настройки доски: контракт', () => {
 
 describe('Набор фигур', () => {
   it('набор один и едет в профиль номером', () => {
-    
     const dto = boardPrefsToDto(DEFAULT_BOARD_PREFS);
     const back = boardSettingsToPrefs({ ...DEFAULT_BOARD_SETTINGS, pieceSet: 1 });
 
-    
     expect(dto.pieceSet).toBe(1);
     expect(back.pieceSet).toBe('default');
   });
 
   it('чужой номер сваливается в запасной набор, а не роняет доску', () => {
-    
-    
     expect(BOARD_PIECE_SET_NUMBER).toEqual({ default: 1, sketch: 7 });
     expect(boardSettingsToPrefs({ ...DEFAULT_BOARD_SETTINGS, pieceSet: 99 }).pieceSet).toBe(
       'default',
@@ -147,7 +120,7 @@ describe('Набор фигур', () => {
     expect(boardSettingsToPrefs({ ...DEFAULT_BOARD_SETTINGS, pieceSet: 3 }).pieceSet).toBe(
       'default',
     );
-    
+
     expect(boardSettingsToPrefs({ ...DEFAULT_BOARD_SETTINGS, pieceSet: 7 }).pieceSet).toBe(
       'sketch',
     );
@@ -156,10 +129,8 @@ describe('Набор фигур', () => {
 
 describe('Пресеты внешнего вида', () => {
   it('пресетов не меньше пяти, и среди них есть дерево и зелень', () => {
-    
     const palettes = BOARD_PRESETS.map((preset) => preset.themeId);
 
-    
     expect(BOARD_PRESETS.length).toBeGreaterThanOrEqual(5);
     expect(palettes).toContain('brown');
     expect(palettes).toContain('green');
@@ -167,10 +138,8 @@ describe('Пресеты внешнего вида', () => {
   });
 
   it('номера палитр уникальны и не меняются у уже выпущенных', () => {
-    
     const numbers = Object.entries(BOARD_THEME_NUMBER);
-    
-    
+
     expect(new Set(numbers.map(([, number]) => number)).size).toBe(numbers.length);
     expect(numbers.every(([, number]) => Number.isInteger(number) && number > 0)).toBe(true);
     expect(BOARD_THEME_NUMBER).toMatchObject({
@@ -188,7 +157,6 @@ describe('Пресеты внешнего вида', () => {
   });
 
   it('каждый пресет едет в профиль одним номером и возвращается своим набором', () => {
-    
     for (const preset of BOARD_PRESETS) {
       const { active, dots, shadow, size } = preset;
       const dto = boardPrefsToDto({

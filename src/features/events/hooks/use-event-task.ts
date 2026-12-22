@@ -13,7 +13,6 @@ import { useSubmitEventResult } from './use-events';
 
 export type EventTaskResult = 'solved' | 'retry';
 
-
 function sansOf(startFen: string, ucis: readonly string[]): string[] {
   const chess = new Chess(startFen);
   return ucis.map((uci) => {
@@ -29,7 +28,6 @@ function sansOf(startFen: string, ucis: readonly string[]): string[] {
     }
   });
 }
-
 
 export function useEventTask(
   eventId: string,

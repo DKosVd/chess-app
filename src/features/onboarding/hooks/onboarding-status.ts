@@ -1,12 +1,9 @@
 import { create } from 'zustand';
 
-
 interface OnboardingStatusState {
-  
   completedUserIds: readonly string[];
   mark: (userId: string) => void;
 }
-
 
 export const useOnboardingStatusStore = create<OnboardingStatusState>()((set) => ({
   completedUserIds: [],
@@ -18,11 +15,9 @@ export const useOnboardingStatusStore = create<OnboardingStatusState>()((set) =>
     ),
 }));
 
-
 export function useOnboardingDone(userId: string): boolean {
   return useOnboardingStatusStore((state) => state.completedUserIds.includes(userId));
 }
-
 
 export function markOnboardingDone(userId: string): void {
   useOnboardingStatusStore.getState().mark(userId);

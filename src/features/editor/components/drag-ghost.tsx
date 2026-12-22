@@ -2,23 +2,21 @@ import { defaultPieces } from 'react-chessboard';
 import type { BoardLook } from '@/features/board-prefs/utils/appearance';
 import { sideOfPiece, type PieceCode } from '@/lib/board-setup';
 
-
 export function DragGhost({
   piece,
   x,
   y,
   look,
 }: {
-  
   piece: PieceCode;
-  
+
   x: number;
   y: number;
-  
+
   look: BoardLook;
 }) {
   const renderers = look.pieces ?? defaultPieces;
-  
+
   const key = `${sideOfPiece(piece)}${piece.toUpperCase()}`;
 
   return (

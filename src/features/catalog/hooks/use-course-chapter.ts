@@ -6,7 +6,6 @@ import { useCourseChapters } from './use-course-chapters';
 import { useCourseSettings } from './use-course-settings';
 import { useLineReps } from './use-line-reps';
 
-
 export function useCourseChapter(courseId: string | undefined, chapterId: string | undefined) {
   const course = useCourse(courseId);
   const chapter = course.course ? chapterOfCourse(course.course, chapterId) : undefined;
@@ -15,7 +14,7 @@ export function useCourseChapter(courseId: string | undefined, chapterId: string
 
   const pickedLineId = lineFromSearch(useSearch());
   const selected = lines.variations.find((item) => item.id === pickedLineId) ?? null;
-  
+
   const nextLine = ((): CourseVariation | null => {
     if (!selected) return null;
     const index = lines.variations.findIndex((item) => item.id === selected.id);
@@ -34,22 +33,21 @@ export function useCourseChapter(courseId: string | undefined, chapterId: string
   return {
     ...course,
     chapter,
-    
+
     chapterMissing: Boolean(course.course) && !chapter && !course.gated,
     lines,
     selected,
-    
+
     nextLine,
 
-    
     series: reps.series,
-    
+
     firstPass: reps.firstPass && isAfterLearn(settings.quizTiming),
-    
+
     showLine: isAfterLearn(settings.quizTiming),
-    
+
     depthMoves: settings.quizDepthMoves,
-    
+
     autoNextRepetition: settings.autoNextRepetition,
     recordRep: reps.recordRep,
     repError: reps.repError,

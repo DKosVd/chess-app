@@ -4,7 +4,6 @@ import { useAfterStudyDelete, useStudyEditor } from '@/features/studies/hooks/us
 import { studyErrorMessage } from '@/features/studies/utils/errors';
 import { STR } from '@/ui/strings';
 
-
 export function DeleteStudyDialog({
   id,
   title,

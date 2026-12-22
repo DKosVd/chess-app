@@ -1,7 +1,4 @@
-
-
 const METRIKA_SCRIPT_SRC = 'https://mc.yandex.ru/metrika/tag.js';
-
 
 export function parseCounterId(raw: string | undefined): number | null {
   if (!raw || !/^\d+$/u.test(raw.trim())) return null;
@@ -17,7 +14,6 @@ declare global {
     ym?: YmFunction;
   }
 }
-
 
 export function loadMetrika(counterId: number): void {
   if (typeof document === 'undefined') return;
@@ -40,9 +36,7 @@ export function loadMetrika(counterId: number): void {
 
   const script = document.createElement('script');
   script.async = true;
-  
-  
-  
+
   script.crossOrigin = 'anonymous';
   script.src = METRIKA_SCRIPT_SRC;
   script.dataset.metrika = String(counterId);

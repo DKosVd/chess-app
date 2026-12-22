@@ -6,9 +6,6 @@ import { emptyLabelCounts } from '@/features/game-review/utils/label-counts';
 import { EMPTY_REVIEW_GAME, importReviewGame } from '@/features/game-review/utils/review-game';
 import { STR } from '@/ui/strings';
 
-
-
-
 const PGN = `[Event "Проверка"]
 [White "Белый"]
 [Black "Чёрный"]
@@ -31,7 +28,6 @@ function evaluation(value: EngineScore | null): EngineEval | null {
   return { score: value, depth: 14, pv: [], lines: [], complete: true };
 }
 
-
 function analysis(scores: (EngineScore | null)[], labels: (string | null)[]): ReviewAnalysis {
   return {
     evaluations: scores.map((value) => evaluation(value)),
@@ -47,10 +43,8 @@ function analysis(scores: (EngineScore | null)[], labels: (string | null)[]): Re
 
 describe('Аннотированный PGN: теги и ходы', () => {
   it('пишет заголовки, ходы с номерами и результат', () => {
-    
     const parsed = game();
 
-    
     const text = annotatedPgn(
       parsed,
       analysis(
@@ -60,7 +54,6 @@ describe('Аннотированный PGN: теги и ходы', () => {
       14,
     );
 
-    
     expect(text).toContain('[Event "Проверка"]');
     expect(text).toContain('[White "Белый"]');
     expect(text).toContain('[Result "1-0"]');
@@ -70,11 +63,8 @@ describe('Аннотированный PGN: теги и ходы', () => {
   });
 
   it('оценка — глазами белых: у хода чёрных знак переворачивается', () => {
-    
-    
     const parsed = game();
 
-    
     const text = annotatedPgn(
       parsed,
       analysis(
@@ -84,16 +74,13 @@ describe('Аннотированный PGN: теги и ходы', () => {
       14,
     );
 
-    
     expect(text).toContain('1. e4 { [%eval 0.30]');
     expect(text).toContain('1... e5 { [%eval 0.10]');
   });
 
   it('мат пишется тегом `#N`, а метка — словом из локали', () => {
-    
     const parsed = game();
 
-    
     const text = annotatedPgn(
       parsed,
       analysis(
@@ -103,16 +90,13 @@ describe('Аннотированный PGN: теги и ходы', () => {
       14,
     );
 
-    
     expect(text).toContain('1... e5 { [%eval #3]');
     expect(text).toContain(STR.classification.brilliant);
   });
 
   it('непосчитанный ход остаётся без оценки, но с меткой', () => {
-    
     const parsed = game();
 
-    
     const text = annotatedPgn(
       parsed,
       analysis(
@@ -122,18 +106,13 @@ describe('Аннотированный PGN: теги и ходы', () => {
       14,
     );
 
-    
     expect(text).toContain('2. Nf3 { хороший ход }');
     expect(text).not.toContain('2. Nf3 { [%eval');
   });
 
   it('партия без ходов пишется одним результатом', () => {
-    
-
-    
     const text = annotatedPgn(EMPTY_REVIEW_GAME, analysis([score('cp', 0)], []), 14);
 
-    
     expect(text.trimEnd().endsWith('*')).toBe(true);
     expect(text).toContain('[Result "*"]');
   });

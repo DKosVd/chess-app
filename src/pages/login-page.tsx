@@ -12,7 +12,6 @@ import { IS_MOCKS } from '@/constants';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 function LoginFooter() {
   return (
     <p className="mt-5 text-center">
@@ -24,7 +23,6 @@ function LoginFooter() {
 }
 
 type LoginState = ReturnType<typeof useLoginForm>;
-
 
 function CredentialsForm({ form }: { form: LoginState }) {
   const reveal = usePasswordReveal();
@@ -78,7 +76,6 @@ function CredentialsForm({ form }: { form: LoginState }) {
   );
 }
 
-
 function TwoFactorForm({ form }: { form: LoginState }) {
   return (
     <EmailCodeForm
@@ -99,12 +96,10 @@ function TwoFactorForm({ form }: { form: LoginState }) {
   );
 }
 
-
 function LoginBody() {
   const form = useLoginForm();
   return form.challenge ? <TwoFactorForm form={form} /> : <CredentialsForm form={form} />;
 }
-
 
 export function LoginPage() {
   return (
@@ -113,7 +108,7 @@ export function LoginPage() {
         <LoginBody />
         <LoginFooter />
       </AuthCard>
-      
+
       {IS_MOCKS ? (
         <p className="max-w-[470px] rounded-full bg-bg/70 px-4 py-2 text-center text-[13px] text-ink-2">
           {STR.auth.demoHint}

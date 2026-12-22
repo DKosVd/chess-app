@@ -25,7 +25,6 @@ import { useDrillAttempt } from '@/features/drills/hooks/use-drill-attempt';
 import { useGuessRun } from '@/features/drills/hooks/use-guess-run';
 import { useReportAutoscroll } from '@/features/drills/hooks/use-report-autoscroll';
 
-
 function DrillGuessBody({
   item,
   onNext,
@@ -36,13 +35,13 @@ function DrillGuessBody({
 }: {
   item: DrillItem;
   onNext: () => void;
-  
+
   exit: TaskExit;
-  
+
   header?: ReactNode;
-  
+
   source?: 'pool' | 'custom';
-  
+
   filter?: { player?: string | null; color?: DrillColor | null };
 }) {
   const { prefs } = useBoardPrefs();
@@ -52,7 +51,6 @@ function DrillGuessBody({
 
   const handleFinish = useCallback(
     (counters: GuessCounters) => {
-      
       if (custom) return;
       attempt.mutate({ id: item.id, body: counters });
     },
@@ -60,15 +58,15 @@ function DrillGuessBody({
   );
 
   const run = useGuessRun(item, handleFinish, filter);
-  
+
   const flip = useBoardFlip();
-  
+
   const finished = run.status === 'finished';
-  
+
   const notes = useMemo(() => (finished ? run.notes : undefined), [finished, run.notes]);
-  
+
   const history = usePlayedHistory(run.startFen, run.fen, run.moves, run.prefix, notes);
-  
+
   const markupArrowsOfBoard = useMemo(() => markupArrows(history.markup), [history.markup]);
   const markupStyles = useMemo(() => markupSquareStyles(history.markup), [history.markup]);
   if (run.status === 'unsupported') {
@@ -80,7 +78,6 @@ function DrillGuessBody({
     );
   }
 
-  
   if (run.status === 'empty') {
     return (
       <div className="flex flex-col gap-6">
@@ -90,20 +87,17 @@ function DrillGuessBody({
     );
   }
 
-  
   const phase = run.status === 'analyzing' || run.status === 'showing' ? run.status : null;
-  
+
   const busy = phase !== null;
-  
+
   const frozen = busy || history.viewing;
-  
+
   const skipped = finished && run.counters.movesPlayed === 0;
-  
+
   const reportRef = useReportAutoscroll(finished && !skipped);
 
   useEffect(() => {
-    
-    
     if (custom || !skipped || (!attempt.isSuccess && !attempt.isError)) return;
     onNext();
   }, [attempt.isError, attempt.isSuccess, custom, onNext, skipped]);
@@ -112,28 +106,27 @@ function DrillGuessBody({
     <div className="flex flex-col gap-6">
       <BoardLayout
         header={header}
-        
+
         back={<TaskBack exit={exit} />}
-        
+
         meta={item.game ? <GameMeta game={item.game} /> : null}
         turn={finished ? null : turnOf(history.fen)}
-        
+
         turnSpace
         flip={flip}
         board={
           <InteractiveBoard
             fen={history.fen}
-            
+
             arrows={markupArrowsOfBoard}
             lastMove={history.lastMove}
-            
+
             orientation={orientationForSide(run.playerColor, flip.flipped)}
-            
-            
+
             squareStyles={history.viewing ? markupStyles : { ...run.squareStyles, ...markupStyles }}
             look={look}
             showNotation={prefs.showNotation}
-            
+
             busy={busy}
             onPieceDrop={frozen ? undefined : run.makeDrop}
             onSquareClick={frozen ? undefined : run.selectSquare}
@@ -141,7 +134,6 @@ function DrillGuessBody({
         }
         panel={
           <>
-            
             {phase ? (
               <p
                 role="status"
@@ -157,7 +149,7 @@ function DrillGuessBody({
                 {STR.drills.guessAnalyzeError}
               </p>
             ) : null}
-            
+
             {run.lastMove && !finished ? (
               <GuessLastMove record={run.lastMove} phase={phase} />
             ) : null}
@@ -174,7 +166,7 @@ function DrillGuessBody({
                 onPrev: history.toPrev,
                 onNext: history.toNext,
                 onEnd: history.toEnd,
-                
+
                 counter: `${STR.drills.guessProgress}: ${run.moveNumber} / ${run.totalMoves}`,
               }}
             />
@@ -183,15 +175,14 @@ function DrillGuessBody({
                 {STR.session.historyViewing}
               </p>
             ) : null}
-            
-            
+
             <Button
               type="button"
-              
+
               variant={finished ? 'default' : 'caution'}
               size="sm"
               className="self-start"
-              
+
               disabled={!custom && finished && attempt.isPending}
               onClick={finished ? onNext : run.finish}
             >
@@ -202,7 +193,6 @@ function DrillGuessBody({
                 : STR.drills.guessFinish}
             </Button>
 
-            
             {finished && !skipped ? (
               custom ? (
                 <p className="text-sm text-ink-2">{STR.drills.guessCustomNote}</p>
@@ -227,10 +217,9 @@ function DrillGuessBody({
             ) : null}
           </>
         }
-        
+
         below={
           finished && !skipped ? (
-            
             <div ref={reportRef} className="flex flex-col gap-2">
               <p
                 role="alert"
@@ -255,7 +244,6 @@ function DrillGuessBody({
   );
 }
 
-
 export function DrillGuess({
   item,
   onNext,
@@ -268,9 +256,9 @@ export function DrillGuess({
   onNext: () => void;
   exit: TaskExit;
   header?: ReactNode;
-  
+
   source?: 'pool' | 'custom';
-  
+
   filter?: { player?: string | null; color?: DrillColor | null };
 }) {
   return (

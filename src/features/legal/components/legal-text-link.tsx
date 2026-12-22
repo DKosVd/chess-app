@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { Link } from 'wouter';
 import { LEGAL_DOC_PATHS, LEGAL_DOC_TITLES, type LegalDocId } from '@/features/legal/constants';
 
-
 export function LegalTextLink({ id, children }: { id: LegalDocId; children?: ReactNode }) {
   return (
     <Link

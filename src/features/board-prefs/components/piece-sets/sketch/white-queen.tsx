@@ -1,4 +1,3 @@
-
 export function WhiteQueenSketch() {
   return (
     <g transform="translate(15.0 40.36) scale(0.9566)">

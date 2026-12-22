@@ -3,8 +3,6 @@ import { BILLING_TRIAL_DAYS, BILLING_TRIAL_TOKEN, HTTP_STATUS } from '@/constant
 import type { SubscriptionInfo } from '@/api/billing';
 import { uuid } from '@/mocks/uuid';
 
-
-
 export type MockBillingStatus = 'TRIALING' | 'ACTIVE';
 
 export interface MockBillingEntry {
@@ -13,9 +11,7 @@ export interface MockBillingEntry {
   activatedAt: string;
 }
 
-
 const billingByUser = new Map<string, MockBillingEntry>();
-
 
 export function resetBillingState(): void {
   billingByUser.clear();
@@ -35,7 +31,6 @@ function isActive(entry: MockBillingEntry, now: number = Date.now()): boolean {
 function toView(entry: MockBillingEntry): SubscriptionInfo {
   return { status: entry.status, tier: 'LITE', trialEndsAt: entry.trialEndsAt };
 }
-
 
 export function billingEntryOf(userId: string): MockBillingEntry | null {
   return billingByUser.get(userId) ?? null;
@@ -76,6 +71,5 @@ export function billingStatus(userId: string): SubscriptionInfo | null {
   if (!entry || !isActive(entry)) return null;
   return toView(entry);
 }
-
 
 export { uuid };

@@ -8,7 +8,6 @@ import { pluralForm } from '@/lib/plural';
 import { todayIsoDate } from '@/lib/today-iso';
 import { STR } from '@/ui/strings';
 
-
 const DAY_STATUS: Record<StreakDayState, string> = {
   streak: STR.home.streakWeekDayStreak,
   trained: STR.home.streakWeekDayTrained,
@@ -16,14 +15,12 @@ const DAY_STATUS: Record<StreakDayState, string> = {
   future: STR.home.streakWeekDayFuture,
 };
 
-
 const DAY_TONE: Record<StreakDayState, string> = {
   streak: 'border-flame-edge bg-flame-soft text-flame-text',
   trained: 'border-border bg-surface-2 text-ink-2',
   empty: 'border-border bg-surface text-ink-3',
   future: 'border-border/60 bg-transparent text-ink-3',
 };
-
 
 export function StreakWeekCard({
   history,
@@ -34,9 +31,9 @@ export function StreakWeekCard({
 }: {
   history: readonly Pick<DailyRatingChange, 'date'>[];
   streak: number;
-  
+
   today?: string;
-  
+
   onDetails?: () => void;
   className?: string;
 }) {
@@ -89,7 +86,7 @@ export function StreakWeekCard({
             );
           })}
         </ol>
-        
+
         {hasStreak ? (
           <p className="mt-3 flex items-center gap-1.5 text-[14px] text-ink-3">
             <Flame aria-hidden="true" weight="fill" className="size-3.5 text-flame" />

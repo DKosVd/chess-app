@@ -9,9 +9,6 @@ import { fill } from '@/lib/fill';
 import { LabelBadge } from './label-badge';
 import type { LabelCounts } from '@/features/game-review/utils/label-counts';
 
-
-
-
 const TITLE_ID = 'game-review-summary-title';
 
 export function GameSummary({
@@ -23,14 +20,14 @@ export function GameSummary({
   depthKnown = true,
 }: {
   accuracy: ReviewAccuracy | null;
-  
+
   depth: AnalysisDepth;
-  
+
   partial: boolean;
   counts: LabelCounts | null;
-  
+
   restored?: boolean;
-  
+
   depthKnown?: boolean;
 }) {
   if (!accuracy || !counts) return null;
@@ -49,7 +46,6 @@ export function GameSummary({
       aria-labelledby={TITLE_ID}
       className="flex flex-col overflow-hidden rounded-lg bg-surface shadow-[var(--shadow-1)]"
     >
-      
       <div className="flex items-center justify-between gap-3 bg-surface-2 px-4 py-2.5">
         <Figure size="lg" value={percent(accuracy.white)} label={STR.gameReview.accuracyWhite} />
         <span id={TITLE_ID} className="text-[15px] text-ink-3">
@@ -58,7 +54,6 @@ export function GameSummary({
         <Figure size="lg" value={percent(accuracy.black)} label={STR.gameReview.accuracyBlack} />
       </div>
 
-      
       <div className="px-4">
         <table className="w-full text-[17px] leading-snug">
           <thead className="sr-only">
@@ -79,7 +74,6 @@ export function GameSummary({
                     </span>
                   </td>
                   <td className="pb-1 align-middle">
-                    
                     <span className="mx-auto flex w-40 items-center gap-2.5">
                       <LabelBadge label={label} />
                       <span className={empty ? 'text-ink-3' : 'text-ink'}>
@@ -99,7 +93,6 @@ export function GameSummary({
         </table>
       </div>
 
-      
       <p className="px-4 pt-1.5 pb-2.5 text-xs text-ink-3">{note}</p>
     </section>
   );

@@ -3,7 +3,6 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { STR } from '@/ui/strings';
 import { useEngineLines } from '@/features/analysis/hooks/use-engine-lines';
 
-
 export function EngineLines({
   fen,
   turn,
@@ -35,7 +34,6 @@ export function EngineLines({
                 }}
                 className="flex w-full items-baseline gap-2.5 rounded-md border border-border bg-surface-2 px-2.5 py-2 text-left transition-colors hover:border-border-strong disabled:opacity-60"
               >
-                
                 <span
                   aria-hidden
                   className="size-2 shrink-0 rounded-full"
@@ -44,7 +42,7 @@ export function EngineLines({
                 <span className="w-14 shrink-0 font-mono text-[15px] text-live-text figure">
                   {row.score}
                 </span>
-                
+
                 <span className="min-w-0 truncate font-mono text-[15px] text-ink-2">{row.san}</span>
               </button>
             </Tooltip>

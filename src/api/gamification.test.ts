@@ -1,8 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { gamificationApi } from './gamification';
 
-
-
 function stubJson(body: unknown) {
   const fetchMock = vi.fn((_input: string, _init?: RequestInit) =>
     Promise.resolve(Response.json(body)),

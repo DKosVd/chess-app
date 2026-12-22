@@ -4,7 +4,6 @@ import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-
 function HomeLinkCard({ href, title, hint }: { href: string; title: string; hint: string }) {
   return (
     <Link
@@ -22,7 +21,6 @@ function HomeLinkCard({ href, title, hint }: { href: string; title: string; hint
     </Link>
   );
 }
-
 
 export function HomeQuickLinks() {
   return (

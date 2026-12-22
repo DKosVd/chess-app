@@ -1,7 +1,6 @@
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
-
 export function OtterThink({ className }: { className?: string }) {
   return (
     <svg
