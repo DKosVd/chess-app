@@ -24,14 +24,10 @@ grill-questions.md
 board.md
 pwa.md
 
-openapi (9).yaml
-
 .impeccable/
 
 docs/design/
 
 .agents/
-AGENTS.md
 summary.md
 events-desc.md
-skills-lock.json
