@@ -28,4 +28,10 @@ openapi (9).yaml
 
 .impeccable/
 
-docs/design/figma-plugin/
+docs/design/
+
+.agents/
+AGENTS.md
+summary.md
+events-desc.md
+skills-lock.json
